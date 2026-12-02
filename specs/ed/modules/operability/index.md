@@ -131,6 +131,9 @@ classDiagram
     materializationTransition
     materializationModality
     materializationSteps
+    materializationStartLocator
+    materializationSourceState
+    materializationDirection
   }
   TransitionMaterialization --> Transition : materializationTransition
   TransitionMaterialization --> AdjacentTransition : materializationTransition
@@ -152,6 +155,9 @@ classDiagram
   FallbackTransitionMaterialization --> "0..*" MoveStep : materializationSteps
   FallbackTransitionMaterialization --> "0..*" ActivationStep : materializationSteps
   FallbackTransitionMaterialization --> "0..*" ShortcutStep : materializationSteps
+  FallbackTransitionMaterialization --> AccessibleLocator : materializationStartLocator
+  FallbackTransitionMaterialization --> CustomLocator : materializationStartLocator
+  FallbackTransitionMaterialization --> State : materializationSourceState
   FallbackTransitionMaterialization --> MaterializationDirection : materializationDirection
 ```
 
@@ -379,6 +385,10 @@ An [=ActivationStep=] acts on the object the user is at, so it needs nothing mor
 8. After the last step, the runner **MUST** check that the materialized transition was taken: that
    the user reached its destination. How the runner recognizes the destination is up to the runner,
    for example through an [=ObservationBinding=] for a [=Surface=] of the destination State.
+   When the transition reaches a [=JourneyExit=] of a Journey entered through an
+   [=InvokingTransition=], the destination is the resumed source [=State occurrence=]. For a
+   keyboard materialization, the runner **MUST** then check that the user is at that occurrence:
+   that focus is inside an object that a binding for the source State's Surface recognizes.
 9. Every activation gesture of the platform performs an ActivationStep, so choosing one is not
    filling in a detail. Performing the step with one gesture shows nothing about the others; to
    check several, the runner performs the step once with each.

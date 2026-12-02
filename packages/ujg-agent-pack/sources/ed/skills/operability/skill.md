@@ -150,7 +150,7 @@ A synthetic runner that performs a materialization:
 - checks before a `pointAt` MoveStep that its locator matches exactly one object, and never chooses among several;
 - checks after each `MoveStep` that the move happened (focus or the pointer is at a different object, or the view shows a different page) and, when the step names an object, that what it reached matches the locator;
 - checks before each `ActivationStep` that names an object that the user is at a matching object;
-- checks after the last step that the transition was taken, recognizing the destination however it chooses, for example through an `ObservationBinding` for a `Surface` of the destination State;
+- checks after the last step that the transition was taken, recognizing the destination however it chooses, for example through an `ObservationBinding` for a `Surface` of the destination State. When the transition reaches a `JourneyExit` of a Journey entered through an `InvokingTransition`, the destination is the resumed source State occurrence. For a keyboard materialization, it must then check that focus is inside an object that a binding for the source State's Surface recognizes, at that retained occurrence;
 - treats a failed check as a failed materialization;
 - may choose any of the platform's activation gestures for an `ActivationStep`, and performs the step once per gesture to check several;
 - never places focus programmatically and never fills in a missing detail.
