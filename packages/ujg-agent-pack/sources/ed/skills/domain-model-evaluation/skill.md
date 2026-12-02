@@ -416,7 +416,7 @@ operations, or missing topology support.
 ## Current ED authoring and source scope
 
 Use the current canonical property names and matching vocabulary IRIs. Retired terms are not
-aliases. Prefer nested YAML-LD; accept flat or nested JSON-LD and YAML-LD under the same module
+aliases. Prefer nested YAML-LD as the primary format for the containing UJG document; accept flat or nested YAML-LD and JSON-LD under the same module
 semantics. Do not change instance identity when changing serialization or filenames.
 
 Resolve imports against each source location independently of `@base`; ordinary node identities

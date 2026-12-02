@@ -12,7 +12,7 @@ Spec URL: https://ujg.specs.openuji.org/ed/modules/operability
 
 ## Review Inputs
 
-- Source hash: sha256:d4662019be6ae63e0060a41d5e89454dad1d9d0fa1dd8c238fbb2e1c6d77a85e
+- Source hash: sha256:6078bf0f2f52b0c4804aa426bb39eb66b66cf9d28d2bf78523d81371a0a17d78
 - Spec hash: sha256:155c160689d054e6fc12c66c7db0b94669a020d8049b389e94c027d99feff745
 
 ## Source Headings Likely Affected

@@ -1,6 +1,6 @@
 # UJG ED Graph Modeling Skill
 
-Use this skill when the task is specifically about Graph vocabulary for the active UJG Editor's Draft.
+Use this skill when the task is specifically about Graph vocabulary in YAML-LD or JSON-LD for the active UJG Editor's Draft.
 
 ## Source of truth
 
@@ -36,7 +36,7 @@ Prefer the shallowest valid graph.
 
 Use `JourneyEntryIndex` for catalogues, product-surface indexes, documentation indexes, or collections of known `JourneyEntry` contracts. Do not use it as a traversable journey.
 
-Use `Journey` only for local traversable topology. A journey must have an IRI `@id`, at least one `entries` value, and at least one `states` value. It may have at most one `defaultEntry`. Its local vertices are `states` union `exits`.
+Use `Journey` only for local traversable topology. A journey must have an IRI `id`, at least one `entries` value, and at least one `states` value. It may have at most one `defaultEntry`. Its local vertices are `states` union `exits`.
 
 Do not infer a default entry from `entries` ordering. If no entry is explicitly selected and no `defaultEntry` exists, entry selection remains unresolved by Graph and must be resolved externally by materialization or execution context. Graph does not define predicates, application-state expressions, domain-state mappings, or evaluation rules for contextual entry resolution.
 
@@ -51,10 +51,10 @@ resolution, effect execution, visual representation, runtime execution, or execu
 
 Use `CompositeState` to nest journeys: a step of a parent journey that is itself a journey, with its
 own steps, entries, and exits. `subjourneys` is a set of child `Journey` IRIs and must contain at
-least one value. Do not use the legacy singular child-journey field in ED JSON-LD.
+least one value. Do not use the legacy singular child-journey field in ED YAML-LD or JSON-LD.
 
 `CompositeState` is a local vertex but not a `State`, and must not be typed as one. It needs an IRI
-`@id` and exactly one `label`, and it never declares `states` or `entryTransitions`. It can be
+`id` and exactly one `label`, and it never declares `states` or `entryTransitions`. It can be
 listed in `states`, be a `Transition` or `AdjacentTransition` endpoint, and be a
 `JourneyEntry.state` target. While it
 is current, the user is at the current `State` of each child journey, and those States offer the
@@ -208,6 +208,14 @@ InvokingTransition on States of the Journey it invokes unless nested self-invoca
 Mapping does not yet explain invocations, so do not add `explainedByTransition` values pointing at
 an InvokingTransition.
 
+## YAML-LD nesting and reference rules
+
+Default new models to nested YAML-LD using canonical `id` and `type` authoring terms. Preserve existing serialization and layout unless conversion is requested or necessary. For new nested models:
+
+- Embed locally defined `entries`, `states`, `transitions`, and `exits` directly under their owning `Journey`, unshared `entryTransitions` under their owning `State`, `memberTransitions` under `StateCollection`, and an unshared `command` under its `Transition`, `OutgoingTransition`, or `InvokingTransition`.
+- Keep connection endpoints (`from`, `to`, `state`, `defaultEntry`, `toEntry`, `fromExit`, `memberState`, `candidateJourneys`) and shared resources (reused child `Journey` nodes in `subjourneys`, shared `Command` or `EntrySelector` nodes, and shared `OutgoingTransition` / `InvokingTransition` nodes) as IRI references.
+- Quote fragment IRIs (for example `"#cart"`) so `#` is not treated as a YAML comment.
+
 ## Cross-skill awareness
 
 When Graph modeling touches surface structure, design-system binding, localization metadata, runtime observations, or implementation extensions, consult the generated related-skills reference before continuing.
@@ -215,7 +223,7 @@ When Graph modeling touches surface structure, design-system binding, localizati
 ## Current ED authoring and source scope
 
 Use the current canonical property names and matching vocabulary IRIs. Retired terms are not
-aliases. Prefer nested YAML-LD; accept flat or nested JSON-LD and YAML-LD under the same module
+aliases. Prefer nested YAML-LD as the primary format; accept flat or nested YAML-LD and JSON-LD under the same module
 semantics. Do not change instance identity when changing serialization or filenames.
 
 Resolve imports against each source location independently of `@base`; ordinary node identities

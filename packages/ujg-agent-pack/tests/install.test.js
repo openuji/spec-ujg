@@ -338,7 +338,10 @@ for (const [formatKey, format] of Object.entries(formats)) {
     assert.match(fixture, /states:/);
     assert.doesNotMatch(fixture, /stateRefs:/);
     assert.ok(existsSync(join(references, 'specs/authoring/index.md')));
-    assert.ok(existsSync(join(references, 'specs/authoring/examples/example-01.example.json')));
+    assert.equal(
+      existsSync(join(references, 'specs/authoring/examples/example-01.example.json')),
+      false
+    );
     const snapshot = targetSkills('tr/1.0-rc4').find((item) => item.key === 'root');
     assert.equal(
       existsSync(

@@ -1,8 +1,3 @@
----
-name: ujg-ed-design-system-modeling
-description: "Generate, review, correct, and reason about UJG Editor's Draft Design System modeling and its boundary with Graph, Command, Surface, Localization, and conditional interaction semantics. Use for Surface selection, SurfaceMaterialization, Components, Templates, Slots, SlotBindings, Theme/TokenSource, visible affordances, occurrence-local composition, required visible composition, copy-aware artifact reuse, and whole-document reviews crossing these layers."
----
-
 # UJG ED Design System Modeling
 
 ## Source of truth
@@ -446,7 +441,7 @@ Report Graph, Command, Surface, Localization, Design System, expressivity, and m
 ## Current ED authoring and source scope
 
 Use the current canonical property names and matching vocabulary IRIs. Retired terms are not
-aliases. Prefer nested YAML-LD; accept flat or nested JSON-LD and YAML-LD under the same module
+aliases. Prefer nested YAML-LD as the primary format (embedding local `slots` under `Template`, `slotBindings` under `SurfaceMaterialization`, and local `tokenSources` under `Theme`, while keeping shared `Component` and `Template` definitions in `nodes` and keeping `materializedSurface`, `component`, `template`, `slot`, and `targetSurface` as IRI references); accept flat or nested YAML-LD and JSON-LD under the same module
 semantics. Do not change instance identity when changing serialization or filenames.
 
 Resolve imports against each source location independently of `@base`; ordinary node identities

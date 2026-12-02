@@ -26,9 +26,9 @@
             "core",
             "graph"
           ],
-          "description": "Generate, review, correct, and reason about base User Journey Graph JSON-LD and YAML-LD for the Editor's Draft across Core, Graph, Surface, Runtime, Mapping, and Metrics.",
-          "shortDescription": "Model base UJG modules for ED",
-          "defaultPrompt": "Use $ujg-ed-modeling to generate or review current Editor's Draft UJG YAML-LD or JSON-LD for base UJG document modeling across Core, Graph, Surface, Runtime, Mapping, and Metrics."
+          "description": "Generate, review, correct, and reason about base User Journey Graph YAML-LD and JSON-LD for the Editor's Draft across Core, Graph, Surface, Runtime, Mapping, and Metrics.",
+          "shortDescription": "Model base UJG YAML-LD for ED",
+          "defaultPrompt": "Use $ujg-ed-modeling to generate or review current Editor's Draft UJG YAML-LD or JSON-LD for base UJG document modeling across Core, Graph, Surface, Runtime, Mapping, and Metrics. Default new models to nested YAML-LD; preserve existing serialization and layout unless conversion is requested or necessary."
         },
         {
           "key": "core",
@@ -36,8 +36,8 @@
           "scope": "Core module document containers, imports, root and embedded node definitions, and extensions",
           "nameSuffix": "core-modeling",
           "moduleId": "core",
-          "description": "Generate, review, correct, and reason about Core Modeling in User Journey Graph JSON-LD and YAML-LD for the Editor's Draft. Use when the task is scoped to Core module document containers, imports, root and embedded node definitions, and extensions or crosses this module boundary.",
-          "defaultPrompt": "Use $ujg-ed-core-modeling to generate or review current Editor's Draft UJG YAML-LD or JSON-LD for Core module document containers, imports, root and embedded node definitions, and extensions."
+          "description": "Generate, review, correct, and reason about Core Modeling in User Journey Graph YAML-LD and JSON-LD for the Editor's Draft. Use when the task is scoped to Core module document containers, imports, root and embedded node definitions, and extensions or crosses this module boundary.",
+          "defaultPrompt": "Use $ujg-ed-core-modeling to generate or review current Editor's Draft UJG YAML-LD or JSON-LD for Core module document containers, imports, root and embedded node definitions, and extensions. Default new models to nested YAML-LD; preserve existing serialization and layout unless conversion is requested or necessary."
         },
         {
           "key": "graph",
@@ -45,8 +45,8 @@
           "scope": "Graph module topology, journeys, states, transitions, exits, outgoing navigation, and indexes",
           "nameSuffix": "graph-modeling",
           "moduleId": "graph",
-          "description": "Generate, review, correct, and reason about Graph Modeling in User Journey Graph JSON-LD and YAML-LD for the Editor's Draft. Use when the task is scoped to Graph module topology, journeys, states, transitions, exits, outgoing navigation, and indexes or crosses this module boundary.",
-          "defaultPrompt": "Use $ujg-ed-graph-modeling to generate or review current Editor's Draft UJG YAML-LD or JSON-LD for Graph module topology, journeys, states, transitions, exits, outgoing navigation, and indexes."
+          "description": "Generate, review, correct, and reason about Graph Modeling in User Journey Graph YAML-LD and JSON-LD for the Editor's Draft. Use when the task is scoped to Graph module topology, journeys, states, transitions, exits, outgoing navigation, and indexes or crosses this module boundary.",
+          "defaultPrompt": "Use $ujg-ed-graph-modeling to generate or review current Editor's Draft UJG YAML-LD or JSON-LD for Graph module topology, journeys, states, transitions, exits, outgoing navigation, and indexes. Default new models to nested YAML-LD; preserve existing serialization and layout unless conversion is requested or necessary."
         },
         {
           "key": "design-system",
@@ -54,8 +54,8 @@
           "scope": "Design System module semantics and its relationship to Graph and Surface",
           "nameSuffix": "design-system-modeling",
           "moduleId": "modules/design-system",
-          "description": "Generate, review, correct, and reason about Design System Modeling in User Journey Graph JSON-LD and YAML-LD for the Editor's Draft. Use when the task is scoped to Design System module semantics and its relationship to Graph and Surface or crosses this module boundary.",
-          "defaultPrompt": "Use $ujg-ed-design-system-modeling to generate or review current Editor's Draft UJG YAML-LD or JSON-LD for Design System module semantics and its relationship to Graph and Surface."
+          "description": "Generate, review, correct, and reason about Design System Modeling in User Journey Graph YAML-LD and JSON-LD for the Editor's Draft. Use when the task is scoped to Design System module semantics and its relationship to Graph and Surface or crosses this module boundary.",
+          "defaultPrompt": "Use $ujg-ed-design-system-modeling to generate or review current Editor's Draft UJG YAML-LD or JSON-LD for Design System module semantics and its relationship to Graph and Surface. Default new models to nested YAML-LD; preserve existing serialization and layout unless conversion is requested or necessary."
         },
         {
           "key": "localization",
@@ -63,8 +63,8 @@
           "scope": "Localization module semantics for MessageMeta copy metadata, addressable Message values, Locale resources, and locale-switch metadata",
           "nameSuffix": "l10n-modeling",
           "moduleId": "modules/l10n",
-          "description": "Generate, review, correct, and reason about Localization Modeling in User Journey Graph JSON-LD and YAML-LD for the Editor's Draft. Use when the task is scoped to Localization module semantics for MessageMeta copy metadata, addressable Message values, Locale resources, and locale-switch metadata or crosses this module boundary.",
-          "defaultPrompt": "Use $ujg-ed-l10n-modeling to generate or review current Editor's Draft UJG YAML-LD or JSON-LD for Localization module semantics for MessageMeta copy metadata, addressable Message values, Locale resources, and locale-switch metadata."
+          "description": "Generate, review, correct, and reason about Localization Modeling in User Journey Graph YAML-LD and JSON-LD for the Editor's Draft. Use when the task is scoped to Localization module semantics for MessageMeta copy metadata, addressable Message values, Locale resources, and locale-switch metadata or crosses this module boundary.",
+          "defaultPrompt": "Use $ujg-ed-l10n-modeling to generate or review current Editor's Draft UJG YAML-LD or JSON-LD for Localization module semantics for MessageMeta copy metadata, addressable Message values, Locale resources, and locale-switch metadata. Default new models to nested YAML-LD; preserve existing serialization and layout unless conversion is requested or necessary."
         },
         {
           "key": "observability",
@@ -72,8 +72,8 @@
           "scope": "Observability module semantics for ObservationBinding, ObservationEvent input modality requirements, accessible-object locators, surface recognition contracts, and SurfaceInstanceResolver",
           "nameSuffix": "observability-modeling",
           "moduleId": "modules/observability",
-          "description": "Generate, review, correct, and reason about Observability Modeling in User Journey Graph JSON-LD and YAML-LD for the Editor's Draft. Use when the task is scoped to Observability module semantics for ObservationBinding, ObservationEvent input modality requirements, accessible-object locators, surface recognition contracts, and SurfaceInstanceResolver or crosses this module boundary.",
-          "defaultPrompt": "Use $ujg-ed-observability-modeling to generate or review current Editor's Draft UJG YAML-LD or JSON-LD for Observability module semantics for ObservationBinding, ObservationEvent input modality requirements, accessible-object locators, surface recognition contracts, and SurfaceInstanceResolver."
+          "description": "Generate, review, correct, and reason about Observability Modeling in User Journey Graph YAML-LD and JSON-LD for the Editor's Draft. Use when the task is scoped to Observability module semantics for ObservationBinding, ObservationEvent input modality requirements, accessible-object locators, surface recognition contracts, and SurfaceInstanceResolver or crosses this module boundary.",
+          "defaultPrompt": "Use $ujg-ed-observability-modeling to generate or review current Editor's Draft UJG YAML-LD or JSON-LD for Observability module semantics for ObservationBinding, ObservationEvent input modality requirements, accessible-object locators, surface recognition contracts, and SurfaceInstanceResolver. Default new models to nested YAML-LD; preserve existing serialization and layout unless conversion is requested or necessary."
         },
         {
           "key": "operability",
@@ -81,8 +81,8 @@
           "scope": "Operability module semantics for TransitionMaterialization options that describe how a Graph transition is performed through an input modality, linked MoveStep, ActivationStep, and ShortcutStep chains, platform-neutral FocusMoveKind and MoveKind values, and AdjacentTransition materialization direction",
           "nameSuffix": "operability-modeling",
           "moduleId": "modules/operability",
-          "description": "Generate, review, correct, and reason about Operability Modeling in User Journey Graph JSON-LD and YAML-LD for the Editor's Draft. Use when the task is scoped to Operability module semantics for TransitionMaterialization options that describe how a Graph transition is performed through an input modality, linked MoveStep, ActivationStep, and ShortcutStep chains, platform-neutral FocusMoveKind and MoveKind values, and AdjacentTransition materialization direction or crosses this module boundary.",
-          "defaultPrompt": "Use $ujg-ed-operability-modeling to generate or review current Editor's Draft UJG YAML-LD or JSON-LD for Operability module semantics for TransitionMaterialization options that describe how a Graph transition is performed through an input modality, linked MoveStep, ActivationStep, and ShortcutStep chains, platform-neutral FocusMoveKind and MoveKind values, and AdjacentTransition materialization direction."
+          "description": "Generate, review, correct, and reason about Operability Modeling in User Journey Graph YAML-LD and JSON-LD for the Editor's Draft. Use when the task is scoped to Operability module semantics for TransitionMaterialization options that describe how a Graph transition is performed through an input modality, linked MoveStep, ActivationStep, and ShortcutStep chains, platform-neutral FocusMoveKind and MoveKind values, and AdjacentTransition materialization direction or crosses this module boundary.",
+          "defaultPrompt": "Use $ujg-ed-operability-modeling to generate or review current Editor's Draft UJG YAML-LD or JSON-LD for Operability module semantics for TransitionMaterialization options that describe how a Graph transition is performed through an input modality, linked MoveStep, ActivationStep, and ShortcutStep chains, platform-neutral FocusMoveKind and MoveKind values, and AdjacentTransition materialization direction. Default new models to nested YAML-LD; preserve existing serialization and layout unless conversion is requested or necessary."
         },
         {
           "key": "domain-model-evaluation",

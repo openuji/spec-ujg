@@ -361,25 +361,31 @@ function formatSkillPaths(format, skill) {
 function generatedDescription(context, skill) {
   if (skill.description) return skill.description;
 
+  const formatLabel = context.target.kind === 'ed' ? 'YAML-LD (and JSON-LD)' : 'JSON-LD';
+
   if (skill.key === 'root') {
     if (context.target.kind === 'ed') {
-      return `Generate, review, correct, and reason about User Journey Graph JSON-LD for the ${context.target.label}. Use when modeling UJG documents, checking vocabulary discipline, selecting modules, or correcting Core/Graph/Surface/Runtime/Mapping/Metrics/Experience/Localization/Observability and optional module separation, including Entry Binding, Design System, Data Contract, Effect, Condition, Artifact, and the Domain Model Document Extension.`;
+      return `Generate, review, correct, and reason about User Journey Graph ${formatLabel} for the ${context.target.label}. Use when modeling UJG documents, checking vocabulary discipline, selecting modules, or correcting Core/Graph/Surface/Runtime/Mapping/Metrics/Experience/Localization/Observability and optional module separation, including Entry Binding, Design System, Data Contract, Effect, Condition, Artifact, and the Domain Model Document Extension.`;
     }
 
-    return `Generate, review, correct, and reason about User Journey Graph JSON-LD for the ${context.target.label}. Use when modeling UJG documents, checking vocabulary discipline, selecting modules, or correcting module boundaries for this target.`;
+    return `Generate, review, correct, and reason about User Journey Graph ${formatLabel} for the ${context.target.label}. Use when modeling UJG documents, checking vocabulary discipline, selecting modules, or correcting module boundaries for this target.`;
   }
 
-  return `Generate, review, correct, and reason about ${skill.title} in User Journey Graph JSON-LD for the ${context.target.label}. Use when the task is scoped to ${skill.scope} or when whole-document modeling crosses this module boundary.`;
+  return `Generate, review, correct, and reason about ${skill.title} in User Journey Graph ${formatLabel} for the ${context.target.label}. Use when the task is scoped to ${skill.scope} or when whole-document modeling crosses this module boundary.`;
 }
 
 function shortDescription(context, skill) {
   if (skill.shortDescription) return skill.shortDescription;
-  if (skill.key === 'root') return `Model UJG JSON-LD for ${context.target.shortLabel}`;
+  const formatLabel = context.target.kind === 'ed' ? 'YAML-LD' : 'JSON-LD';
+  if (skill.key === 'root') return `Model UJG ${formatLabel} for ${context.target.shortLabel}`;
   return `Model UJG ${skill.title.replace(' Modeling', '')} for ${context.target.shortLabel}`;
 }
 
-function defaultPrompt(skill) {
+function defaultPrompt(context, skill) {
   if (skill.defaultPrompt) return skill.defaultPrompt;
+  if (context.target.kind === 'ed') {
+    return `Use $${skill.name} to generate or review UJG YAML-LD or JSON-LD for this target and scope. Default new models to nested YAML-LD; preserve existing serialization and layout unless conversion is requested or necessary.`;
+  }
   return `Use $${skill.name} to generate or review UJG JSON-LD for this target and scope.`;
 }
 
@@ -563,7 +569,7 @@ function buildOpenAiYaml(context, skill) {
   return `interface:
   display_name: ${yamlString(skill.displayName)}
   short_description: ${yamlString(shortDescription(context, skill))}
-  default_prompt: ${yamlString(defaultPrompt(skill))}
+  default_prompt: ${yamlString(defaultPrompt(context, skill))}
 `;
 }
 
@@ -631,7 +637,7 @@ function authoringReferences(context, skill) {
     const module = context.modules.get(id);
     if (!module) continue;
     for (const file of module.files) {
-      if (!/\.(yamlld|example\.json)$/.test(file) && !(id === 'authoring' && file.endsWith('/index.md'))) continue;
+      if (!/\.yamlld$/.test(file) && !(id === 'authoring' && file.endsWith('/index.md'))) continue;
       const absolute = resolve(REPO_ROOT, file);
       entries.push([`references/specs/${relative(context.target.specRootAbs, absolute).split('\\').join('/')}`, readText(absolute)]);
     }

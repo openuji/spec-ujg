@@ -144,30 +144,33 @@ OutgoingTransition per source State. Each transition targets the JourneyEntry wh
 that State:
 
 ```yaml
-- type: State
-  id: urn:example:state:form
-  entryTransitions:
-    - urn:example:ot:locale-en-from-form
-- type: JourneyEntry
-  id: urn:example:entry:form
-  state: urn:example:state:form
-- type: OutgoingTransition
-  id: urn:example:ot:locale-en-from-form
-  label: English
-  toEntry: urn:example:entry:form
-  targetLocale: urn:example:ujgl10n:locale:en
-- type: State
-  id: urn:example:state:success
-  entryTransitions:
-    - urn:example:ot:locale-en-from-success
-- type: JourneyEntry
-  id: urn:example:entry:success
-  state: urn:example:state:success
-- type: OutgoingTransition
-  id: urn:example:ot:locale-en-from-success
-  label: English
-  toEntry: urn:example:entry:success
-  targetLocale: urn:example:ujgl10n:locale:en
+- type: Journey
+  id: urn:example:journey:contact
+  defaultEntry: urn:example:entry:form
+  entries:
+    - type: JourneyEntry
+      id: urn:example:entry:form
+      state: urn:example:state:form
+    - type: JourneyEntry
+      id: urn:example:entry:success
+      state: urn:example:state:success
+  states:
+    - type: State
+      id: urn:example:state:form
+      entryTransitions:
+        - type: OutgoingTransition
+          id: urn:example:ot:locale-en-from-form
+          label: English
+          toEntry: urn:example:entry:form
+          targetLocale: urn:example:ujgl10n:locale:en
+    - type: State
+      id: urn:example:state:success
+      entryTransitions:
+        - type: OutgoingTransition
+          id: urn:example:ot:locale-en-from-success
+          label: English
+          toEntry: urn:example:entry:success
+          targetLocale: urn:example:ujgl10n:locale:en
 ```
 
 The owning Journey lists both States and both Entries. Do not list one of these transitions on both
@@ -220,7 +223,7 @@ Do not model composite messages with `messagePartRefs`, `CompositeMessage`, or `
 ## Current ED authoring and source scope
 
 Use the current canonical property names and matching vocabulary IRIs. Retired terms are not
-aliases. Prefer nested YAML-LD; accept flat or nested JSON-LD and YAML-LD under the same module
+aliases. Prefer nested YAML-LD as the primary format; accept flat or nested YAML-LD and JSON-LD under the same module
 semantics. Do not change instance identity when changing serialization or filenames.
 
 Resolve imports against each source location independently of `@base`; ordinary node identities

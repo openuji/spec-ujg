@@ -1,6 +1,6 @@
 # UJG ED Base Modeling Skill
 
-Use this skill to generate, review, correct, or reason about Editor's Draft UJG JSON-LD or YAML-LD across the
+Use this skill to generate, review, correct, or reason about Editor's Draft UJG YAML-LD or JSON-LD across the
 base module family: Core, Graph, Surface, Runtime, Mapping, and Metrics.
 
 Do not generate vocabulary outside these six modules. When a task requires another published
@@ -32,8 +32,9 @@ observations. Include only the contexts for the selected modules.
 
 ## Core document rules
 
-Use `UJGDocument` as the document container. Give every addressable resource an explicit IRI. Put root and standalone definitions in
-`nodes`, and embed locally defined components in node-valued module relationships. Use `imports` only for referenced UJG documents.
+Use `UJGDocument` as the document container. Give every addressable resource an explicit IRI using the canonical `id` and `type` authoring terms. In YAML-LD, always quote fragment IRIs (for example `"#cart"`) because an unquoted `#` begins a YAML comment. Scalar YAML anchors (`id: &cart "#cart"`, `from: *cart`) may be used to reduce repeated IRI strings within a document, while the explicit IRI remains the node identity.
+
+Put root and standalone definitions in `nodes`, and embed locally defined components in node-valued module relationships (`entries`, `states`, `transitions`, `exits`, local `subjourneys`, local `command`, and `mappedSteps`). Keep connection endpoints and cross-node links (`from`, `to`, `state`, `toEntry`, `fromExit`, shared `entrySelector` and child Journeys, `graphNode`, `surface`, `surfaceInstance`, `previousEvent`, `mappedEvent`, `mappedState`, `explainedByTransition`, and `metricSubject`) as IRI references. Use `imports` only for referenced UJG documents.
 
 Core `extensions` are opaque payloads. Do not place interoperable Graph, Surface, Runtime, Mapping,
 or Metrics semantics in them.
@@ -190,7 +191,7 @@ RuntimeEvent.surfaceInstance
 ```
 
 Use `previousEvent` for the immediate predecessor in the same execution. Reconstruct order from the
-`previousEvent` chain, not timestamps or JSON order. A valid execution has one root event, no missing
+`previousEvent` chain, not timestamps or document serialization order. A valid execution has one root event, no missing
 predecessor, no cycle, and no branch with multiple direct successors.
 
 Keep observed values, URLs, timestamps, selectors, and payloads in Runtime rather than Graph.
@@ -207,8 +208,8 @@ Transition, AdjacentTransition, or OutgoingTransition that explains the movement
 Transition and an AdjacentTransition connect the same States, the commanded Transition explains the
 movement only when its Command event is observed; otherwise the AdjacentTransition does.
 
-Order mapped steps through their Runtime events' causal chain, never by `mappedSteps` or JSON
-order. Events resolving to Commands are affordance observations and are not MappedSteps.
+Order mapped steps through their Runtime events' causal chain, never by `mappedSteps` or document
+serialization order. Events resolving to Commands are affordance observations and are not MappedSteps.
 
 Every OutgoingTransition begins a new segment, including same-Journey and same-State re-entry. The
 new segment's `mappedJourney` is the Journey that owns the destination entry, and its first
@@ -271,10 +272,10 @@ Do not let one layer silently repair another:
 
 ## Output workflow
 
-When producing JSON-LD:
+When producing a UJG model:
 
 1. State which base modules are used.
-2. Generate current Editor's Draft YAML-LD by default; use JSON-LD when requested.
+2. Default new models to current Editor's Draft nested YAML-LD. Preserve existing serialization and layout unless conversion is requested or necessary.
 3. Provide a short self-audit.
 4. State uncertainty rather than inventing structure.
 
@@ -308,7 +309,7 @@ known, what is inferred, and what remains unresolved.
 ## Current ED authoring and source scope
 
 Use the current canonical property names and matching vocabulary IRIs. Retired terms are not
-aliases. Prefer nested YAML-LD; accept flat or nested JSON-LD and YAML-LD under the same module
+aliases. Prefer nested YAML-LD as the primary format; accept flat or nested YAML-LD and JSON-LD under the same module
 semantics. Do not change instance identity when changing serialization or filenames.
 
 Resolve imports against each source location independently of `@base`; ordinary node identities
