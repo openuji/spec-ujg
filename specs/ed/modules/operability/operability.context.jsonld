@@ -3,6 +3,7 @@
     "@version": 1.1,
     "ujgoperability": "https://ujg.specs.openuji.org/ed/ns/operability#",
     "TransitionMaterialization": "ujgoperability:TransitionMaterialization",
+    "FallbackTransitionMaterialization": "ujgoperability:FallbackTransitionMaterialization",
     "MoveStep": "ujgoperability:MoveStep",
     "ActivationStep": "ujgoperability:ActivationStep",
     "ShortcutStep": "ujgoperability:ShortcutStep",

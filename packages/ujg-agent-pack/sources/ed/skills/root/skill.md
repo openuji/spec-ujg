@@ -82,9 +82,9 @@ completion order. Reaching an exit in one child Journey does not complete siblin
 
 Use `JourneyExit` for a terminal outcome that a Journey exports to an enclosing composite or to an
 invoker. A parent reaction is optional; an exit no parent reacts to is valid, and a child exit does
-not leave its CompositeState by itself. A child transitions directly to its own exit. A parent
-continuation from the corresponding CompositeState uses one `fromExit` owned by exactly one
-referenced child Journey.
+not leave its CompositeState by itself. A child reaches its exit through a local Transition.
+A parent continuation from the corresponding CompositeState uses one `fromExit`
+owned by exactly one referenced child Journey.
 
 ### Local transitions and commands
 

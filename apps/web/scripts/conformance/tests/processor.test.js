@@ -108,6 +108,118 @@ test('flat and nested forms have the same domain data and effective membership i
   );
 });
 
+test('one primary materialization per transition supports fallback alternatives', async () => {
+  const context = [
+    coreContext,
+    ED + 'graph.context.jsonld',
+    ED + 'observability.context.jsonld',
+    ED + 'operability.context.jsonld',
+  ];
+  const make = () => {
+    const input = nested();
+    input['@context'] = context;
+    input.nodes.push(
+      {
+        id: 'urn:primary',
+        type: 'TransitionMaterialization',
+        materializationTransition: 'urn:continue',
+        materializationModality: 'ujgobservability:keyboard',
+        materializationSteps: [{ id: 'urn:primary-step', type: 'ActivationStep' }],
+      },
+      {
+        id: 'urn:fallback',
+        type: 'FallbackTransitionMaterialization',
+        materializationTransition: 'urn:continue',
+        materializationModality: 'ujgobservability:pointer',
+        materializationSteps: [{ id: 'urn:fallback-step', type: 'ActivationStep' }],
+      },
+      {
+        id: 'urn:second-fallback',
+        type: 'FallbackTransitionMaterialization',
+        materializationTransition: 'urn:continue',
+        materializationModality: 'ujgobservability:keyboard',
+        materializationSteps: [{ id: 'urn:second-fallback-step', type: 'ShortcutStep' }],
+      }
+    );
+    return input;
+  };
+  const valid = make();
+  const withoutFallback = make();
+  withoutFallback.nodes.splice(2);
+  const orphanFallback = make();
+  orphanFallback.nodes.splice(1, 1);
+  const duplicatePrimary = make();
+  duplicatePrimary.nodes.push({
+    ...structuredClone(duplicatePrimary.nodes[1]),
+    id: 'urn:other-primary',
+    materializationSteps: [{ id: 'urn:other-primary-step', type: 'ActivationStep' }],
+  });
+  const dualTyped = make();
+  dualTyped.nodes[2].type = ['TransitionMaterialization', 'FallbackTransitionMaterialization'];
+
+  const outcomes = await validateShapesBatch(
+    await Promise.all(
+      [valid, withoutFallback, orphanFallback, duplicatePrimary, dualTyped].map((input) =>
+        processClosure(input, { source })
+      )
+    )
+  );
+  assert.deepEqual(
+    outcomes.map((result) => result.conforms),
+    [true, true, false, false, false],
+    outcomes.map((result) => result.report).join('\n')
+  );
+  assert.match(outcomes[2].report, /requires a TransitionMaterialization/);
+  assert.match(outcomes[3].report, /at most one TransitionMaterialization/);
+  assert.match(outcomes[4].report, /must not be both/);
+});
+
+test('AdjacentTransition has one primary per direction and matching fallbacks', async () => {
+  const make = () => {
+    const input = nested();
+    input['@context'] = [
+      coreContext,
+      ED + 'graph.context.jsonld',
+      ED + 'observability.context.jsonld',
+      ED + 'operability.context.jsonld',
+    ];
+    input.nodes[0].transitions[0].type = 'AdjacentTransition';
+    const materialization = (id, type, direction) => ({
+      id,
+      type,
+      materializationTransition: 'urn:continue',
+      materializationDirection: `ujgoperability:${direction}`,
+      materializationModality: 'ujgobservability:keyboard',
+      materializationSteps: [{ id: `${id}-step`, type: 'ActivationStep' }],
+    });
+    input.nodes.push(
+      materialization('urn:forward', 'TransitionMaterialization', 'forward'),
+      materialization('urn:backward', 'TransitionMaterialization', 'backward'),
+      materialization('urn:backward-fallback', 'FallbackTransitionMaterialization', 'backward')
+    );
+    return input;
+  };
+  const valid = make();
+  const duplicateDirection = make();
+  duplicateDirection.nodes[2].materializationDirection = 'ujgoperability:forward';
+  const orphanDirection = make();
+  orphanDirection.nodes.splice(2, 1);
+  const outcomes = await validateShapesBatch(
+    await Promise.all(
+      [valid, duplicateDirection, orphanDirection].map((input) =>
+        processClosure(input, { source })
+      )
+    )
+  );
+  assert.deepEqual(
+    outcomes.map((result) => result.conforms),
+    [true, false, false],
+    outcomes.map((result) => result.report).join('\n')
+  );
+  assert.match(outcomes[1].report, /at most one TransitionMaterialization/);
+  assert.match(outcomes[2].report, /same direction/);
+});
+
 test('reference-only roots, index metadata, and opaque JSON never create membership', async () => {
   const input = doc([
     { id: 'urn:external' },
@@ -281,6 +393,15 @@ test('retired compact names and RDF property IRIs have no current vocabulary int
       { source }
     ),
     /Undeclared UJG term/
+  );
+  await assert.rejects(
+    interpretDocument(
+      doc([{ id: 'urn:journey', type: 'Journey', defaultExit: 'urn:exit' }], {
+        '@context': graphContext,
+      }),
+      { source }
+    ),
+    /Unmapped compact property/
   );
 });
 

@@ -574,9 +574,11 @@ classDiagram
   InvokingTransition --> Command : command
 ```
 
-A privacy settings dialog invoked from an article page. Either exit completes the invocation, and
-the Article State occurrence resumes. `settings-saved` and `settings-dismissed` are distinguishable
-outcomes, but neither is a destination.
+A privacy settings dialog invoked from an article page. Each settings State has its own dismiss
+Transition into the shared `settings-dismissed` exit. Saving from advanced settings reaches a
+different exit. Either exit completes the invocation, and the Article State occurrence resumes.
+`settings-saved` and `settings-dismissed` are distinguishable outcomes, but neither is a
+destination.
 
 ```ujg-example
 ./examples/example-15.yamlld
@@ -914,6 +916,10 @@ A parent journey can use exported exits to distinguish which outcome of a child 
 6. A [=JourneyExit=] is neither a [=State=] nor a [=CompositeState=]: a node **MUST NOT** be typed [=JourneyExit=] and also [=State=] or [=CompositeState=].
 </spec-statement>
 
+For example, dismissing a modal with Escape can be modeled as a local Transition from the modal
+State to a JourneyExit. When the modal is a child Journey in a CompositeState, a parent Transition
+with `fromExit` can react to that outcome. The concrete key is outside Graph.
+
 If a completion point is an actual user-visible screen, page, modal, or step, it should remain a normal [=State=]. A journey can then transition from that state to a [=JourneyExit=] that represents the exported terminal outcome.
 
 Informative pattern:
@@ -1093,6 +1099,14 @@ leaves Checkout. Without it, Payment is complete and Shipping continues:
 
 ```ujg-example
 ./examples/example-01.yamlld
+```
+
+A modal child Journey can export separate saved and dismissed exits. Each exit has its own local
+Transition. Two parent Transitions can react to those outcomes and enter the same destination
+CompositeState:
+
+```ujg-example
+./examples/example-24.yamlld
 ```
 
 ---

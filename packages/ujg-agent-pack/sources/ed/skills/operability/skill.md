@@ -12,11 +12,11 @@ Generate only terms defined by the active ED Operability context and the modules
 
 ## Scope
 
-Operability describes how a user performs a Graph transition through an input modality. One Graph transition can have several `TransitionMaterialization` nodes, for example one by keyboard, one by pointer, and one by shortcut. Each materialization lists the steps the user takes: moving past the buttons in between, then activating the target.
+Operability describes how a user performs a Graph transition through an input modality. One Graph transition can have a primary `TransitionMaterialization` and any number of `FallbackTransitionMaterialization` alternatives, for example keyboard, pointer, and shortcut ways. Each materialization lists the steps the user takes.
 
 Use Operability for:
 
-- `TransitionMaterialization` nodes that describe one way to perform one `Transition`, `AdjacentTransition`, `OutgoingTransition`, or `InvokingTransition` through one `InputModality`.
+- `TransitionMaterialization` nodes that describe the primary way to perform one `Transition`, `AdjacentTransition`, `OutgoingTransition`, or `InvokingTransition` through one `InputModality`, and `FallbackTransitionMaterialization` nodes that provide alternatives.
 - `MoveStep`, `ActivationStep`, and `ShortcutStep` nodes, linked one after another with `previousStep`.
 - Platform-neutral `FocusMoveKind` values such as `ujgoperability:nextStop` and `ujgoperability:nextItem`, and `MoveKind` values for moves that do not move focus, such as `ujgoperability:pointAt` and `ujgoperability:nextPage`.
 - `MaterializationDirection` values for the two movements of an `AdjacentTransition`.
@@ -43,6 +43,7 @@ Use only these Operability classes:
 
 ```text
 TransitionMaterialization
+FallbackTransitionMaterialization
 MoveStep
 ActivationStep
 ShortcutStep
@@ -111,13 +112,13 @@ Do not use ordered arrays for steps. Do not name concrete keys such as `Tab`, `A
 
 ## Materialization model
 
-A `TransitionMaterialization` must reference exactly one transition with `materializationTransition`, exactly one `InputModality` with `materializationModality`, and at least one step with `materializationSteps`.
+A `TransitionMaterialization` or `FallbackTransitionMaterialization` must reference exactly one transition with `materializationTransition`, exactly one `InputModality` with `materializationModality`, and at least one step with `materializationSteps`. A Graph transition has at most one primary TransitionMaterialization, except an AdjacentTransition can have one per direction. Each fallback requires a primary for that transition and direction. Tooling chooses whether and when to use a fallback.
 
 Use `ujgobservability:keyboard` or `ujgobservability:pointer` for `materializationModality` where they apply. A keyboard shortcut is often modeled as a keyboard materialization whose only step is a `ShortcutStep`, but the spec requires neither: a `ShortcutStep` can appear anywhere in a chain.
 
-Do not materialize a `Transition` that declares `fromExit`. Reaching the child exit takes it, not a user action. Materialize the child Journey's `Transition` into that exit instead.
+Do not materialize a `Transition` that declares `fromExit`. Reaching the child exit takes it, not a user action. Materialize the child Journey's `Transition` into that exit instead; a modal dismissal can have its own child Transition to a JourneyExit and a parent `fromExit` reaction.
 
-Several materializations of one transition are alternatives.
+Fallback materializations are alternatives to the primary for the same transition.
 
 Use `materializationStartLocator` to name the object the user is at before the first step when the start matters. Omit it when the start is not known.
 
@@ -154,7 +155,7 @@ A synthetic runner that performs a materialization:
 - may choose any of the platform's activation gestures for an `ActivationStep`, and performs the step once per gesture to check several;
 - never places focus programmatically and never fills in a missing detail.
 
-Each materialization is its own claim. To check an `ObservationEvent` requirement, evaluate each required `InputModalityProfile` on its own: a profile that lists exactly one modality is met by one working materialization through that modality of a transition whose `command` is the Command of the observed Surface. That says nothing about the other materializations. A binding observes a `Surface`, not a `Command`, and the binding references its event. Which materializations a runner performs, and how it reports results, is up to the runner, which names a materialization by its IRI.
+Each materialization is its own claim. One that works says nothing about the others. Which materializations a runner performs and how tooling uses the results are outside Operability; a runner can report each result by materialization IRI.
 
 ## Separation rules
 
@@ -169,7 +170,8 @@ Put concrete shortcut keys that are not exposed through the accessibility API in
 ## Checks before answering
 
 * Did I include the Operability context only when Operability terms are used?
-* Does every `TransitionMaterialization` reference exactly one transition, one `InputModality`, and at least one step?
+* Does every primary and fallback materialization reference exactly one transition, one `InputModality`, and at least one step?
+* Is there at most one primary per transition, or one per direction for an AdjacentTransition, and does each fallback have a matching primary?
 * Did I keep the Graph transition unchanged and add no States for buttons passed on the way?
 * Does a path through another Graph State use separate transitions with their own materializations?
 * Are steps ordered only through `previousStep`, with exactly one first step and no cycle?
@@ -177,7 +179,7 @@ Put concrete shortcut keys that are not exposed through the accessibility API in
 * Is `stepMoveKind` used only on `MoveStep`?
 * Do pointer materializations move with `ujgoperability:pointAt` or page moves instead of `FocusMoveKind` values, and does `ujgoperability:pointAt` appear only in pointer materializations?
 * Is `materializationDirection` present exactly for `AdjacentTransition` materializations, with `ujgoperability:forward` or `ujgoperability:backward` only?
-* Did I avoid materializing a `Transition` that declares `fromExit`?
+* Did I avoid materializing a `Transition` that declares `fromExit`, and materialize the child Transition into the exit instead?
 * Is `materializationSourceState` used only for entry transitions or transitions that leave a `CompositeState`?
 * Did I avoid concrete keys, gestures, and ordered arrays?
 * When the materialization is meant to be executed, is it performable: a kind on every `MoveStep`, a locator on every `pointAt` MoveStep that matches exactly one object, and an exposing object or hint for every `ShortcutStep`?
@@ -187,7 +189,7 @@ Put concrete shortcut keys that are not exposed through the accessibility API in
 ## Current ED authoring and source scope
 
 Use the current canonical property names and matching vocabulary IRIs. Retired terms are not
-aliases. Prefer nested YAML-LD as the primary format (embedding `materializationSteps` under `TransitionMaterialization` while keeping `previousStep`, `stepLocator`, `materializationTransition`, `materializationStartLocator`, `materializationSourceState`, `materializationModality`, `materializationDirection`, and `stepMoveKind` as IRI references); accept flat or nested YAML-LD and JSON-LD under the same module
+aliases. Prefer nested YAML-LD as the primary format (embedding `materializationSteps` under primary or fallback materializations while keeping `previousStep`, `stepLocator`, `materializationTransition`, `materializationStartLocator`, `materializationSourceState`, `materializationModality`, `materializationDirection`, and `stepMoveKind` as IRI references); accept flat or nested YAML-LD and JSON-LD under the same module
 semantics. Do not change instance identity when changing serialization or filenames.
 
 Resolve imports against each source location independently of `@base`; ordinary node identities

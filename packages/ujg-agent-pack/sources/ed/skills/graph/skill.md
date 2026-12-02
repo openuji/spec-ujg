@@ -86,6 +86,10 @@ invoker. A parent reaction is optional: an exit that no parent reacts to is vali
 only where a parent reacts to a specific outcome. Model the outcome as a direct terminal
 `JourneyExit`, not as a pseudo-state.
 
+To model a modal dismissal such as Escape, use a local Transition from each State where dismissal
+is available to a JourneyExit. A parent Transition with `fromExit` can react when the modal is a
+child Journey of a CompositeState. Graph does not encode the concrete key.
+
 A child `JourneyExit` does not leave the containing `CompositeState` occurrence by itself. The
 composite stays current, and sibling child journeys stay in scope, until the occurrence is left,
 normally by a parent `Transition` whose `fromExit` is that exit. Reaching the exit takes that
