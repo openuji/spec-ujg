@@ -13,7 +13,7 @@
         "modules/l10n",
         "modules/observability",
         "modules/design-system",
-        "modules/phase",
+        "modules/scenario",
         "modules/entry-binding",
         "modules/effect",
         "modules/artifact"

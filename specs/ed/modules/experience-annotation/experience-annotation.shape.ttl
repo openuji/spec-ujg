@@ -1,5 +1,5 @@
 @prefix ujgexperienceannotation: <https://ujg.specs.openuji.org/ed/ns/experience-annotation#> .
-@prefix ujgphase: <https://ujg.specs.openuji.org/ed/ns/phase#> .
+@prefix ujgscenario: <https://ujg.specs.openuji.org/ed/ns/scenario#> .
 @prefix ujgexperienceannotationshape: <https://ujg.specs.openuji.org/ed/ns/experience-annotation.shape#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -10,7 +10,7 @@ ujgexperienceannotationshape:PainPointShape a sh:NodeShape ;
 
   sh:property [
     sh:path ujgexperienceannotation:painpointSteps ;
-    sh:class ujgphase:Step ;
+    sh:class ujgscenario:Step ;
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
   ] ;

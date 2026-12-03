@@ -288,44 +288,6 @@ Mapping does not serialize the entry that an [=EntrySelector=] selected: it is t
 any movement into an entry State from the States that list it. Candidates keep other movements
 visible as jumps.
 
-## Step Occurrence and Phase Start {data-cop-concept="step-occurrence"}
-
-For documents that use [[UJG Phase]], Mapping also derives when [=Step|Steps=]
-occur and when their [=Phase|Phases=] start. These are processing results, not serialized Mapping
-vocabulary, and they do not change Runtime records, Graph traversal, or the `JourneyMapping` and
-`MappedStep` wire shapes.
-
-<spec-statement>
-1. A Consumer deriving experience occurrence **MUST** order [=MappedStep|MappedSteps=] by applying
-   Runtime chain reconstruction to each step's `mappedEvent`.
-2. A [=Step=] occurs at the earliest ordered [=MappedStep=] whose `mappedState` equals
-   that Step's `compositeState`.
-3. A [=Phase=] starts at the earliest occurrence of any Step whose `phase` resolves to that Phase.
-4. Repeated matching RuntimeEvents **MUST NOT** restart an already occurred Step or Phase.
-5. A Step without `phase` may occur but **MUST NOT** start a Phase.
-6. A Phase with no occurring Step **MUST NOT** be considered started.
-7. RuntimeEvents whose surfaces resolve to `Command` **MUST NOT** trigger a Step directly; only
-   ordered [=MappedStep=] state observations are considered.
-8. Serialized node order, `mappedSteps` order, `Step.order`, and `Phase.order` **MUST NOT** determine occurrence or start time.
-</spec-statement>
-
-```mermaid
-flowchart LR
-  E[RuntimeEvent] -->|surfaceInstance| SI[SurfaceInstance]
-  SI -->|surface| S[Surface]
-  S -->|graphNode| G[Graph State or CompositeState]
-  G -->|mappedState| MS[MappedStep]
-  MS -->|equals compositeState| ES[Step occurs]
-  ES -->|phase; earliest step| P[Phase starts]
-```
-
-In the following fragment, the shipping step and checkout phase both begin at event `:100`.
-The repeated mapped step for the same composite state at event `:200` does not restart either result.
-
-```ujg-example
-./examples/example-03.yamlld
-```
-
 ## Normative Artifacts
 
 This module is published through the following artifacts.

@@ -1,0 +1,46 @@
+"@context":
+  - https://ujg.specs.openuji.org/ed/ns/core.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/graph.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/scenario.context.jsonld
+  - "@base": https://example.com/ujg/scenario/reuse
+id: ""
+type: UJGDocument
+nodes:
+  - id: "#account"
+    type: Journey
+    entries:
+      - id: "#account-entry"
+        type: JourneyEntry
+        state: "#address-form"
+    states:
+      - id: "#address-form"
+        type: CompositeState
+        label: Address form
+        subjourneys:
+          - id: "#address-journey"
+            type: Journey
+            entries:
+              - id: "#address-entry"
+                type: JourneyEntry
+                state: "#address-fields"
+            states:
+              - id: "#address-fields"
+                type: State
+                label: Address fields
+  - id: "#address"
+    type: Scenario
+  - id: "#enter-address"
+    type: Step
+    scenario: "#address"
+    subject: "#address-form"
+  - id: "#checkout"
+    type: Scenario
+  - id: "#shipping-address"
+    type: Step
+    scenario: "#checkout"
+    subject: "#address"
+  - id: "#billing-address"
+    type: Step
+    scenario: "#checkout"
+    subject: "#address"
+    previous: "#shipping-address"

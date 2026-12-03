@@ -1,0 +1,4 @@
+id: urn:ujg:step:enter-shipping
+type: Step
+scenario: urn:ujg:scenario:checkout
+subject: urn:ujg:state:shipping-segment

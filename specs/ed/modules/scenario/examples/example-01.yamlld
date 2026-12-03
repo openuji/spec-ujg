@@ -1,0 +1,62 @@
+"@context":
+  - https://ujg.specs.openuji.org/ed/ns/core.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/graph.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/scenario.context.jsonld
+  - "@base": https://example.com/ujg/scenario/checkout
+id: ""
+type: UJGDocument
+nodes:
+  - id: "#checkout-page"
+    type: Journey
+    entries:
+      - id: "#checkout-entry"
+        type: JourneyEntry
+        state: "#shipping"
+      - id: "#payment-page-entry"
+        type: JourneyEntry
+        state: "#payment"
+    states:
+      - id: "#shipping"
+        type: CompositeState
+        label: Shipping
+        subjourneys:
+          - id: "#shipping-journey"
+            type: Journey
+            entries:
+              - id: "#shipping-entry"
+                type: JourneyEntry
+                state: "#shipping-form"
+            states:
+              - id: "#shipping-form"
+                type: State
+                label: Shipping form
+      - id: "#payment"
+        type: CompositeState
+        label: Payment
+        subjourneys:
+          - id: "#payment-journey"
+            type: Journey
+            entries:
+              - id: "#payment-entry"
+                type: JourneyEntry
+                state: "#payment-form"
+            states:
+              - id: "#payment-form"
+                type: State
+                label: Payment form
+  - id: "#checkout"
+    type: Scenario
+  - id: "#enter-shipping"
+    type: Step
+    scenario: "#checkout"
+    subject: "#shipping"
+  - id: "#enter-payment"
+    type: Step
+    scenario: "#checkout"
+    subject: "#payment"
+    previous: "#enter-shipping"
+  - id: "#review-shipping"
+    type: Step
+    scenario: "#checkout"
+    subject: "#shipping"
+    previous: "#enter-payment"

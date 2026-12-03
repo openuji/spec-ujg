@@ -1,0 +1,20 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "ujgscenario": "https://ujg.specs.openuji.org/ed/ns/scenario#",
+    "Scenario": "ujgscenario:Scenario",
+    "Step": "ujgscenario:Step",
+    "scenario": {
+      "@id": "ujgscenario:scenario",
+      "@type": "@id"
+    },
+    "subject": {
+      "@id": "ujgscenario:subject",
+      "@type": "@id"
+    },
+    "previous": {
+      "@id": "ujgscenario:previous",
+      "@type": "@id"
+    }
+  }
+}

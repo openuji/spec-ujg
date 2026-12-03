@@ -1,6 +1,6 @@
 {
-    "id": "modules/phase",
-    "title": "Phase",
+    "id": "modules/scenario",
+    "title": "Scenario",
     "maturityLevel": "draft",
     "baseUrl": "${SPEC_BASE_URL}/ed",
     "deps": [
@@ -18,7 +18,7 @@
             "name": "User Journey Graph Community Group",
             "url": "https://www.w3.org/community/ujg/"
         },
-        "repository": "https://github.com/openuji/spec-ujg/blob/main/specs/ed/modules/phase/index.md",
+        "repository": "https://github.com/openuji/spec-ujg/blob/main/specs/ed/modules/scenario/index.md",
         "editors": [
             {
                 "name": "Seva Dolgopolov",
@@ -34,10 +34,6 @@
             "UJG Graph": {
                 "title": "UJG Graph",
                 "url": "/ed/graph"
-            },
-            "UJG Mapping": {
-                "title": "UJG Mapping",
-                "url": "/ed/mapping"
             }
         }
     }

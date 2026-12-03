@@ -17,8 +17,8 @@ Localization attaches locale and copy metadata to UJG nodes.
 It does not define routes, traversal, locale negotiation, runtime translation loading, JavaScript evaluation, ICU behavior, imports, or graph identity.
 
 Graph defines topology.
-Localization annotates UJG nodes with copy and locale metadata. It can be used with Phase `Step`
-and `Phase` resources when the Phase context is composed, and with `PainPoint` only when the
+Localization annotates UJG nodes with copy and locale metadata. It can be used with Scenario `Step`
+and `Scenario` resources when the Scenario context is composed, and with `PainPoint` only when the
 Experience Annotation optional module is explicitly composed.
 
 ## Required context

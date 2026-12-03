@@ -3,12 +3,12 @@
   "title": "Experience Annotation",
   "maturityLevel": "draft",
   "baseUrl": "${SPEC_BASE_URL}/ed",
-  "deps": ["modules/phase"],
+  "deps": ["modules/scenario"],
   "custom": {
     "family": "module",
     "order": 55,
     "moduleLevel": 2,
-    "bridgeModule": "modules/phase"
+    "bridgeModule": "modules/scenario"
   },
   "respec": {
     "noConformance": true,
@@ -20,7 +20,7 @@
     "editors": [{ "name": "Seva Dolgopolov", "w3cid": "169225" }],
     "license": "W3C-Software-and-Document",
     "localBiblio": {
-      "UJG Phase": { "title": "UJG Phase", "url": "/ed/modules/phase" }
+      "UJG Scenario": { "title": "UJG Scenario", "url": "/ed/modules/scenario" }
     }
   }
 }

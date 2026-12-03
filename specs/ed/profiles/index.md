@@ -74,7 +74,7 @@ versions can publish additional profile identifiers without changing the module 
 | `#mapping-metrics` | Core, Graph, Surface, Runtime, Mapping, Metrics | Resolved mappings and aggregate metrics. |
 | `#localized-observability` | Core, Graph, Surface, Localization, Observability | Accessible recognition contracts with localized names and descriptions. |
 | `#design-system` | Core, Graph, Surface, Design System | Design-system materialization of graph-facing surfaces. |
-| `#automation-resources` | Core, Graph, Surface, Phase, Observability, Entry Binding, Effect, Artifact | Automation-oriented entry selection, observable resources, declared effects, and portable artifacts. |
+| `#automation-resources` | Core, Graph, Surface, Scenario, Observability, Entry Binding, Effect, Artifact | Automation-oriented entry selection, observable resources, declared effects, and portable artifacts. |
 
 ### Core {data-cop-concept="core"}
 
@@ -115,12 +115,12 @@ sources, and materializations.
 ### Automation Resources {data-cop-concept="automation-resources"}
 
 The `#automation-resources` profile requires [UJG Core](/ed/core), [UJG Graph](/ed/graph),
-[UJG Surface](/ed/surface), [UJG Phase](/ed/modules/phase),
+[UJG Surface](/ed/surface), [UJG Scenario](/ed/modules/scenario),
 [UJG Observability](/ed/modules/observability), [UJG Entry Binding](/ed/modules/entry-binding),
 [UJG Effect](/ed/modules/effect), and [UJG Artifact](/ed/modules/artifact), including the dependency
 closure of those modules. It is suitable for automation tools that need stable entry selection
-values, observable surface/resource context, phase-oriented grouping, declared effects, and portable
-resources.
+values, observable surface/resource context, reusable sequences of intended experiences, declared
+effects, and portable resources.
 
 ## Opaque Extensions And Profiles {data-cop-concept="opaque-extensions-and-profiles"}
 
