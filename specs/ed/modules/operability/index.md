@@ -4,10 +4,9 @@ This third-level optional module describes how a user performs a Graph transitio
 modality.
 
 Take two States with a Transition between them: "Home selected" and "Drafts selected", connected by
-"Select Drafts". With a pointer, the user clicks the Drafts tab. With a keyboard, the user moves focus
-over a few buttons in between, reaches the Drafts tab, and activates it. With a shortcut, the user
-presses the keys that the Drafts tab offers as its shortcut. All three perform the same Transition.
-Each one is a [=TransitionMaterialization=]. Each move past a button on the way is one of its
+"Select Drafts". With a keyboard, the user moves focus over a few buttons, reaches the Drafts tab,
+and activates it. That is the transition's [=TransitionMaterialization=]. A pointer click or a
+shortcut can be described by a [=FallbackTransitionMaterialization=]. Each move past a button is one of its
 [=Materialization step|steps=], and so is the final activation.
 
 Operability depends on [[UJG Graph]] for the transitions it describes, on [[UJG Surface]] for the
@@ -16,7 +15,7 @@ the locators that name the objects a step reaches. Observability is a second-lev
 Operability is a third-level module. Graph does not depend on Operability: a transition without a
 materialization is complete.
 
-Surface gives Graph nodes a visible materialization. A TransitionMaterialization describes how a
+Surface gives Graph nodes a visible materialization. A primary or fallback materialization describes how a
 transition is performed. Operability references Graph transitions directly because no lower-level
 module covers them: a [=Surface=] never references a transition, and Observability attaches only to
 Surfaces.
@@ -31,9 +30,9 @@ text, or changing a value, as part of a transition is outside this version.
 
 ## Terminology
 
-- <dfn>TransitionMaterialization</dfn>: One way to perform one Graph transition through one input
-  modality.
-- <dfn>Materialization step</dfn>: One action of the user within a [=TransitionMaterialization=]: a
+- <dfn>TransitionMaterialization</dfn>: The primary described way to perform one Graph transition through one input modality.
+- <dfn>FallbackTransitionMaterialization</dfn>: An alternative described way to perform the same Graph transition.
+- <dfn>Materialization step</dfn>: One action of the user within a [=TransitionMaterialization=] or [=FallbackTransitionMaterialization=]: a
   [=MoveStep=], an [=ActivationStep=], or a [=ShortcutStep=].
 - <dfn>MoveStep</dfn>: A materialization step in which the user moves to another object, such as the
   next button, or moves the view by a page.
@@ -46,20 +45,24 @@ text, or changing a value, as part of a transition is outside this version.
 - <dfn>MoveKind</dfn>: A platform-neutral kind of move that does not move focus, such as moving the
   pointer onto an object or moving the view by a page.
 - <dfn>MaterializationDirection</dfn>: Which of the two movements of an [=AdjacentTransition=] a
-  TransitionMaterialization performs.
+  primary or fallback materialization performs.
 - <dfn>Platform adapter</dfn>: The part of a consumer, such as a [=Synthetic Runner=], that turns
   materialization steps into the gestures of one platform and input modality, for example key
   presses in a browser.
-- <dfn>Performable materialization</dfn>: A [=TransitionMaterialization=] whose every step can be
+- <dfn>Performable materialization</dfn>: A primary or fallback materialization whose every step can be
   performed without guessing a detail it leaves out.
 
 ## TransitionMaterialization {data-cop-concept="transition-materialization"}
 
-A [=TransitionMaterialization=] references the transition it performs with
+The primary [=TransitionMaterialization=] references the transition it performs with
 `materializationTransition`, the input modality it uses with `materializationModality`, and its
 steps with `materializationSteps`. The transition can be a [=Transition=], an
-[=AdjacentTransition=], an [=OutgoingTransition=], or an [=InvokingTransition=]. A transition can have
-several materializations, for example one by keyboard, one by pointer, and one by shortcut.
+[=AdjacentTransition=], an [=OutgoingTransition=], or an [=InvokingTransition=]. At most one primary
+materialization may reference a Graph transition, except that an AdjacentTransition may have one
+primary for each direction. Zero or more [=FallbackTransitionMaterialization|fallback materializations=]
+may reference the same transition and direction, and each requires a primary there. They use the same properties and
+step rules, and may use a different input modality. The model does not prescribe when tooling uses
+the primary or a fallback.
 
 Where the user starts matters for the steps. `materializationStartLocator` can name the object
 the user is at before the first step, such as the Inbox tab right after Inbox was selected. When it
@@ -73,16 +76,16 @@ transition. In the same way, a transition that leaves a [=CompositeState=] is pe
 the States nested in it, and `materializationSourceState` can name that State.
 
 Some transitions are not performed by a user action. A [=Transition=] with `fromExit` is taken
-when a child Journey of its CompositeState reaches that [=JourneyExit=]. The user's steps lead to the
-exit, so they belong to the child Journey's Transition into the exit, and that Transition is the one
-to materialize.
+when a child Journey of its CompositeState reaches that [=JourneyExit=]. The user's steps belong
+to the child Journey's Transition into the exit, so that is the Transition to materialize. For
+example, a modal can have separate child Transitions into saved and dismissed exits, with distinct
+parent `fromExit` reactions to those outcomes.
 
 <spec-statement>
-1. A [=TransitionMaterialization=] describes one way to take its transition through its input
+1. A [=TransitionMaterialization=] or [=FallbackTransitionMaterialization=] describes one way to take its transition through its input
    modality: the user performs its steps one after another, and the last step takes the transition.
-2. Several [=TransitionMaterialization|TransitionMaterializations=] of the same transition are
-   alternatives. Any one of them takes the transition.
-3. A TransitionMaterialization does not change its transition. Graph meaning never depends on
+2. A Graph transition **MAY** have at most one [=TransitionMaterialization=], except an [=AdjacentTransition=] **MAY** have at most one for each direction. Each [=FallbackTransitionMaterialization=] **MUST** reference a Graph transition with a primary TransitionMaterialization, in the same direction for an AdjacentTransition; any number of fallbacks **MAY** reference it.
+3. A materialization does not change its transition. Graph meaning never depends on
    Operability, and a transition without a materialization is complete.
 4. Materialization steps stay below Graph. The steps before the last one take no Graph edge.
 5. When the user passes through another State on the way, Producers **MUST** model each part as its
@@ -123,6 +126,15 @@ classDiagram
     materializationSourceState
     materializationDirection
   }
+  class FallbackTransitionMaterialization {
+    id
+    materializationTransition
+    materializationModality
+    materializationSteps
+    materializationStartLocator
+    materializationSourceState
+    materializationDirection
+  }
   TransitionMaterialization --> Transition : materializationTransition
   TransitionMaterialization --> AdjacentTransition : materializationTransition
   TransitionMaterialization --> OutgoingTransition : materializationTransition
@@ -135,6 +147,18 @@ classDiagram
   TransitionMaterialization --> CustomLocator : materializationStartLocator
   TransitionMaterialization --> State : materializationSourceState
   TransitionMaterialization --> MaterializationDirection : materializationDirection
+  FallbackTransitionMaterialization --> Transition : materializationTransition
+  FallbackTransitionMaterialization --> AdjacentTransition : materializationTransition
+  FallbackTransitionMaterialization --> OutgoingTransition : materializationTransition
+  FallbackTransitionMaterialization --> InvokingTransition : materializationTransition
+  FallbackTransitionMaterialization --> InputModality : materializationModality
+  FallbackTransitionMaterialization --> "0..*" MoveStep : materializationSteps
+  FallbackTransitionMaterialization --> "0..*" ActivationStep : materializationSteps
+  FallbackTransitionMaterialization --> "0..*" ShortcutStep : materializationSteps
+  FallbackTransitionMaterialization --> AccessibleLocator : materializationStartLocator
+  FallbackTransitionMaterialization --> CustomLocator : materializationStartLocator
+  FallbackTransitionMaterialization --> State : materializationSourceState
+  FallbackTransitionMaterialization --> MaterializationDirection : materializationDirection
 ```
 
 Example node:
@@ -309,7 +333,7 @@ AdjacentTransition has exactly two movements, so there are exactly two
    [=Member transition|member=] AdjacentTransition, it moves to the neighboring member after the
    border.
 2. `ujgoperability:backward` moves the other way.
-3. Each direction can have its own materializations, which are alternatives for that direction.
+3. Each direction can have one primary materialization and any number of fallbacks for that direction.
 </spec-statement>
 
 ```mermaid
@@ -361,6 +385,10 @@ An [=ActivationStep=] acts on the object the user is at, so it needs nothing mor
 8. After the last step, the runner **MUST** check that the materialized transition was taken: that
    the user reached its destination. How the runner recognizes the destination is up to the runner,
    for example through an [=ObservationBinding=] for a [=Surface=] of the destination State.
+   When the transition reaches a [=JourneyExit=] of a Journey entered through an
+   [=InvokingTransition=], the destination is the resumed source [=State occurrence=]. For a
+   keyboard materialization, the runner **MUST** then check that the user is at that occurrence:
+   that focus is inside an object that a binding for the source State's Surface recognizes.
 9. Every activation gesture of the platform performs an ActivationStep, so choosing one is not
    filling in a detail. Performing the step with one gesture shows nothing about the others; to
    check several, the runner performs the step once with each.
@@ -369,14 +397,8 @@ An [=ActivationStep=] acts on the object the user is at, so it needs nothing mor
     even those through the same modality.
 </spec-statement>
 
-A materialization also shows whether an Observability requirement is met. Take an
-[=ObservationBinding=] that observes a [=Surface=] whose `graphNode` is a [=Command=]. When the
-binding's [=ObservationEvent=] requires an [=InputModalityProfile=] that lists exactly one modality,
-a runner can check the requirement by performing one materialization through that modality of a
-transition whose `command` is that Command. One materialization that works is enough for
-that requirement; checking that every materialization of the transition works means performing each
-of them. Each required profile is checked on its own, as Observability evaluates profiles
-independently. Profiles that list several modalities are outside this version.
+A runner can report the result for each materialization it performs. How tooling uses those results
+is outside Operability.
 
 ## Normative Artifacts
 
@@ -442,12 +464,7 @@ names the Drafts tab, and the shortcut step names the tab that exposes the short
 ./examples/example-03.yamlld
 ```
 
-The binding observes the Surface of the "Select Drafts" Command, and its activation event requires
-two profiles. Each profile is checked on its own:
-
-- The keyboard profile can be checked with `urn:materialization:select-drafts:keyboard`, or with
-  `urn:materialization:select-drafts:shortcut`, which also uses the keyboard.
-- The pointer profile can be checked with `urn:materialization:select-drafts:pointer`.
+The keyboard path is the primary materialization. The pointer and shortcut paths are fallbacks.
 
 ### Selection Follows Focus Example
 
@@ -456,13 +473,16 @@ Drafts then passes through Inbox, which is a State of its own. The Graph has two
 "Select Inbox" from Home and "Select Drafts" from Inbox, and each one gets a keyboard materialization
 whose last step is a MoveStep. The second one starts at the Inbox tab.
 
-The Home → Drafts transition keeps its pointer and shortcut materializations from the previous
-example. It has no keyboard materialization in this tab list: a keyboard user cannot reach Drafts
+The Home → Drafts transition keeps its pointer and shortcut paths from the previous
+example, with the pointer path as its primary materialization and the shortcut as a fallback.
+It has no keyboard focus path in this tab list: a keyboard user cannot reach Drafts
 from Home without passing Inbox, so those steps would pass through another State.
 
 To turn the previous example into this one:
 
 - remove `urn:materialization:select-drafts:keyboard` and its five steps;
+- change `urn:materialization:select-drafts:pointer` from a FallbackTransitionMaterialization to
+  the primary TransitionMaterialization;
 - replace the `urn:journey:mail` node with the one below, which lists the new State and Transitions;
 - add the other nodes below.
 

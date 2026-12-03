@@ -14,8 +14,15 @@
 
 ujgoperability:TransitionMaterialization a owl:Class ;
   rdfs:subClassOf ujg:Node ;
+  owl:disjointWith ujgoperability:FallbackTransitionMaterialization ;
   rdfs:label "Transition Materialization" ;
-  rdfs:comment "One way to perform one Graph transition through one input modality, described as materialization steps. Several materializations of the same transition are alternatives. A TransitionMaterialization does not change the transition." .
+  rdfs:comment "The primary described way to perform one Graph transition through one input modality. A Graph transition has at most one primary materialization, except that an AdjacentTransition may have one per direction. It does not change the transition." .
+
+ujgoperability:FallbackTransitionMaterialization a owl:Class ;
+  rdfs:subClassOf ujg:Node ;
+  owl:disjointWith ujgoperability:TransitionMaterialization ;
+  rdfs:label "Fallback Transition Materialization" ;
+  rdfs:comment "An alternative way to perform a Graph transition. It references the same transition, and for an AdjacentTransition the same direction, as a primary TransitionMaterialization." .
 
 ujgoperability:MoveStep a owl:Class ;
   rdfs:subClassOf ujg:Node ;
@@ -54,7 +61,7 @@ ujgoperability:MaterializationDirection a owl:Class ;
     owl:oneOf ( ujgoperability:forward ujgoperability:backward )
   ] ;
   rdfs:label "Materialization Direction" ;
-  rdfs:comment "Which of the two movements of an AdjacentTransition a TransitionMaterialization performs. An AdjacentTransition has exactly two movements, so forward and backward are the only directions." .
+  rdfs:comment "Which of the two movements of an AdjacentTransition a primary or fallback materialization performs. An AdjacentTransition has exactly two movements, so forward and backward are the only directions." .
 
 ### Standard individuals
 
@@ -105,7 +112,7 @@ ujgoperability:backward a owl:NamedIndividual, ujgoperability:MaterializationDir
 ### Properties
 
 ujgoperability:materializationTransition a owl:ObjectProperty ;
-  rdfs:domain ujgoperability:TransitionMaterialization ;
+  rdfs:domain [ a owl:Class ; owl:unionOf ( ujgoperability:TransitionMaterialization ujgoperability:FallbackTransitionMaterialization ) ] ;
   rdfs:range [
     a owl:Class ;
     owl:unionOf (
@@ -116,16 +123,16 @@ ujgoperability:materializationTransition a owl:ObjectProperty ;
     )
   ] ;
   rdfs:label "materializationTransition" ;
-  rdfs:comment "References the Graph transition that a TransitionMaterialization performs. A Transition with fromExit is taken when the child exit is reached, not by a user action, so it is never materialized." .
+  rdfs:comment "References the Graph transition that a primary or fallback materialization performs. A Transition with fromExit is taken when the child exit is reached, not by a user action, so it is never materialized." .
 
 ujgoperability:materializationModality a owl:ObjectProperty ;
-  rdfs:domain ujgoperability:TransitionMaterialization ;
+  rdfs:domain [ a owl:Class ; owl:unionOf ( ujgoperability:TransitionMaterialization ujgoperability:FallbackTransitionMaterialization ) ] ;
   rdfs:range ujgobservability:InputModality ;
   rdfs:label "materializationModality" ;
-  rdfs:comment "References the input modality through which a TransitionMaterialization performs its transition." .
+  rdfs:comment "References the input modality through which a primary or fallback materialization performs its transition." .
 
 ujgoperability:materializationSteps a owl:ObjectProperty ;
-  rdfs:domain ujgoperability:TransitionMaterialization ;
+  rdfs:domain [ a owl:Class ; owl:unionOf ( ujgoperability:TransitionMaterialization ujgoperability:FallbackTransitionMaterialization ) ] ;
   rdfs:range [
     a owl:Class ;
     owl:unionOf (
@@ -135,10 +142,10 @@ ujgoperability:materializationSteps a owl:ObjectProperty ;
     )
   ] ;
   rdfs:label "materializationSteps" ;
-  rdfs:comment "References the materialization steps of a TransitionMaterialization. The values form a set; step order comes from previousStep." .
+  rdfs:comment "References the steps of a primary or fallback materialization. The values form a set; step order comes from previousStep." .
 
 ujgoperability:materializationStartLocator a owl:ObjectProperty ;
-  rdfs:domain ujgoperability:TransitionMaterialization ;
+  rdfs:domain [ a owl:Class ; owl:unionOf ( ujgoperability:TransitionMaterialization ujgoperability:FallbackTransitionMaterialization ) ] ;
   rdfs:range [
     a owl:Class ;
     owl:unionOf (
@@ -150,16 +157,16 @@ ujgoperability:materializationStartLocator a owl:ObjectProperty ;
   rdfs:comment "References a locator for the object the user is at before the first step." .
 
 ujgoperability:materializationSourceState a owl:ObjectProperty ;
-  rdfs:domain ujgoperability:TransitionMaterialization ;
+  rdfs:domain [ a owl:Class ; owl:unionOf ( ujgoperability:TransitionMaterialization ujgoperability:FallbackTransitionMaterialization ) ] ;
   rdfs:range ujggraph:State ;
   rdfs:label "materializationSourceState" ;
   rdfs:comment "References the State in which the steps are performed when the transition does not determine it: a State that lists the materialized entry transition, or a State nested in the CompositeState that the materialized transition leaves." .
 
 ujgoperability:materializationDirection a owl:ObjectProperty ;
-  rdfs:domain ujgoperability:TransitionMaterialization ;
+  rdfs:domain [ a owl:Class ; owl:unionOf ( ujgoperability:TransitionMaterialization ujgoperability:FallbackTransitionMaterialization ) ] ;
   rdfs:range ujgoperability:MaterializationDirection ;
   rdfs:label "materializationDirection" ;
-  rdfs:comment "References which of the two movements of the materialized AdjacentTransition a TransitionMaterialization performs." .
+  rdfs:comment "References which of the two movements of the materialized AdjacentTransition a primary or fallback materialization performs." .
 
 ujgoperability:previousStep a owl:ObjectProperty ;
   rdfs:domain [

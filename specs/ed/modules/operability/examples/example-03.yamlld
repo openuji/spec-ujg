@@ -114,7 +114,7 @@ nodes:
       - type: ActivationStep
         id: urn:step:select-drafts:keyboard:5
         previousStep: urn:step:select-drafts:keyboard:4
-  - type: TransitionMaterialization
+  - type: FallbackTransitionMaterialization
     id: urn:materialization:select-drafts:pointer
     label: Select Drafts by pointer
     materializationTransition: urn:transition:select-drafts
@@ -127,7 +127,7 @@ nodes:
       - type: ActivationStep
         id: urn:step:select-drafts:pointer:2
         previousStep: urn:step:select-drafts:pointer:1
-  - type: TransitionMaterialization
+  - type: FallbackTransitionMaterialization
     id: urn:materialization:select-drafts:shortcut
     label: Select Drafts by shortcut
     materializationTransition: urn:transition:select-drafts

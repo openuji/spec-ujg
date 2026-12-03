@@ -28,16 +28,92 @@ ujgoperabilityshape:MaterializationStepShape a sh:NodeShape ;
     [ sh:class ujgoperability:ShortcutStep ]
   ) .
 
-ujgoperabilityshape:TransitionMaterializationShape a sh:NodeShape ;
-  sh:targetClass ujgoperability:TransitionMaterialization ;
+ujgoperabilityshape:MaterializationLikeShape a sh:NodeShape ;
   sh:nodeKind sh:IRI ;
+  sh:or (
+    [ sh:class ujgoperability:TransitionMaterialization ]
+    [ sh:class ujgoperability:FallbackTransitionMaterialization ]
+  ) .
+
+ujgoperabilityshape:TransitionMaterializationShape a sh:NodeShape ;
+  sh:targetClass ujgoperability:TransitionMaterialization, ujgoperability:FallbackTransitionMaterialization ;
+  sh:nodeKind sh:IRI ;
+
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:message "A materialization must not be both TransitionMaterialization and FallbackTransitionMaterialization." ;
+    sh:select """
+      SELECT $this
+      WHERE {
+        $this a ujgoperability:TransitionMaterialization,
+                ujgoperability:FallbackTransitionMaterialization .
+      }
+    """ ;
+  ] ;
+
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:message "A Graph transition may have at most one TransitionMaterialization, or one per direction for an AdjacentTransition." ;
+    sh:select """
+      SELECT $this ?transition
+      WHERE {
+        $this a ujgoperability:TransitionMaterialization ;
+              ujgoperability:materializationTransition ?transition .
+        ?other a ujgoperability:TransitionMaterialization ;
+               ujgoperability:materializationTransition ?transition .
+        FILTER ($this != ?other)
+        FILTER (
+          NOT EXISTS { ?transition a ujggraph:AdjacentTransition . }
+          || EXISTS {
+            $this ujgoperability:materializationDirection ?direction .
+            ?other ujgoperability:materializationDirection ?direction .
+          }
+        )
+      }
+    """ ;
+  ] ;
+
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:message "A FallbackTransitionMaterialization requires a TransitionMaterialization for the same Graph transition." ;
+    sh:select """
+      SELECT $this ?transition
+      WHERE {
+        $this a ujgoperability:FallbackTransitionMaterialization ;
+              ujgoperability:materializationTransition ?transition .
+        FILTER (NOT EXISTS {
+          ?primary a ujgoperability:TransitionMaterialization ;
+                   ujgoperability:materializationTransition ?transition .
+        })
+      }
+    """ ;
+  ] ;
+
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:message "A FallbackTransitionMaterialization of an AdjacentTransition requires a primary materialization for the same direction." ;
+    sh:select """
+      SELECT $this ?transition ?direction
+      WHERE {
+        $this a ujgoperability:FallbackTransitionMaterialization ;
+              ujgoperability:materializationTransition ?transition ;
+              ujgoperability:materializationDirection ?direction .
+        ?transition a ujggraph:AdjacentTransition .
+        FILTER (NOT EXISTS {
+          ?primary a ujgoperability:TransitionMaterialization ;
+                   ujgoperability:materializationTransition ?transition ;
+                   ujgoperability:materializationDirection ?direction .
+        })
+      }
+    """ ;
+  ] ;
 
   sh:property [
     sh:path ujgoperability:materializationTransition ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
     sh:node ujgoperabilityshape:MaterializedTransitionShape ;
-    sh:message "A TransitionMaterialization must declare exactly one materializationTransition that references a Transition, AdjacentTransition, OutgoingTransition, or InvokingTransition." ;
+    sh:message "A materialization must declare exactly one materializationTransition that references a Transition, AdjacentTransition, OutgoingTransition, or InvokingTransition." ;
   ] ;
 
   sh:property [
@@ -46,21 +122,21 @@ ujgoperabilityshape:TransitionMaterializationShape a sh:NodeShape ;
     sh:maxCount 1 ;
     sh:class ujgobservability:InputModality ;
     sh:nodeKind sh:IRI ;
-    sh:message "A TransitionMaterialization must declare exactly one materializationModality that references an InputModality." ;
+    sh:message "A materialization must declare exactly one materializationModality that references an InputModality." ;
   ] ;
 
   sh:property [
     sh:path ujgoperability:materializationSteps ;
     sh:minCount 1 ;
     sh:node ujgoperabilityshape:MaterializationStepShape ;
-    sh:message "A TransitionMaterialization must declare at least one materializationSteps value, and each must reference a MoveStep, ActivationStep, or ShortcutStep." ;
+    sh:message "A materialization must declare at least one materializationSteps value, and each must reference a MoveStep, ActivationStep, or ShortcutStep." ;
   ] ;
 
   sh:property [
     sh:path ujgoperability:materializationStartLocator ;
     sh:maxCount 1 ;
     sh:node ujgoperabilityshape:LocatorShape ;
-    sh:message "A TransitionMaterialization may declare at most one materializationStartLocator, and it must reference an AccessibleLocator or CustomLocator." ;
+    sh:message "A materialization may declare at most one materializationStartLocator, and it must reference an AccessibleLocator or CustomLocator." ;
   ] ;
 
   sh:property [
@@ -68,19 +144,19 @@ ujgoperabilityshape:TransitionMaterializationShape a sh:NodeShape ;
     sh:maxCount 1 ;
     sh:class ujggraph:State ;
     sh:nodeKind sh:IRI ;
-    sh:message "A TransitionMaterialization may declare at most one materializationSourceState, and it must reference a State." ;
+    sh:message "A materialization may declare at most one materializationSourceState, and it must reference a State." ;
   ] ;
 
   sh:property [
     sh:path ujgoperability:materializationDirection ;
     sh:maxCount 1 ;
     sh:in ( ujgoperability:forward ujgoperability:backward ) ;
-    sh:message "A TransitionMaterialization may declare at most one materializationDirection, and it must be ujgoperability:forward or ujgoperability:backward." ;
+    sh:message "A materialization may declare at most one materializationDirection, and it must be ujgoperability:forward or ujgoperability:backward." ;
   ] ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "A Transition with fromExit is taken when the child exit is reached, not by a user action, so it has no TransitionMaterialization. Materialize the child Journey's Transition into that exit instead." ;
+    sh:message "A Transition with fromExit is taken when the child exit is reached, not by a user action, so it has no materialization. Materialize the child Transition into that exit instead." ;
     sh:select """
       SELECT $this ?transition
       WHERE {
@@ -92,7 +168,7 @@ ujgoperabilityshape:TransitionMaterializationShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "A TransitionMaterialization of an AdjacentTransition must declare materializationDirection." ;
+    sh:message "A materialization of an AdjacentTransition must declare materializationDirection." ;
     sh:select """
       SELECT $this ?transition
       WHERE {
@@ -108,7 +184,7 @@ ujgoperabilityshape:TransitionMaterializationShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "Only a TransitionMaterialization of an AdjacentTransition declares materializationDirection." ;
+    sh:message "Only a materialization of an AdjacentTransition declares materializationDirection." ;
     sh:select """
       SELECT $this ?transition
       WHERE {
@@ -162,7 +238,7 @@ ujgoperabilityshape:TransitionMaterializationShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "A TransitionMaterialization must have a first step: one of its materializationSteps values that declares no previousStep." ;
+    sh:message "A materialization must have a first step: one of its materializationSteps values that declares no previousStep." ;
     sh:select """
       SELECT $this
       WHERE {
@@ -180,7 +256,7 @@ ujgoperabilityshape:TransitionMaterializationShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "A TransitionMaterialization must have exactly one first step; only one of its materializationSteps values may omit previousStep." ;
+    sh:message "A materialization must have exactly one first step; only one of its materializationSteps values may omit previousStep." ;
     sh:select """
       SELECT $this ?first
       WHERE {
@@ -199,7 +275,7 @@ ujgoperabilityshape:TransitionMaterializationShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "A step's previousStep must reference a step listed in the same TransitionMaterialization's materializationSteps." ;
+    sh:message "A step's previousStep must reference a step listed in the same materialization's materializationSteps." ;
     sh:select """
       SELECT $this ?step ?previous
       WHERE {
@@ -230,7 +306,7 @@ ujgoperabilityshape:TransitionMaterializationShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "A pointer moves directly to an object, so a MoveStep of a TransitionMaterialization through ujgobservability:pointer must not use a FocusMoveKind." ;
+    sh:message "A pointer moves directly to an object, so a MoveStep of a materialization through ujgobservability:pointer must not use a FocusMoveKind." ;
     sh:select """
       SELECT $this ?step ?kind
       WHERE {
@@ -244,7 +320,7 @@ ujgoperabilityshape:TransitionMaterializationShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "Only a TransitionMaterialization through ujgobservability:pointer uses ujgoperability:pointAt." ;
+    sh:message "Only a materialization through ujgobservability:pointer uses ujgoperability:pointAt." ;
     sh:select """
       SELECT $this ?step
       WHERE {
@@ -301,7 +377,7 @@ ujgoperabilityshape:MaterializationStepPropertiesShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "A materialization step must be listed in exactly one TransitionMaterialization's materializationSteps." ;
+    sh:message "A materialization step must be listed in exactly one primary or fallback materialization's materializationSteps." ;
     sh:select """
       SELECT $this
       WHERE {
@@ -314,7 +390,7 @@ ujgoperabilityshape:MaterializationStepPropertiesShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "A materialization step must be listed in exactly one TransitionMaterialization's materializationSteps." ;
+    sh:message "A materialization step must be listed in exactly one primary or fallback materialization's materializationSteps." ;
     sh:select """
       SELECT $this ?materialization
       WHERE {
@@ -354,33 +430,33 @@ ujgoperabilityshape:MaterializationDirectionShape a sh:NodeShape ;
 
 ujgoperabilityshape:MaterializationTransitionSubjectShape a sh:NodeShape ;
   sh:targetSubjectsOf ujgoperability:materializationTransition ;
-  sh:class ujgoperability:TransitionMaterialization ;
-  sh:message "Only a TransitionMaterialization declares materializationTransition." .
+  sh:node ujgoperabilityshape:MaterializationLikeShape ;
+  sh:message "Only a primary or fallback materialization declares materializationTransition." .
 
 ujgoperabilityshape:MaterializationModalitySubjectShape a sh:NodeShape ;
   sh:targetSubjectsOf ujgoperability:materializationModality ;
-  sh:class ujgoperability:TransitionMaterialization ;
-  sh:message "Only a TransitionMaterialization declares materializationModality." .
+  sh:node ujgoperabilityshape:MaterializationLikeShape ;
+  sh:message "Only a primary or fallback materialization declares materializationModality." .
 
 ujgoperabilityshape:MaterializationStepSubjectShape a sh:NodeShape ;
   sh:targetSubjectsOf ujgoperability:materializationSteps ;
-  sh:class ujgoperability:TransitionMaterialization ;
-  sh:message "Only a TransitionMaterialization declares materializationSteps." .
+  sh:node ujgoperabilityshape:MaterializationLikeShape ;
+  sh:message "Only a primary or fallback materialization declares materializationSteps." .
 
 ujgoperabilityshape:MaterializationStartLocatorSubjectShape a sh:NodeShape ;
   sh:targetSubjectsOf ujgoperability:materializationStartLocator ;
-  sh:class ujgoperability:TransitionMaterialization ;
-  sh:message "Only a TransitionMaterialization declares materializationStartLocator." .
+  sh:node ujgoperabilityshape:MaterializationLikeShape ;
+  sh:message "Only a primary or fallback materialization declares materializationStartLocator." .
 
 ujgoperabilityshape:MaterializationSourceStateSubjectShape a sh:NodeShape ;
   sh:targetSubjectsOf ujgoperability:materializationSourceState ;
-  sh:class ujgoperability:TransitionMaterialization ;
-  sh:message "Only a TransitionMaterialization declares materializationSourceState." .
+  sh:node ujgoperabilityshape:MaterializationLikeShape ;
+  sh:message "Only a primary or fallback materialization declares materializationSourceState." .
 
 ujgoperabilityshape:MaterializationDirectionSubjectShape a sh:NodeShape ;
   sh:targetSubjectsOf ujgoperability:materializationDirection ;
-  sh:class ujgoperability:TransitionMaterialization ;
-  sh:message "Only a TransitionMaterialization declares materializationDirection." .
+  sh:node ujgoperabilityshape:MaterializationLikeShape ;
+  sh:message "Only a primary or fallback materialization declares materializationDirection." .
 
 ujgoperabilityshape:StepPreviousSubjectShape a sh:NodeShape ;
   sh:targetSubjectsOf ujgoperability:previousStep ;

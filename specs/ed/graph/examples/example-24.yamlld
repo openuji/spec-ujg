@@ -1,0 +1,74 @@
+"@context":
+  - https://ujg.specs.openuji.org/ed/ns/context.jsonld
+id: https://example.com/ujg/examples/graph/modal-exits.yamlld
+type: UJGDocument
+nodes:
+  - type: Journey
+    id: urn:ujg:journey:modal-host
+    defaultEntry: urn:ujg:entry:modal-host
+    entries:
+      - type: JourneyEntry
+        id: urn:ujg:entry:modal-host
+        state: urn:ujg:state:settings-modal
+    states:
+      - type: CompositeState
+        id: urn:ujg:state:settings-modal
+        label: Settings modal
+        subjourneys:
+          - urn:ujg:journey:settings
+      - type: CompositeState
+        id: urn:ujg:state:article-after-modal
+        label: Article after modal
+        subjourneys:
+          - urn:ujg:journey:article
+    transitions:
+      - type: Transition
+        id: urn:ujg:transition:settings-saved-to-article
+        from: urn:ujg:state:settings-modal
+        fromExit: urn:ujg:exit:settings-saved
+        to: urn:ujg:state:article-after-modal
+      - type: Transition
+        id: urn:ujg:transition:settings-escaped-to-article
+        from: urn:ujg:state:settings-modal
+        fromExit: urn:ujg:exit:settings-escaped
+        to: urn:ujg:state:article-after-modal
+  - type: Journey
+    id: urn:ujg:journey:settings
+    defaultEntry: urn:ujg:entry:settings
+    entries:
+      - type: JourneyEntry
+        id: urn:ujg:entry:settings
+        state: urn:ujg:state:settings
+    states:
+      - type: State
+        id: urn:ujg:state:settings
+        label: Settings
+    transitions:
+      - type: Transition
+        id: urn:ujg:transition:save-settings
+        label: Save settings
+        from: urn:ujg:state:settings
+        to: urn:ujg:exit:settings-saved
+      - type: Transition
+        id: urn:ujg:transition:escape-settings
+        label: Dismiss settings
+        from: urn:ujg:state:settings
+        to: urn:ujg:exit:settings-escaped
+    exits:
+      - type: JourneyExit
+        id: urn:ujg:exit:settings-saved
+        label: Settings saved
+      - type: JourneyExit
+        id: urn:ujg:exit:settings-escaped
+        label: Settings dismissed
+  - type: Journey
+    id: urn:ujg:journey:article
+    defaultEntry: urn:ujg:entry:article
+    entries:
+      - type: JourneyEntry
+        id: urn:ujg:entry:article
+        state: urn:ujg:state:article
+    states:
+      - type: State
+        id: urn:ujg:state:article
+        label: Article

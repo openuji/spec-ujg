@@ -1,0 +1,6 @@
+{
+  "kind": "document",
+  "modules": ["core", "graph"],
+  "source": "https://example.com/ujg/examples/graph/example-24.yamlld",
+  "validation": "full"
+}

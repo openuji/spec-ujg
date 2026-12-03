@@ -18,9 +18,12 @@
     - urn:ujg:entry:privacy-settings
   states:
     - urn:ujg:state:privacy-settings
+    - urn:ujg:state:advanced-privacy-settings
   transitions:
+    - urn:ujg:transition:privacy-settings-advanced
     - urn:ujg:transition:privacy-settings-save
     - urn:ujg:transition:privacy-settings-dismiss
+    - urn:ujg:transition:advanced-privacy-settings-dismiss
   exits:
     - urn:ujg:exit:settings-saved
     - urn:ujg:exit:settings-dismissed
@@ -30,15 +33,28 @@
 - type: State
   id: urn:ujg:state:privacy-settings
   label: Privacy settings
+- type: State
+  id: urn:ujg:state:advanced-privacy-settings
+  label: Advanced privacy settings
+- type: Transition
+  id: urn:ujg:transition:privacy-settings-advanced
+  label: Open advanced settings
+  from: urn:ujg:state:privacy-settings
+  to: urn:ujg:state:advanced-privacy-settings
 - type: Transition
   id: urn:ujg:transition:privacy-settings-save
   label: Save
-  from: urn:ujg:state:privacy-settings
+  from: urn:ujg:state:advanced-privacy-settings
   to: urn:ujg:exit:settings-saved
 - type: Transition
   id: urn:ujg:transition:privacy-settings-dismiss
-  label: Back
+  label: Dismiss
   from: urn:ujg:state:privacy-settings
+  to: urn:ujg:exit:settings-dismissed
+- type: Transition
+  id: urn:ujg:transition:advanced-privacy-settings-dismiss
+  label: Dismiss
+  from: urn:ujg:state:advanced-privacy-settings
   to: urn:ujg:exit:settings-dismissed
 - type: JourneyExit
   id: urn:ujg:exit:settings-saved
