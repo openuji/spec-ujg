@@ -1,0 +1,120 @@
+@prefix ujggraph: <https://ujg.specs.openuji.org/ed/ns/graph#> .
+@prefix ujgscenario: <https://ujg.specs.openuji.org/ed/ns/scenario#> .
+@prefix ujgscenarioshape: <https://ujg.specs.openuji.org/ed/ns/scenario.shape#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ujgscenarioshape:ScenarioShape a sh:NodeShape ;
+  sh:targetClass ujgscenario:Scenario ;
+  sh:nodeKind sh:IRI ;
+
+  sh:property [
+    sh:path [ sh:inversePath ujgscenario:scenario ] ;
+    sh:class ujgscenario:Step ;
+    sh:nodeKind sh:IRI ;
+    sh:minCount 1 ;
+    sh:message "A Scenario must contain at least one Step." ;
+  ] ;
+
+  sh:property [
+    sh:path [ sh:inversePath ujgscenario:scenario ] ;
+    sh:qualifiedValueShape [
+      sh:property [
+        sh:path ujgscenario:previous ;
+        sh:maxCount 0 ;
+      ] ;
+    ] ;
+    sh:qualifiedMinCount 1 ;
+    sh:qualifiedMaxCount 1 ;
+    sh:message "A Scenario must have exactly one root Step without previous." ;
+  ] ;
+
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:message "Every Step must be connected to the root of its containing Scenario through previous links." ;
+    sh:select """
+      PREFIX ujgscenario: <https://ujg.specs.openuji.org/ed/ns/scenario#>
+      SELECT $this ?step
+      WHERE {
+        ?step ujgscenario:scenario $this .
+        FILTER NOT EXISTS {
+          ?step ujgscenario:previous* ?root .
+          ?root ujgscenario:scenario $this .
+          FILTER NOT EXISTS { ?root ujgscenario:previous ?predecessor . }
+        }
+      }
+    """ ;
+  ] ;
+
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:message "Recursive Scenario references must not form cycles." ;
+    sh:select """
+      PREFIX ujgscenario: <https://ujg.specs.openuji.org/ed/ns/scenario#>
+      SELECT $this
+      WHERE {
+        $this (^ujgscenario:scenario/ujgscenario:subject)+ $this .
+      }
+    """ ;
+  ] .
+
+ujgscenarioshape:StepShape a sh:NodeShape ;
+  sh:targetClass ujgscenario:Step ;
+  sh:nodeKind sh:IRI ;
+
+  sh:property [
+    sh:path ujgscenario:scenario ;
+    sh:class ujgscenario:Scenario ;
+    sh:nodeKind sh:IRI ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+
+  sh:property [
+    sh:path ujgscenario:subject ;
+    sh:or (
+      [ sh:class ujggraph:CompositeState ]
+      [ sh:class ujgscenario:Scenario ]
+    ) ;
+    sh:nodeKind sh:IRI ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+
+  sh:property [
+    sh:path ujgscenario:previous ;
+    sh:class ujgscenario:Step ;
+    sh:nodeKind sh:IRI ;
+    sh:maxCount 1 ;
+  ] ;
+
+  sh:property [
+    sh:path [ sh:inversePath ujgscenario:previous ] ;
+    sh:maxCount 1 ;
+    sh:message "A Step must not have more than one successor." ;
+  ] ;
+
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:message "A Step's previous must reference a Step in the same containing Scenario." ;
+    sh:select """
+      PREFIX ujgscenario: <https://ujg.specs.openuji.org/ed/ns/scenario#>
+      SELECT $this ?previous
+      WHERE {
+        $this ujgscenario:scenario ?scenario ;
+              ujgscenario:previous ?previous .
+        FILTER NOT EXISTS { ?previous ujgscenario:scenario ?scenario . }
+      }
+    """ ;
+  ] ;
+
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:message "Step previous links must not form cycles." ;
+    sh:select """
+      PREFIX ujgscenario: <https://ujg.specs.openuji.org/ed/ns/scenario#>
+      SELECT $this
+      WHERE {
+        $this ujgscenario:previous+ $this .
+      }
+    """ ;
+  ] .

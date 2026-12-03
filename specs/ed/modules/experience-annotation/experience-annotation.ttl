@@ -1,5 +1,5 @@
 @prefix ujg: <https://ujg.specs.openuji.org/ed/ns/core#> .
-@prefix ujgphase: <https://ujg.specs.openuji.org/ed/ns/phase#> .
+@prefix ujgscenario: <https://ujg.specs.openuji.org/ed/ns/scenario#> .
 @prefix ujgexperienceannotation: <https://ujg.specs.openuji.org/ed/ns/experience-annotation#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -15,7 +15,7 @@ ujgexperienceannotation:PainPoint a owl:Class ;
 
 ujgexperienceannotation:painpointSteps a owl:ObjectProperty ;
   rdfs:domain ujgexperienceannotation:PainPoint ;
-  rdfs:range ujgphase:Step .
+  rdfs:range ujgscenario:Step .
 
 ujgexperienceannotation:severity a owl:DatatypeProperty ;
   rdfs:domain ujgexperienceannotation:PainPoint ;

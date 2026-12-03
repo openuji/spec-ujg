@@ -678,21 +678,21 @@
       "coercion": "@id"
     },
     {
-      "module": "modules/phase",
-      "term": "compositeState",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/phase#compositeState",
+      "module": "modules/scenario",
+      "term": "previous",
+      "iri": "https://ujg.specs.openuji.org/ed/ns/scenario#previous",
       "coercion": "@id"
     },
     {
-      "module": "modules/phase",
-      "term": "order",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/phase#order",
-      "coercion": "http://www.w3.org/2001/XMLSchema#integer"
+      "module": "modules/scenario",
+      "term": "scenario",
+      "iri": "https://ujg.specs.openuji.org/ed/ns/scenario#scenario",
+      "coercion": "@id"
     },
     {
-      "module": "modules/phase",
-      "term": "phase",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/phase#phase",
+      "module": "modules/scenario",
+      "term": "subject",
+      "iri": "https://ujg.specs.openuji.org/ed/ns/scenario#subject",
       "coercion": "@id"
     },
     {

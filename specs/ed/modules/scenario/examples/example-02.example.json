@@ -1,0 +1,10 @@
+{
+  "kind": "fragment",
+  "modules": [
+    "core",
+    "graph",
+    "modules/scenario"
+  ],
+  "source": "https://example.com/ujg/examples/modules/scenario/example-02.yamlld",
+  "validation": "source"
+}

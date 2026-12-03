@@ -4,7 +4,7 @@ This optional module defines qualitative annotations over the intended experienc
 first standardized annotation is a [=PainPoint=]. Experience Annotation does not add Graph traversal,
 Runtime ordering, or Mapping behavior.
 
-Documents using this module compose the Phase context with
+Documents using this module compose the Scenario context with
 `https://ujg.specs.openuji.org/ed/ns/experience-annotation.context.jsonld`.
 
 ## Terminology
@@ -13,7 +13,7 @@ Documents using this module compose the Phase context with
 
 ## PainPoint {data-cop-concept="pain-point"}
 
-A [=PainPoint=] is a named issue or friction hypothesis attached to one or more Phase
+A [=PainPoint=] is a named issue or friction hypothesis attached to one or more Scenario
 [=Step|Steps=].
 
 <spec-statement>

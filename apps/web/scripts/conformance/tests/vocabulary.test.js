@@ -29,10 +29,10 @@ const expected = {
     'observeSurface observationEvent requiredInputModalityProfiles inputModalities locators surfaceInstanceResolver expectedMatchCount instanceKeyFeature role accessibleName accessibleDescription accessibleFeatures accessibleRelations contextLocators accessibleFeatureName accessibleFeatureValue accessibleRelationType targetLocator',
   'modules/operability':
     'materializationTransition materializationModality materializationSteps materializationStartLocator materializationSourceState materializationDirection previousStep stepLocator stepMoveKind',
-  'modules/phase': 'compositeState phase order',
+  'modules/scenario': 'scenario subject previous',
 };
 const literalTerms = new Set(
-  'label tags channel payload extensions metricKey metricValue metricUnit numeratorCount denominatorCount aggregationMethod bindingValue severity description localeCode argumentNames rtl messageValue expectedMatchCount role accessibleFeatureName accessibleFeatureValue accessibleRelationType order nodes'.split(
+  'label tags channel payload extensions metricKey metricValue metricUnit numeratorCount denominatorCount aggregationMethod bindingValue severity description localeCode argumentNames rtl messageValue expectedMatchCount role accessibleFeatureName accessibleFeatureValue accessibleRelationType nodes'.split(
     ' '
   )
 );
@@ -45,7 +45,6 @@ const typed = {
   numeratorCount: 'nonNegativeInteger',
   denominatorCount: 'nonNegativeInteger',
   expectedMatchCount: 'nonNegativeInteger',
-  order: 'integer',
   severity: 'decimal',
   localeCode: 'language',
 };
