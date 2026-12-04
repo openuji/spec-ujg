@@ -101,6 +101,7 @@ classDiagram
   class Transition
   class AdjacentTransition
   class OutgoingTransition
+  class CompositionTransition
   class MappedStep {
     id
     mappedEvent
@@ -115,6 +116,7 @@ classDiagram
   MappedStep --> Transition : explainedByTransition
   MappedStep --> AdjacentTransition : explainedByTransition
   MappedStep --> OutgoingTransition : explainedByTransition
+  MappedStep --> CompositionTransition : explainedByTransition
 ```
 
 Example node:
@@ -139,7 +141,7 @@ Each `MappedStep` links:
   `RuntimeEvent` whose surface resolves to an observed affordance [=Command=].
 - `ujgmapping:mappedState` to the resolved Graph `State` or `CompositeState`.
 - `ujgmapping:explainedByTransition`, when present, to the effective `Transition`,
-  `AdjacentTransition`, or `OutgoingTransition` that explains the movement.
+  `AdjacentTransition`, `OutgoingTransition`, or `CompositionTransition` that explains the movement.
 
 Runtime events whose surfaces resolve to [=Command=] are affordance events. They remain in the
 Runtime causal chain but are not serialized as separate `MappedStep` records. When an affordance
@@ -177,7 +179,8 @@ the SHACL shape.
 7. **Segment start:** The initial segment begins with the Runtime root state observation. A new
    segment begins when an [=OutgoingTransition=] is traversed or when an unexplained movement first
    resolves outside the current segment's mapped Journey containment path. Every outgoing traversal
-   starts a new segment, including re-entry into the same Journey or the same State.
+   starts a new segment, including re-entry into the same Journey or the same State. A
+   [=CompositionTransition=] continues the existing segment and its containing composite occurrence.
 8. **Outgoing destination segment:** For an explained outgoing traversal, the destination segment's
    `mappedJourney` MUST identify the unique Journey that owns the OutgoingTransition's
    destination entry, as rule 16 determines it. The segment's first `mappedState` MUST equal that
@@ -186,8 +189,8 @@ the SHACL shape.
    OutgoingTransition, the movement predecessor is the latest earlier mapped State or CompositeState
    in Runtime causal order, even though it belongs to the preceding segment. Intervening Command
    events do not replace that state predecessor.
-10. **Unexplained destination segment:** A movement that first resolves into another Journey without
-    a matching effective OutgoingTransition starts a segment for that Journey. Its first MappedStep
+10. **Unexplained destination segment:** A movement that first resolves outside the current segment
+    containment path without a matching effective OutgoingTransition starts a segment for that Journey. Its first MappedStep
     is a jump.
 11. **Local journey scope:** Within a segment, a Consumer MUST derive each MappedStep's local
     [=Journey=] scope from the mapped state and the containment path rooted at `mappedJourney`. If
@@ -202,11 +205,14 @@ the SHACL shape.
 13. **Origin derivation:** Only the step whose RuntimeEvent omits `previousEvent` is the execution root
     and is not an observed movement. The first observation in a later segment is a movement. The first
     ordered observation in each local child journey scope for a containing composite occurrence is a
-    local origin unless it is also a segment entry explained by an OutgoingTransition.
-14. **Local origin evidence:** A local origin in a child journey MUST NOT use a mapped step from a
-    sibling child journey as its predecessor. The origin is consistent with a parent Transition's
+    local origin unless it is also a segment entry explained by an OutgoingTransition or is explained
+    by a CompositionTransition from a current sibling State.
+14. **Local origin evidence:** For ordinary Transition and AdjacentTransition lookup, a local origin
+    in a child journey MUST NOT use a mapped step from a sibling child journey as its predecessor. The origin is consistent with a parent Transition's
     `toEntry`, the child Journey's `defaultEntry`, or materialization or execution context
-    selecting a child entry. A local origin needs no `explainedByTransition`.
+    selecting a child entry. A local origin needs no `explainedByTransition`. A
+    CompositionTransition may explain the child's first observation through its explicit sibling source
+    under rule 16, while retaining the existing destination child Journey occurrence.
 15. **Affordance event correlation:** If the immediate `RuntimeEvent.previousEvent` predecessor of a
     `MappedStep.mappedEvent` event resolves through Surface to a `Command`, the MappedStep MAY
     reference that predecessor with `observedAffordanceEvent`. `observedAffordanceEvent` MUST
@@ -234,6 +240,20 @@ the SHACL shape.
     The destination entry is the OutgoingTransition's `toEntry`. For an OutgoingTransition that
     references an [=EntrySelector=], it is any JourneyEntry owned by a Journey the selector admits:
     one of its `candidateJourneys`, or any Journey when it declares none.
+
+    A [=CompositionTransition=] is relevant when all of the following hold:
+    - its owning CompositeState occurrence is current within the segment's containment path;
+    - its `from` is the current, unsuspended State of one active direct child Journey immediately
+      before the destination observation. Use the latest earlier mapped State in that source child
+      scope of this same composite occurrence, even when other sibling observations intervene;
+    - its fixed `toEntry` belongs to a distinct active direct child Journey of that occurrence;
+    - the entry's `state` equals this step's `mappedState` in that destination child scope.
+
+    The explanation preserves the source and destination child Journey occurrences, the source
+    State occurrence, and the segment. It may explain an observation of an already-current target,
+    which retains that target occurrence and its nested scopes. Evidence from an ended or different
+    composite occurrence MUST NOT establish the source. When evidence cannot resolve a required
+    active occurrence, Consumers MUST NOT infer it from shared Journey or State identity alone.
 17. **Composite occurrence end:** A child [=JourneyExit=] does not by itself end the containing
     [=CompositeState=] occurrence for Mapping, and observations from sibling child Journeys stay in
     scope after it. The occurrence ends when a parent [=Transition=] from the CompositeState, or a
@@ -248,12 +268,15 @@ the SHACL shape.
     not imply simultaneous, joint, or all-child completion for sibling child journeys.
 18. **Observed affordance evidence:** When `observedAffordanceEvent` is present and resolves to a
     `Command`, `explainedByTransition` SHOULD identify a relevant `Transition` or
-    `OutgoingTransition` whose `command` references that same Command, if one exists for the
+    `OutgoingTransition` or `CompositionTransition` whose `command` references that same Command, if one exists for the
     movement from the predecessor to the current mapped state. Otherwise, when a relevant
     [=AdjacentTransition=] explains the movement, `explainedByTransition` SHOULD identify that
     AdjacentTransition. A relevant OutgoingTransition that references an [=EntrySelector=] yields to
     every other relevant transition, including a member transition, unless the observed affordance
-    event resolves to its `command`.
+    event resolves to its `command`. After applying these preferences and the entry-selector and
+    invocation-scope rules, when several relevant effective transitions remain, a Consumer MAY
+    identify any one of them with `explainedByTransition`. CompositionTransition adds no class
+    priority among those remaining candidates.
 19. **Invoked Journey scope:** An [=InvokingTransition=] is recognized for a step when it is listed
     in the `entryTransitions` of a current State (rule 16, taking the latest earlier mapped State
     or CompositeState in Runtime causal order as the predecessor), and its destination entry has a
@@ -348,4 +371,37 @@ The same segmentation rule applies in these boundary cases:
 | --- | --- |
 | OutgoingTransition to an entry in another Journey | End the source segment and start a segment whose `mappedJourney` is the entry owner. |
 | OutgoingTransition to an entry in the same Journey, including the same State | Start a new segment with the same `mappedJourney`; the first step remains an explained movement, not a Runtime root. |
-| First observation in another Journey with no matching outgoing affordance | Start a segment for that Journey and derive its first step as a jump. |
+| CompositionTransition to an active direct sibling Journey entry | Continue the segment and enclosing composite occurrence, retaining the source State. |
+| First observation outside the containment path with no matching outgoing affordance | Start a segment for that Journey and derive its first step as a jump. |
+
+
+### Sibling Progression Example
+
+The page below has a sticky header and body, with connections owned by the page composite.
+The causal chain observes the header, then the body, then the header Command and its body target.
+The source lookup therefore crosses an intervening sibling observation while staying in one
+composite occurrence. All mapped steps belong to one page-root segment.
+
+```ujg-example
+./examples/example-06.yamlld
+```
+
+| Observation | Interpretation |
+| --- | --- |
+| Page, header, overview | One page composite occurrence with active header and body child Journeys. The child observations establish their local origins. |
+| Open category Command, category | The CompositionTransition explains category. The header remains current and the existing body Journey progresses to category. |
+| Open category Command, category again | The same-target selection retains the category State occurrence and its nested scopes. The recorded explanation contributes one traversal. |
+| Header observed again | The retained header remains in its original child scope. This re-observation supplies no body movement. It remains unexplained unless a relevant transition explains it. |
+
+The following worked cases apply the same rules to variations of the graph and trace. They describe
+consumer processing obligations beyond structural SHACL validation.
+
+| Variation | Required interpretation |
+| --- | --- |
+| The category entry targets a different CompositeState | Retain the direct body Journey occurrence, leave its previous vertex, and initialize the category composite's child Journeys through their ordinary entry rules. |
+| That category CompositeState is already current and a nested child has progressed | Retain the category composite and its nested child positions when the category entry is selected again. |
+| A local body Transition and the CompositionTransition both explain category | Apply observed Command evidence and existing preferences, then either remaining eligible transition may be recorded. An observed Command matching only the composition edge favors that edge. |
+| A guard on the CompositionTransition is ineligible | A Conditions-aware Consumer excludes that transition from the relevant explanations. |
+| The source header State is suspended by an invocation | That CompositionTransition is ineligible until the source resumes. |
+| The page is left and later entered again | The later page occurrence has fresh child scopes. A header observation from the earlier occurrence cannot establish a current source in the later one. |
+| The same child Journey is reused in another page composite | Resolve the source and destination within the current owning composite occurrence, using that composite's own CompositionTransition. |

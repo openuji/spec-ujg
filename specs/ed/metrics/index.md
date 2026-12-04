@@ -102,6 +102,7 @@ Mapping-derived metrics use these primary attachment points:
 | [=Journey=] | Aggregate over mappings resolved to this root traversable journey | `executionCount`, `stepCount`, `unexplainedMovementRate`, `stateVisitCount`, `transitionTraversalCount` |
 | [=State=] or [=CompositeState=] | Aggregate over mapped steps resolving to this state | `stateVisitCount`, `boundaryEntryCount`, `boundaryExitCount` |
 | [=Transition=], [=AdjacentTransition=], or [=OutgoingTransition=] | Aggregate over explained movements | `transitionTraversalCount`, `outgoingTraversalCount` |
+| [=CompositionTransition=] | Aggregate over explained sibling progression within an existing composite occurrence | `transitionTraversalCount` |
 
 For Mapping-derived metrics, the Runtime event chain defines order over mapped state steps. The
 serialized order of `mappedSteps` is not significant, and affordance-only Runtime events referenced
@@ -120,8 +121,8 @@ with `observedAffordanceEvent` do not increment `stepCount`.
 6. The first mapped step of every later segment MUST be counted as a movement, including
    same-Journey or same-State re-entry through an [=OutgoingTransition=].
 7. A non-root mapped step is an explained movement when Mapping semantics determine that its
-   `explainedByTransition` identifies a relevant effective [=Transition=] or
-   [=OutgoingTransition=].
+   `explainedByTransition` identifies a relevant effective [=Transition=], [=AdjacentTransition=],
+   [=OutgoingTransition=], or [=CompositionTransition=].
 8. A non-root mapped step is an unexplained movement when Mapping semantics derive a jump for that
    step.
 9. One destination-segment first step explained by an [=OutgoingTransition=] MUST increment
@@ -130,6 +131,9 @@ with `observedAffordanceEvent` do not increment `stepCount`.
    `unexplainedMovementCount / movementCount`.
 11. If `movementCount` is zero, `unexplainedMovementRate` is undefined and MUST NOT be serialized as
    `0`.
+12. Each mapped step explained by a [=CompositionTransition=] MUST increment that transition's
+    `transitionTraversalCount` once, including a recorded same-target selection. It contributes no
+    `outgoingTraversalCount` and creates no segment boundary.
 
 </spec-statement>
 
@@ -145,7 +149,7 @@ The following metric keys are core for this draft.
 | `unexplainedMovementCount` | `count` | [=JourneyMapping=], [=Journey=] | Number of non-root mapped steps for which Mapping derives a jump. |
 | `unexplainedMovementRate` | `ratio` | [=JourneyMapping=], [=Journey=] | `unexplainedMovementCount / movementCount`. |
 | `stateVisitCount` | `count` | [=State=], [=CompositeState=], [=Journey=] | Number of mapped steps resolving to the subject state. |
-| `transitionTraversalCount` | `count` | [=Transition=], [=AdjacentTransition=], [=Journey=] | Number of explained movements whose effective transition is the subject transition. For an [=AdjacentTransition=], movements in both directions are counted. |
+| `transitionTraversalCount` | `count` | [=Transition=], [=AdjacentTransition=], [=CompositionTransition=], [=Journey=] | Number of explained movements whose effective transition is the subject transition. For an [=AdjacentTransition=], movements in both directions are counted. |
 | `outgoingTraversalCount` | `count` | [=OutgoingTransition=], [=Journey=] | Number of explained movements whose effective transition is the subject outgoing transition. |
 | `boundaryEntryCount` | `count` | [=CompositeState=], [=Journey=] | Number of mapped movements that enter the subject boundary. |
 | `boundaryExitCount` | `count` | [=CompositeState=], [=Journey=] | Number of mapped movements that exit the subject boundary. |

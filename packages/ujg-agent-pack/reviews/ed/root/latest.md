@@ -12,8 +12,8 @@ Spec URL: https://ujg.specs.openuji.org/ed
 
 ## Review Inputs
 
-- Source hash: sha256:58f0057fe4b519a14e3582d1dd97036625955fbb7d2cb1649c3c79acb97b54f0
-- Spec hash: sha256:cbbac2752a85d0d61377e786a9fe9e8081a5bc49ecf27abd15efdee7709c2bbb
+- Source hash: sha256:0c540981d80affa93aad3c9179d433fa21e51618b018f936a27a404eece57c9e
+- Spec hash: sha256:c53f545b9f94d71fbb846250fefa9244043df5d32f1da1712f29dce3ef0bc1ae
 
 ## Source Headings Likely Affected
 

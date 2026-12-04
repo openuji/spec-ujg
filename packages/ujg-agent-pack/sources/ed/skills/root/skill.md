@@ -34,7 +34,7 @@ observations. Include only the contexts for the selected modules.
 
 Use `UJGDocument` as the document container. Give every addressable resource an explicit IRI using the canonical `id` and `type` authoring terms. In YAML-LD, always quote fragment IRIs (for example `"#cart"`) because an unquoted `#` begins a YAML comment. Scalar YAML anchors (`id: &cart "#cart"`, `from: *cart`) may be used to reduce repeated IRI strings within a document, while the explicit IRI remains the node identity.
 
-Put root and standalone definitions in `nodes`, and embed locally defined components in node-valued module relationships (`entries`, `states`, `transitions`, `exits`, local `subjourneys`, local `command`, and `mappedSteps`). Keep connection endpoints and cross-node links (`from`, `to`, `state`, `toEntry`, `fromExit`, shared `entrySelector` and child Journeys, `graphNode`, `surface`, `surfaceInstance`, `previousEvent`, `mappedEvent`, `mappedState`, `explainedByTransition`, and `metricSubject`) as IRI references. Use `imports` only for referenced UJG documents.
+Put root and standalone definitions in `nodes`, and embed locally defined components in node-valued module relationships (`entries`, `states`, `transitions`, `compositionTransitions`, `exits`, local `subjourneys`, local `command`, and `mappedSteps`). Keep connection endpoints and cross-node links (`from`, `to`, `state`, `toEntry`, `fromExit`, shared `entrySelector` and child Journeys, `graphNode`, `surface`, `surfaceInstance`, `previousEvent`, `mappedEvent`, `mappedState`, `explainedByTransition`, and `metricSubject`) as IRI references. Use `imports` only for referenced UJG documents.
 
 Core `extensions` are opaque payloads. Do not place interoperable Graph, Surface, Runtime, Mapping,
 or Metrics semantics in them.
@@ -59,7 +59,8 @@ present `defaultEntry` must be one of that Journey's entries. Never infer a defa
 order.
 
 Every `JourneyEntry` has exactly one `state` to a `State` or `CompositeState` in its unique owner
-Journey's `states`. A JourneyEntry is an entry contract, not a local transition vertex.
+Journey's `states`. The selecting transition determines whether the entry starts or continues a Journey occurrence.
+A JourneyEntry is an entry contract, not a local transition vertex.
 
 ### States, composition, and exits
 
@@ -69,10 +70,10 @@ Use `CompositeState` to nest Journeys: a step of the parent Journey that is itse
 exposed through `subjourneys`.
 Child states stay in their child Journey and never appear in the parent's `states`.
 
-When a `CompositeState` nests several child Journeys, they are co-present in one experience frame (a
-viewport, window, screen, or dialog session) and independent: the user can act on each at the same
-time, and a movement in one never moves another. Parts that are co-present but not independent
-belong to one Journey. A CompositeState may have a single child Journey, and a Journey may be a
+When a `CompositeState` nests several child Journeys, they must be co-present in one experience
+frame (a viewport, window, screen, or dialog session). Each retains its own local topology.
+Progression in one may be associated with progression in another. Composition alone implies no
+such progression. Declare explicit sibling progression with CompositionTransitions. A CompositeState may have a single child Journey, and a Journey may be a
 child of many CompositeStates, so shared topology, such as a sticky header or a site-wide footer
 Journey, can be declared once and reused. A State and a CompositeState belong to exactly one
 Journey.
@@ -85,6 +86,23 @@ invoker. A parent reaction is optional; an exit no parent reacts to is valid, an
 not leave its CompositeState by itself. A child reaches its exit through a local Transition.
 A parent continuation from the corresponding CompositeState uses one `fromExit`
 owned by exactly one referenced child Journey.
+
+### Sibling progression
+
+Use `CompositionTransition` with exactly one `from` State and fixed `toEntry` when a current,
+unsuspended State selects an entry in another active direct child Journey of the same composite
+occurrence. Exactly one CompositeState owns it through `compositionTransitions`. Its optional
+`label` and `command` describe that connection. It retains the source State, owning composite, and
+both direct child Journey occurrences. A different target replaces the destination's current local
+vertex and cancels invocations started from that vertex or its nested scopes. This retains the direct
+child Journeys and owning composite even when an enclosing Journey was itself invoked. An
+already-current target retains its State occurrence and nested scopes. Entering a
+different target CompositeState initializes its children through ordinary entry rules. Keep its
+endpoints as references and embed local composition transitions under their owning CompositeState.
+
+Never put `to`, `fromExit`, `entrySelector`, or `entryTransitions` on it. Its owner supplies the
+connection between reusable child Journeys. Each transition selects one target. Sharing a Command
+supplies no fan-out, ordering, or atomicity.
 
 ### Local transitions and commands
 
@@ -117,7 +135,7 @@ Journey's `defaultEntry` when present or remains unresolved.
 
 Use `Command` only as stable semantic identity for an intentional invocation. A Command does not
 define source, destination, branching, rendering, runtime occurrence, or results. A Transition,
-OutgoingTransition, or InvokingTransition may use `command` when that stable invocation identity
+CompositionTransition, OutgoingTransition, or InvokingTransition may use `command` when that stable invocation identity
 is needed.
 
 ### Outgoing navigation and invocation
@@ -163,7 +181,7 @@ for completion and cancellation rules.
 
 Use `Surface` for a human-facing materialization of exactly one Graph `State`, `CompositeState`, or
 `Command` through `graphNode`. Do not point `graphNode` at Transition, AdjacentTransition,
-OutgoingTransition, or InvokingTransition.
+CompositionTransition, OutgoingTransition, or InvokingTransition.
 
 Use `SurfaceInstance` for one concrete occurrence of a Surface. Each SurfaceInstance has exactly
 one `surface` and derives Graph meaning through:
@@ -204,7 +222,7 @@ have several non-overlapping JourneyMappings.
 
 Use `MappedStep` for a state-observation RuntimeEvent. It has one `mappedEvent`, one
 `mappedState`, and may identify the immediately preceding affordance event and the effective
-Transition, AdjacentTransition, or OutgoingTransition that explains the movement. When a commanded
+Transition, AdjacentTransition, OutgoingTransition, or CompositionTransition that explains the movement. When a commanded
 Transition and an AdjacentTransition connect the same States, the commanded Transition explains the
 movement only when its Command event is observed; otherwise the AdjacentTransition does.
 
@@ -218,8 +236,16 @@ through Runtime causal order. The OutgoingTransition explains the move when a cu
 in `entryTransitions`: the predecessor, or the latest mapped State in each child Journey of a
 CompositeState occurrence that contains it. A CompositeState lists none.
 
-An observed move into another Journey without a matching effective OutgoingTransition also begins a
-new segment; its first step is an unexplained movement.
+An observed move outside the current containment path without a matching effective OutgoingTransition
+also begins a new segment; its first step is an unexplained movement.
+
+A CompositionTransition continues the segment and enclosing composite occurrence. Resolve its
+current source from the latest earlier mapped State in its source sibling scope within that same
+composite occurrence, even when sibling observations intervene. Its fixed entry must match the
+observed target in another active direct child scope. It can explain that child's first observed
+step or a same-target selection. Apply Command evidence and Condition eligibility. After existing
+preferences, record any one remaining eligible explanation when several fit. Never infer a current
+source from an ended or different composite occurrence.
 
 Within a segment, ordinary Transition explanations remain local to the owning Journey. Do not infer
 Graph edges from observation order alone.
@@ -241,6 +267,8 @@ For Mapping-derived metrics:
 - Exclude only the Runtime root step from movement counts.
 - Count the first step of every later segment as a movement, including same-Journey re-entry.
 - Count an explained OutgoingTransition traversal exactly once.
+- Count each recorded CompositionTransition explanation once in transitionTraversalCount, including
+  a same-target selection. It contributes no outgoing traversal or segment boundary.
 - Treat unexplained movement as unresolved topology, not automatically as an error.
 - Aggregate counts only over disjoint segment step sets.
 
@@ -285,8 +313,8 @@ Before returning, check:
 - Journey entries and states have unique, valid ownership.
 - Transition endpoints remain local.
 - Parent-to-child entry and exit references preserve CompositeState boundaries.
-- Each CompositeState nests a Journey step; several child Journeys are independent, not only
-  co-present.
+- Each CompositeState nests a Journey step; multiple child Journeys are co-present and retain
+  their local topology. Explicit sibling connections belong to that composite.
 - Every OutgoingTransition has exactly one destination, a valid `toEntry` or an
   `entrySelector`; none has `to`.
 - Outgoing navigation shared by several States uses a destination entry valid from each of them.
@@ -303,7 +331,8 @@ its parent, an exit can be a local Transition, or an observed sequence is being 
 topology.
 
 If a flatter model preserves the same meaning, use it. Reusing a shared Journey is a valid reason to
-keep a CompositeState whose child Journeys are independent. If evidence is incomplete, identify what is
+keep a CompositeState whose child Journeys retain their own local topology, including explicit
+connections owned by that composite. If evidence is incomplete, identify what is
 known, what is inferred, and what remains unresolved.
 
 ## Current ED authoring and source scope

@@ -74,6 +74,13 @@ module nodes referenced by those topology elements. Conditions and Effects attac
 belong to the behavioral concern of the transition's owning journey; shared Condition or Effect
 resources may contribute evidence in each owning journey scope without changing Graph ownership.
 
+A CompositionTransition is evidence owned by exactly one CompositeState. Verify its direct-sibling
+source and fixed entry, active occurrence scope, and retention of the source and direct destination
+Journey occurrences. An already-current target retains its State occurrence and nested scopes.
+A different target CompositeState initializes its children through ordinary entry rules. Its
+explicit connection and attached Condition or Effect may support cross-child correlation while
+preserving each child's local evidence scope. Composition alone supplies no such connection.
+
 For each reachable `State`, classify its realization need:
 
 * domain-backed;

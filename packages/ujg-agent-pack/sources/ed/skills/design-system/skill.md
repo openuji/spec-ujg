@@ -173,7 +173,7 @@ If a required visible control has no independently justified Surface identity, k
 
 ### Transition candidates
 Transitions represent progression outcomes, not affordance identity when Command is available.
-A Surface whose `graphNode` targets a Transition, AdjacentTransition, OutgoingTransition, or InvokingTransition is invalid under this model.
+A Surface whose `graphNode` targets a Transition, AdjacentTransition, CompositionTransition, OutgoingTransition, or InvokingTransition is invalid under this model.
 When correcting such a Surface:
 - retarget it to the justified Command representing the actual invocation; or
 - remove it if no independently visible invocation exists.
@@ -197,7 +197,10 @@ Do not give the parent continuation another Command or Surface unless a separate
 The affordance Surface points to the Command for the actual local experienced interaction, not to a Transition that merely continues its result elsewhere.
 
 ## Conditional transitions
-A `ConditionalTransitionSet` groups condition-controlled alternative Transitions. It does not define separate user actions.
+A `ConditionalTransitionSet` groups guarded `Transition` or `CompositionTransition` nodes with the
+same source State. Derive its alternatives separately at each concrete source occurrence using
+Graph availability. A set may include composition transitions owned by different composites that
+reuse that source State. It does not define separate user actions.
 If several conditional Transitions are alternative outcomes of one invocation, they SHOULD reference the same Command:
 
 ```text

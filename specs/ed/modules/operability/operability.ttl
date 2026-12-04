@@ -120,6 +120,7 @@ ujgoperability:materializationTransition a owl:ObjectProperty ;
       ujggraph:AdjacentTransition
       ujggraph:OutgoingTransition
       ujggraph:InvokingTransition
+      ujggraph:CompositionTransition
     )
   ] ;
   rdfs:label "materializationTransition" ;

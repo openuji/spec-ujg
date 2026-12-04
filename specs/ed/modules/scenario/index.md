@@ -91,7 +91,8 @@ Example node:
 Consumers reconstruct the sequence from `previous` links rather than serialized node order. Separate
 Steps may reference the same CompositeState or reuse the same Scenario. Each such Step remains a
 distinct intended experience. A referenced CompositeState retains its Graph semantics, including the
-independence of its child journeys; Scenario sequencing does not order those child journeys.
+local topology of each child Journey and any explicit CompositionTransitions; Scenario sequencing
+does not order those child Journeys.
 
 ## Condition Semantics {data-cop-concept="condition-semantics"}
 

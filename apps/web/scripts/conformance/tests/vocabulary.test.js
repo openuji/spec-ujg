@@ -8,7 +8,7 @@ import { checkVocabulary } from '../vocabulary.js';
 const expected = {
   core: 'imports nodes members extensions',
   graph:
-    'label tags defaultEntry entries state states transitions exits from to fromExit toEntry command subjourneys entryTransitions memberState memberTransitions entrySelector candidateJourneys',
+    'label tags defaultEntry entries state states transitions exits from to fromExit toEntry command subjourneys compositionTransitions entryTransitions memberState memberTransitions entrySelector candidateJourneys',
   surface: 'graphNode surface touchpoints journeys channel',
   runtime: 'execution previousEvent surfaceInstance payload',
   mapping:
@@ -37,7 +37,7 @@ const literalTerms = new Set(
   )
 );
 const sets = new Set(
-  'imports nodes members tags entries states transitions exits subjourneys entryTransitions memberTransitions candidateJourneys touchpoints journeys mappedSteps targetTouchpoints conditionTransitions tokenSources slotBindings slots producedResources consumedResources painpointSteps argumentNames fallbackLocales requiredInputModalityProfiles inputModalities locators accessibleFeatures accessibleRelations contextLocators materializationSteps'.split(
+  'imports nodes members tags entries states transitions exits subjourneys compositionTransitions entryTransitions memberTransitions candidateJourneys touchpoints journeys mappedSteps targetTouchpoints conditionTransitions tokenSources slotBindings slots producedResources consumedResources painpointSteps argumentNames fallbackLocales requiredInputModalityProfiles inputModalities locators accessibleFeatures accessibleRelations contextLocators materializationSteps'.split(
     ' '
   )
 );
@@ -49,7 +49,7 @@ const typed = {
   localeCode: 'language',
 };
 
-test('all 113 canonical property names, IRIs, coercions, and containers match the independent contract', async () => {
+test('all canonical property names, IRIs, coercions, and containers match the independent contract', async () => {
   const catalog = await loadCatalog();
   const actual = await checkVocabulary();
   const all = [...catalog.contexts.values()]

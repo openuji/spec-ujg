@@ -16,7 +16,7 @@ Operability describes how a user performs a Graph transition through an input mo
 
 Use Operability for:
 
-- `TransitionMaterialization` nodes that describe the primary way to perform one `Transition`, `AdjacentTransition`, `OutgoingTransition`, or `InvokingTransition` through one `InputModality`, and `FallbackTransitionMaterialization` nodes that provide alternatives.
+- `TransitionMaterialization` nodes that describe the primary way to perform one `Transition`, `AdjacentTransition`, `OutgoingTransition`, `InvokingTransition`, or `CompositionTransition` through one `InputModality`, and `FallbackTransitionMaterialization` nodes that provide alternatives.
 - `MoveStep`, `ActivationStep`, and `ShortcutStep` nodes, linked one after another with `previousStep`.
 - Platform-neutral `FocusMoveKind` values such as `ujgoperability:nextStop` and `ujgoperability:nextItem`, and `MoveKind` values for moves that do not move focus, such as `ujgoperability:pointAt` and `ujgoperability:nextPage`.
 - `MaterializationDirection` values for the two movements of an `AdjacentTransition`.
@@ -115,6 +115,11 @@ Do not use ordered arrays for steps. Do not name concrete keys such as `Tab`, `A
 A `TransitionMaterialization` or `FallbackTransitionMaterialization` must reference exactly one transition with `materializationTransition`, exactly one `InputModality` with `materializationModality`, and at least one step with `materializationSteps`. A Graph transition has at most one primary TransitionMaterialization, except an AdjacentTransition can have one per direction. Each fallback requires a primary for that transition and direction. Tooling chooses whether and when to use a fallback.
 
 Use `ujgobservability:keyboard` or `ujgobservability:pointer` for `materializationModality` where they apply. A keyboard shortcut is often modeled as a keyboard materialization whose only step is a `ShortcutStep`, but the spec requires neither: a `ShortcutStep` can appear anywhere in a chain.
+
+Perform a CompositionTransition at its explicit `from` State in its owning composite occurrence.
+Its materialization omits `materializationSourceState` because the source is determined. After the
+last step, verify the selected destination in the existing sibling Journey occurrence and retention
+of the source State and owning composite. Same-target selection retains the target and nested scopes.
 
 Do not materialize a `Transition` that declares `fromExit`. Reaching the child exit takes it, not a user action. Materialize the child Journey's `Transition` into that exit instead; a modal dismissal can have its own child Transition to a JourneyExit and a parent `fromExit` reaction.
 

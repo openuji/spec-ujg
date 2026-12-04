@@ -18,6 +18,7 @@ ujgoperabilityshape:MaterializedTransitionShape a sh:NodeShape ;
     [ sh:class ujggraph:AdjacentTransition ]
     [ sh:class ujggraph:OutgoingTransition ]
     [ sh:class ujggraph:InvokingTransition ]
+    [ sh:class ujggraph:CompositionTransition ]
   ) .
 
 ujgoperabilityshape:MaterializationStepShape a sh:NodeShape ;

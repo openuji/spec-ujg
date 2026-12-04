@@ -43,7 +43,7 @@ identity and may remain standalone even when an example embeds a local definitio
 
 | Module | Embed locally defined components | Usually keep as references |
 | --- | --- | --- |
-| Graph | `entries`, `states`, `transitions`, `exits`, local `subjourneys`; local `command`, `condition`, `effect` | `from`, `to`, `toEntry`, `fromExit`, shared entry selectors and child Journeys |
+| Graph | `entries`, `states`, `transitions`, `compositionTransitions`, `exits`, local `subjourneys`; local `command`, `condition`, `effect` | `from`, `to`, `toEntry`, `fromExit`, shared entry selectors and child Journeys |
 | Mapping | `mappedSteps` | Runtime events, mapped Journey and States, explaining transitions |
 | Observability | `locators`, `accessibleFeatures`, `accessibleRelations`, local required modality profiles | Shared locators, relation targets, localized copy, Surface bindings |
 | Operability | `materializationSteps` | `previousStep`, locator targets, source State, modality and movement-kind individuals |

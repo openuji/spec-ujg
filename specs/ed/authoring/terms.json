@@ -52,6 +52,15 @@
     },
     {
       "module": "graph",
+      "term": "compositionTransitions",
+      "iri": "https://ujg.specs.openuji.org/ed/ns/graph#compositionTransitions",
+      "coercion": "@id",
+      "container": [
+        "@set"
+      ]
+    },
+    {
+      "module": "graph",
       "term": "defaultEntry",
       "iri": "https://ujg.specs.openuji.org/ed/ns/graph#defaultEntry",
       "coercion": "@id"

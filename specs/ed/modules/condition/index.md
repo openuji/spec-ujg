@@ -5,11 +5,13 @@ Graph transitions.
 
 A condition describes when a transition is eligible to be taken. A condition does not create a new
 graph edge, does not act as a state, and does not point directly to a target state. All movement
-between journey states remains represented by `Transition` nodes from the Graph module.
+between journey states remains represented by Graph transitions. Conditions can guard `Transition`
+and `CompositionTransition` nodes.
 
 This module also defines `ConditionalTransitionSet`, an addressable grouping node for conditional branches. A
 `ConditionalTransitionSet` groups two or more guarded transitions that share the same source state. In this
-first version, a `ConditionalTransitionSet` represents a branching point where one path is intended to be taken.
+first version, it describes a branch at each concrete occurrence of that source State, where one
+available path is intended to be taken.
 
 This module is optional. It extends Graph traversal semantics for consumers that understand
 conditions, but it does not replace Graph's topology model.
@@ -20,7 +22,7 @@ conditions, but it does not replace Graph's topology model.
 * This module does **not** define domain state models such as Git branch state, payment provider
   state, inventory state, authentication state, or feature-flag state.
 * This module does **not** define runtime evaluation APIs.
-* This module does **not** create hidden state-to-state edges outside Graph `Transition` nodes.
+* This module does **not** create hidden state-to-state edges outside Graph transition nodes.
 * This module does **not** model user-choice branches that can already be represented by ordinary
   labeled transitions.
 
@@ -28,15 +30,15 @@ conditions, but it does not replace Graph's topology model.
 
 * <dfn>Condition</dfn>: An addressable predicate-like node that describes when a transition is
   eligible.
-* <dfn>Guarded transition</dfn>: A Graph `Transition` that has a `condition`.
-* <dfn>ConditionalTransitionSet</dfn>: An addressable grouping of guarded transitions that form one conditional
-  branch point.
-* <dfn>Condition branch</dfn>: A group of conditional transitions from the same source state where
-  one path is intended to be taken.
+* <dfn>Guarded transition</dfn>: A Graph `Transition` or `CompositionTransition` that has a `condition`.
+* <dfn>ConditionalTransitionSet</dfn>: An addressable grouping of guarded transitions with the same
+  source State, interpreted as conditional branch alternatives at each concrete source occurrence.
+* <dfn>Condition branch</dfn>: The conditional transitions available at a concrete source State
+  occurrence, where one path is intended to be taken.
 
 ## Condition {data-cop-concept="condition"}
 
-A [=Condition=] is an addressable predicate-like node used to guard a Graph `Transition`. A condition
+A [=Condition=] is an addressable predicate-like node used to guard a Graph `Transition` or `CompositionTransition`. A condition
 does not point to a target state and does not create an implicit graph edge.
 
 When composed with the [Scenario module](/ed/modules/scenario#condition-semantics), a Condition
@@ -58,17 +60,19 @@ Example node:
 
 ## ConditionalTransitionSet {data-cop-concept="conditional-transition-set"}
 
-A [=ConditionalTransitionSet=] groups two or more guarded transitions that share one source state and form one
-conditional branch point.
+A [=ConditionalTransitionSet=] groups two or more guarded transitions that share one source state.
+It describes conditional branch alternatives at each concrete occurrence of that source State.
 
 ```mermaid
 classDiagram
   class Transition
+  class CompositionTransition
   class ConditionalTransitionSet {
     id
     conditionTransitions
   }
   ConditionalTransitionSet --> "2..*" Transition : conditionTransitions
+  ConditionalTransitionSet --> CompositionTransition : conditionTransitions
 ```
 
 Example node:
@@ -81,9 +85,9 @@ Example node:
 
 The module introduces real JSON-LD terms and RDF edges for conditional branching:
 
-* `condition` links a Graph `Transition` to a `Condition`.
+* `condition` links a Graph `Transition` or `CompositionTransition` to a `Condition`.
 * `conditionTransitions` links a `ConditionalTransitionSet` to the guarded transitions that form
-  one branch point.
+  its branch alternatives in each concrete source occurrence.
 
 A `Condition` **MUST NOT** reference a target state directly.
 
@@ -94,13 +98,25 @@ carries no condition. A guarded movement between the same states is a Graph `Tra
 A `ConditionalTransitionSet` **MUST NOT** reference a source state directly. Its effective source state is
 derived from the common `from` value of all referenced transitions.
 
-A `ConditionalTransitionSet` **MUST** reference transitions that all share the same `from` state.
+A `ConditionalTransitionSet` **MUST** reference `Transition` or `CompositionTransition` nodes that
+all share the same `from` state. A CompositionTransition is eligible only in its owning composite
+occurrence, with its source current and both direct child Journeys active, as Graph requires.
+
+A set **MAY** include CompositionTransitions owned by different CompositeStates that reuse the same
+source State. A consumer **MUST** derive the branch alternatives separately for each concrete source
+occurrence, using the transitions available there under Graph semantics.
+
+For example, Page and Preview can reuse one header Journey and each own a CompositionTransition from
+the header State to a Category entry. One ConditionalTransitionSet can group both guarded
+transitions. In a Page occurrence, the Page-owned transition participates in the branch. In a
+Preview occurrence, the Preview-owned transition participates. Each occurrence applies the
+conditions of its available alternatives independently.
 
 A transition referenced by a `ConditionalTransitionSet` **MUST** have exactly one `condition`.
 
 A consumer that implements this module **MUST** treat transitions in a `ConditionalTransitionSet` as conditional
-branch alternatives. In this first version of the module, a `ConditionalTransitionSet` means that one referenced
-transition is intended to be taken.
+branch alternatives within each source occurrence. In this first version of the module, one
+referenced transition available in that occurrence is intended to be taken when its condition holds.
 
 A consumer that does not implement this module **MAY** ignore condition semantics, but it **SHOULD**
 preserve recognized JSON-LD data during read-transform-write when possible.
@@ -153,12 +169,14 @@ The rules below define the remaining module semantics beyond the structural cons
 the SHACL shape.
 
 1. **Graph preservation:** A condition **MUST NOT** create an implicit edge. Every possible movement
-   between states **MUST** be represented by a Graph `Transition` or `AdjacentTransition`.
+   between states **MUST** be represented by a Graph `Transition`, `AdjacentTransition`, or
+   `CompositionTransition`, according to the scope and behavior each class defines.
 2. **Transition guard semantics:** A transition with `condition` is eligible only when the
    referenced condition is satisfied by the implementation's domain/runtime context.
-3. **Branch semantics:** A `ConditionalTransitionSet` groups guarded transitions that form one branch point. In
-   this version, a `ConditionalTransitionSet` represents a branch where one referenced transition is intended to
-   be taken.
+3. **Branch semantics:** A `ConditionalTransitionSet` groups guarded transitions with the same source
+   State. At each concrete occurrence of that State, its branch alternatives are the referenced
+   transitions available there under Graph semantics. One such transition is intended to be taken
+   when its condition holds.
 4. **No expression language:** The meaning and evaluation of a condition are intentionally outside
    this module unless another optional module defines expression semantics.
 5. **Graceful degradation:** Consumers that do not understand this module **MAY** render the

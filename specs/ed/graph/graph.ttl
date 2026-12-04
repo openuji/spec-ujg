@@ -18,7 +18,7 @@ ujggraph:Journey a owl:Class ;
 ujggraph:JourneyEntry a owl:Class ;
   rdfs:subClassOf ujg:Node ;
   rdfs:label "Journey Entry" ;
-  rdfs:comment "An explicit entry contract for a Journey. A JourneyEntry points to the local State or CompositeState where traversal begins." .
+  rdfs:comment "An explicit, addressable entry point into a Journey's local topology. The selecting transition determines whether entry starts a new Journey occurrence or continues an existing occurrence." .
 
 ujggraph:JourneyEntryIndex a owl:Class ;
   rdfs:subClassOf ujg:Node ;
@@ -38,6 +38,12 @@ ujggraph:CompositeState a owl:Class ;
 
 ujggraph:Transition a owl:Class ;
   rdfs:subClassOf ujg:Node .
+
+ujggraph:CompositionTransition a owl:Class ;
+  rdfs:subClassOf ujg:Node ;
+  owl:disjointWith ujggraph:Transition, ujggraph:AdjacentTransition, ujggraph:OutgoingTransition, ujggraph:InvokingTransition, ujggraph:State, ujggraph:CompositeState, ujggraph:Journey, ujggraph:JourneyEntry, ujggraph:JourneyExit, ujggraph:JourneyEntryIndex, ujggraph:Command, ujggraph:StateCollection, ujggraph:EntrySelector ;
+  rdfs:label "Composition Transition" ;
+  rdfs:comment "Directed progression from a State in one direct child Journey to an entry of another direct child Journey of its owning CompositeState. It retains the source State and the enclosing composite and direct child Journey occurrences." .
 
 ujggraph:AdjacentTransition a owl:Class ;
   rdfs:subClassOf ujg:Node ;
@@ -108,7 +114,7 @@ ujggraph:state a owl:ObjectProperty ;
     )
   ] ;
   rdfs:label "state" ;
-  rdfs:comment "References the local State or CompositeState where a JourneyEntry begins traversal." .
+  rdfs:comment "References the local State or CompositeState selected by a JourneyEntry. The selecting transition determines occurrence semantics." .
 
 ujggraph:states a owl:ObjectProperty ;
   rdfs:range [
@@ -143,6 +149,7 @@ ujggraph:from a owl:ObjectProperty ;
     owl:unionOf (
       ujggraph:Transition
       ujggraph:AdjacentTransition
+      ujggraph:CompositionTransition
     )
   ] ;
   rdfs:range [
@@ -152,7 +159,7 @@ ujggraph:from a owl:ObjectProperty ;
       ujggraph:CompositeState
     )
   ] ;
-  rdfs:comment "References the source local vertex of a Transition, or the vertex before the shared border of an AdjacentTransition. On a member transition of a StateCollection, it is the member State." .
+  rdfs:comment "References the source local vertex of a Transition, the vertex before the shared border of an AdjacentTransition, or the source State of a CompositionTransition. On a member transition of a StateCollection, it is the member State." .
 
 ujggraph:to a owl:ObjectProperty ;
   rdfs:domain [
@@ -185,16 +192,17 @@ ujggraph:toEntry a owl:ObjectProperty ;
       ujggraph:Transition
       ujggraph:OutgoingTransition
       ujggraph:InvokingTransition
+      ujggraph:CompositionTransition
     )
   ] ;
   rdfs:range ujggraph:JourneyEntry ;
   rdfs:label "toEntry" ;
-  rdfs:comment "Selects a JourneyEntry. On a Transition, it refines entry into one child Journey of the CompositeState used as to. On an OutgoingTransition, it identifies the fixed destination Journey entry contract. On an InvokingTransition, it identifies the fixed entry contract of the invoked Journey. An OutgoingTransition or InvokingTransition whose entry is selected when it is taken uses entrySelector instead." .
+  rdfs:comment "Selects a JourneyEntry. On a Transition, it refines entry into one child Journey of the CompositeState used as to. On an OutgoingTransition, it identifies the fixed destination Journey entry contract. On an InvokingTransition, it identifies the fixed entry contract of the invoked Journey. On a CompositionTransition, it selects an entry within the existing destination child Journey occurrence. An OutgoingTransition or InvokingTransition whose entry is selected when it is taken uses entrySelector instead." .
 
 ujggraph:command a owl:ObjectProperty ;
   rdfs:range ujggraph:Command ;
   rdfs:label "command" ;
-  rdfs:comment "Associates a Transition, OutgoingTransition, or InvokingTransition with the stable semantic identity of an intentional invocation." .
+  rdfs:comment "Associates a Transition, CompositionTransition, OutgoingTransition, or InvokingTransition with the stable semantic identity of an intentional invocation." .
 
 ujggraph:subjourneys a owl:ObjectProperty ;
   rdfs:domain ujggraph:CompositeState ;
@@ -255,3 +263,9 @@ ujggraph:candidateJourneys a owl:ObjectProperty ;
   rdfs:range ujggraph:Journey ;
   rdfs:label "candidateJourneys" ;
   rdfs:comment "References the Journeys that an entry selected through an EntrySelector can belong to. Without it, the selected entry can belong to any Journey." .
+
+ujggraph:compositionTransitions a owl:ObjectProperty ;
+  rdfs:domain ujggraph:CompositeState ;
+  rdfs:range ujggraph:CompositionTransition ;
+  rdfs:label "compositionTransitions" ;
+  rdfs:comment "An unordered set of transitions owned by this CompositeState that connect distinct direct child Journeys. Each CompositionTransition has exactly one owning CompositeState." .

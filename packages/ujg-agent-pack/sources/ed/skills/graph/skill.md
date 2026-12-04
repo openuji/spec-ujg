@@ -20,6 +20,7 @@ Focus on intended topology:
 - `State`
 - `CompositeState`
 - `Transition`
+- `CompositionTransition`
 - `AdjacentTransition`
 - `Command`
 - `JourneyExit`
@@ -40,7 +41,7 @@ Use `Journey` only for local traversable topology. A journey must have an IRI `i
 
 Do not infer a default entry from `entries` ordering. If no entry is explicitly selected and no `defaultEntry` exists, entry selection remains unresolved by Graph and must be resolved externally by materialization or execution context. Graph does not define predicates, application-state expressions, domain-state mappings, or evaluation rules for contextual entry resolution.
 
-Use `JourneyEntry` for explicit journey entry contracts. Each entry must have exactly one `state` that points to a `State` or `CompositeState` in the same journey's `states`. A `JourneyEntry` is not a transition endpoint.
+Use `JourneyEntry` for explicit journey entry contracts. Selecting an entry starts or continues a Journey occurrence according to the selecting transition. Each entry must have exactly one `state` that points to a `State` or `CompositeState` in the same journey's `states`. A `JourneyEntry` is not a transition endpoint.
 
 Use ordinary `State` and local `Transition` for stable conditions on the same page, route, surface, modal, panel, or screen.
 
@@ -60,15 +61,32 @@ listed in `states`, be a `Transition` or `AdjacentTransition` endpoint, and be a
 is current, the user is at the current `State` of each child journey, and those States offer the
 entry transitions.
 
-When a `CompositeState` nests several child journeys, they must be co-present and independent: the
-user can perceive and act on each at the same time in the same experience frame (a viewport,
-window, screen, or dialog session), and a movement in one never moves another. Co-presence alone is
-not enough: parts that are co-present but not independent belong to one journey. A `CompositeState`
-may have a single child journey, and several composites may reference the same Journey, so shared
+When a `CompositeState` nests several child journeys, they must be co-present. The user can
+perceive and act on each at the same time in the same experience frame (a viewport, window, screen,
+or dialog session). Each child retains its own local topology. Progression in one may be associated
+with progression in another, and composition alone implies none. Declare explicit sibling
+progression with `CompositionTransition`. A `CompositeState` may have a single child journey, and several composites may reference the same Journey, so shared
 topology and the entry transitions its States list can be declared once and reused, for example a
 sticky header beside page content, or a site-wide footer Journey referenced by a one-child footer
 composite on each page. A State and a CompositeState belong to exactly one Journey; reuse happens
 through Journeys.
+
+Use `CompositionTransition` when a current, unsuspended State in one direct child Journey selects
+a fixed entry in another active direct child Journey of the same CompositeState occurrence. Give
+it an IRI, exactly one `from` State, exactly one `toEntry`, and optional `label` and `command`.
+Exactly one CompositeState owns it through `compositionTransitions`. Keep both endpoints as IRI
+references and embed a local definition under its owning composite. Reusable child Journeys keep
+their local topology. Each composite owns its own connections.
+
+Taking it retains the source State, owning composite, and both direct child Journey occurrences.
+A different destination vertex replaces the current destination vertex. Selecting an already-current
+target retains its occurrence and nested scopes. Replacing a vertex cancels any invocation started
+from it or its nested scopes, retaining the direct child Journeys and owning composite even when an
+enclosing Journey was itself invoked. A target CompositeState can initialize nested child
+Journeys through ordinary entry rules. Never put `to`, `fromExit`, `entrySelector`, or
+`entryTransitions` on it, or list it in Journey `transitions`, collection `memberTransitions`, or
+State `entryTransitions`. Each transition selects one sibling target. A shared Command supplies no
+fan-out, ordering, or atomicity. Consult Conditions and Effect when attaching guards or effects.
 
 `subjourneys` order does not define traversal order, priority, causality, scheduling,
 synchronization, fork/join, all-children-complete behavior, or hidden graph edges.
@@ -103,8 +121,8 @@ The `fromExit` value must belong to exactly one child journey referenced by the 
 composite's `subjourneys` and remains singular.
 
 Use `Transition` between local vertices. `from` must be in the enclosing journey's `states`; `to` must be in the enclosing journey's `states` or `exits`. Never use `JourneyExit` as `from`.
-Do not create transitions between child journeys unless both endpoints are local vertices of the same
-owning journey. Parent transitions may enter a `CompositeState` or continue after a matching child
+Keep ordinary Transition and AdjacentTransition endpoints within their owning Journey. Use a
+CompositeState-owned CompositionTransition for explicit progression between direct sibling Journeys. Parent transitions may enter a `CompositeState` or continue after a matching child
 exit, but they must not target child states directly.
 Use `command` only when the transition is associated with invoking a stable `Command`. Multiple
 transitions may share one `command`; that shared command identity does not define branching,
@@ -198,9 +216,12 @@ of that Journey's own exits resumes the source State. While the invocation runs,
 suspended: nothing listed on it is offered through it, so those entry transitions are not available
 inside the invoked Journey unless that Journey's own States list them. Leaving
 it any other way cancels the invocation without a return, and that includes any OutgoingTransition
-taken inside it, even one that re-enters the same Journey. Cancellation leaves the retained source as
-well, and cancels any enclosing invocation in turn. If the source is left first, the invocation is
-cancelled too; a sibling child Journey reaching an exit does not leave the source. So a link inside
+taken inside it, even one that re-enters the same Journey. Cancellation caused by that departure
+leaves the retained source as well, and cancels any enclosing invocation in turn. If the source is
+left first, cancel its invocation and any invocation nested inside it. The transition that leaves
+the source determines which enclosing occurrences are retained. A CompositionTransition replacing
+that source retains its owning composite and direct child Journeys. A sibling child Journey reaching
+an exit does not leave the source. So a link inside
 an invoked Journey never returns to the source; if the user must come back after following it,
 model a separate InvokingTransition for that link.
 
@@ -216,7 +237,7 @@ an InvokingTransition.
 
 Default new models to nested YAML-LD using canonical `id` and `type` authoring terms. Preserve existing serialization and layout unless conversion is requested or necessary. For new nested models:
 
-- Embed locally defined `entries`, `states`, `transitions`, and `exits` directly under their owning `Journey`, unshared `entryTransitions` under their owning `State`, `memberTransitions` under `StateCollection`, and an unshared `command` under its `Transition`, `OutgoingTransition`, or `InvokingTransition`.
+- Embed locally defined `entries`, `states`, `transitions`, and `exits` directly under their owning `Journey`, unshared `entryTransitions` under their owning `State`, `memberTransitions` under `StateCollection`, local `compositionTransitions` under their owning `CompositeState`, and an unshared `command` under its `Transition`, `CompositionTransition`, `OutgoingTransition`, or `InvokingTransition`.
 - Keep connection endpoints (`from`, `to`, `state`, `defaultEntry`, `toEntry`, `fromExit`, `memberState`, `candidateJourneys`) and shared resources (reused child `Journey` nodes in `subjourneys`, shared `Command` or `EntrySelector` nodes, and shared `OutgoingTransition` / `InvokingTransition` nodes) as IRI references.
 - Quote fragment IRIs (for example `"#cart"`) so `#` is not treated as a YAML comment.
 

@@ -8,7 +8,7 @@ ujgcondshape:ConditionShape a sh:NodeShape ;
   sh:nodeKind sh:IRI .
 
 ujgcondshape:GuardedTransitionShape a sh:NodeShape ;
-  sh:targetClass ujggraph:Transition ;
+  sh:targetClass ujggraph:Transition, ujggraph:CompositionTransition ;
   sh:nodeKind sh:IRI ;
   sh:property [
     sh:path ujgcond:condition ;
@@ -31,7 +31,7 @@ ujgcondshape:ConditionalTransitionSetShape a sh:NodeShape ;
 
   sh:property [
     sh:path ujgcond:conditionTransitions ;
-    sh:class ujggraph:Transition ;
+    sh:or ( [ sh:class ujggraph:Transition ] [ sh:class ujggraph:CompositionTransition ] ) ;
     sh:nodeKind sh:IRI ;
     sh:minCount 2 ;
   ] ;

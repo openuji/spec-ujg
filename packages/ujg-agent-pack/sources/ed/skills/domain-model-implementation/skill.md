@@ -37,7 +37,7 @@ Before relying on the UJG document:
 3. Identify the journeys, entries, states, composite states, exits, transitions, conditional transition sets, conditions, effects, and bindings relevant to the requested behavior.
 4. Distinguish domain semantics from purely presentational details.
 5. For every `CompositeState` with `subjourneys`, resolve each referenced child `Journey` and treat
-   each child as an independent local evidence and behavior scope unless explicit modeled semantics or
+   each child as a separate local topology and evidence scope unless explicit modeled semantics or
    supplied domain knowledge supports cross-child correlation.
 
 Do not infer workflow behavior solely from `domainOperations`, entity types, or a separate Domain Model JSON export.
@@ -101,8 +101,15 @@ collection within the same Journey occurrence.
 
 ## Entry and Continuation Authority
 
-For every non-default `JourneyEntry`, `JourneyExit`, parent-boundary `toEntry`, and outgoing
-`toEntry`, record its permitted predecessor and authority model.
+A CompositionTransition is evidence owned by exactly one CompositeState. Verify its direct-sibling
+source and fixed entry, active occurrence scope, and retention of the source and direct destination
+Journey occurrences. An already-current target retains its State occurrence and nested scopes.
+A different target CompositeState initializes its children through ordinary entry rules. Its
+explicit connection and attached Condition or Effect may support cross-child correlation while
+preserving each child's local evidence scope. Composition alone supplies no such connection.
+
+For every non-default `JourneyEntry`, `JourneyExit`, parent-boundary `toEntry`, composition
+`toEntry`, and outgoing `toEntry`, record its permitted predecessor and authority model.
 
 For a parent transition using `toEntry`, verify that the selected `JourneyEntry` belongs to exactly
 one child journey in the target composite's `subjourneys`. For a parent transition using
@@ -130,11 +137,15 @@ Journeys outside the suspended scope stay active and keep their own availability
 source occurrence when the invoked Journey reaches one of its own `exits`; do not enter a
 JourneyEntry or take a Transition to get back. Treat the reached exit as the invocation's outcome.
 Cancel the invocation when the invoked Journey is left any other way, including through any
-`OutgoingTransition` taken inside it, even one that re-enters the same Journey. On cancellation,
-never resume the source: leave it with its composite scope, and if it sits inside another invoked
-Journey, leave that Journey and cancel its invocation too, up the chain. If the source occurrence is
-left first, cancel the invocation and leave the invoked Journey together with any invocation nested
-inside it. A sibling child Journey reaching an exit does not leave the source.
+`OutgoingTransition` taken inside it, even one that re-enters the same Journey. When cancellation
+starts with that departure, leave the retained source with its composite scope. If it sits inside
+another invoked Journey, leave that Journey and cancel its invocation too, up the chain. If the
+source occurrence is left first, cancel its invocation and leave the invoked Journey together with
+any invocation nested inside it. Follow the retention semantics of the transition that left the
+source for the enclosing occurrences. A CompositionTransition replacing Overview with Category
+therefore cancels Overview's dialog while retaining the body Journey and page composite, including
+when the page Journey was itself invoked. A sibling child Journey reaching an exit does not leave
+the source.
 Nested invocations each resume their own source. Never resume a reconstructed copy of a source
 occurrence.
 
@@ -142,8 +153,9 @@ When a child `JourneyExit` is reached, treat it as an outcome of that child Jour
 the containing `CompositeState`. Keep the composite and its sibling child journeys active until the
 occurrence is left. Normally that is a parent `Transition` whose `fromExit` is that exit: take it
 when the exit is reached, never before, and only if its guard allows. An `OutgoingTransition` taken
-from inside the composite, or a cancelled invocation, also leaves it. If the composite is suspended
-by an invocation, defer that parent Transition until the invocation completes, and drop it if the
+from inside the composite also leaves it. An invocation cancelled by departure from its invoked
+Journey leaves a retained source composite scope under Graph's cancellation rules. If the composite
+is suspended by an invocation, defer that parent Transition until the invocation completes, and drop it if the
 invocation is cancelled. An occurrence entered through an `InvokingTransition` is not a composite
 child, even when the same Journey is listed in some `subjourneys`; its exit completes the
 invocation. Do not treat a child exit as completing sibling child journeys or as collective

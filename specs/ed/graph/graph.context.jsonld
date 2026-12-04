@@ -96,6 +96,12 @@
       "@id": "ujggraph:candidateJourneys",
       "@type": "@id",
       "@container": "@set"
+    },
+    "CompositionTransition": "ujggraph:CompositionTransition",
+    "compositionTransitions": {
+      "@id": "ujggraph:compositionTransitions",
+      "@type": "@id",
+      "@container": "@set"
     }
   }
 }

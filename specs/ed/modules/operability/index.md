@@ -57,7 +57,8 @@ text, or changing a value, as part of a transition is outside this version.
 The primary [=TransitionMaterialization=] references the transition it performs with
 `materializationTransition`, the input modality it uses with `materializationModality`, and its
 steps with `materializationSteps`. The transition can be a [=Transition=], an
-[=AdjacentTransition=], an [=OutgoingTransition=], or an [=InvokingTransition=]. At most one primary
+[=AdjacentTransition=], an [=OutgoingTransition=], an [=InvokingTransition=], or a
+[=CompositionTransition=]. At most one primary
 materialization may reference a Graph transition, except that an AdjacentTransition may have one
 primary for each direction. Zero or more [=FallbackTransitionMaterialization|fallback materializations=]
 may reference the same transition and direction, and each requires a primary there. They use the same properties and
@@ -68,7 +69,9 @@ Where the user starts matters for the steps. `materializationStartLocator` can n
 the user is at before the first step, such as the Inbox tab right after Inbox was selected. When it
 is omitted, the start is not described.
 
-A [=Transition=] starts at its `from` vertex, so its steps happen there. An
+A [=Transition=] starts at its `from` vertex, so its steps happen there. A
+[=CompositionTransition=] is performed at its explicit `from` State within its owning composite
+occurrence. Its source is already determined, so its materialization omits `materializationSourceState`. An
 [=Entry transition|entry transition=] has no `from`: every [=State=] that lists it offers it, and
 each of those States can need different steps to reach it. `materializationSourceState` names the
 State in which the steps are performed. Without it, the steps apply at every State that lists the
@@ -109,6 +112,7 @@ classDiagram
   class AdjacentTransition
   class OutgoingTransition
   class InvokingTransition
+  class CompositionTransition
   class InputModality
   class AccessibleLocator
   class CustomLocator
@@ -139,6 +143,7 @@ classDiagram
   TransitionMaterialization --> AdjacentTransition : materializationTransition
   TransitionMaterialization --> OutgoingTransition : materializationTransition
   TransitionMaterialization --> InvokingTransition : materializationTransition
+  TransitionMaterialization --> CompositionTransition : materializationTransition
   TransitionMaterialization --> InputModality : materializationModality
   TransitionMaterialization --> "0..*" MoveStep : materializationSteps
   TransitionMaterialization --> "0..*" ActivationStep : materializationSteps
@@ -151,6 +156,7 @@ classDiagram
   FallbackTransitionMaterialization --> AdjacentTransition : materializationTransition
   FallbackTransitionMaterialization --> OutgoingTransition : materializationTransition
   FallbackTransitionMaterialization --> InvokingTransition : materializationTransition
+  FallbackTransitionMaterialization --> CompositionTransition : materializationTransition
   FallbackTransitionMaterialization --> InputModality : materializationModality
   FallbackTransitionMaterialization --> "0..*" MoveStep : materializationSteps
   FallbackTransitionMaterialization --> "0..*" ActivationStep : materializationSteps
@@ -387,8 +393,11 @@ An [=ActivationStep=] acts on the object the user is at, so it needs nothing mor
    for example through an [=ObservationBinding=] for a [=Surface=] of the destination State.
    When the transition reaches a [=JourneyExit=] of a Journey entered through an
    [=InvokingTransition=], the destination is the resumed source [=State occurrence=]. For a
-   keyboard materialization, the runner **MUST** then check that the user is at that occurrence:
-   that focus is inside an object that a binding for the source State's Surface recognizes.
+   [=CompositionTransition=], the runner **MUST** check that its selected target is current in the same
+   destination Journey occurrence and that the source State and owning CompositeState occurrences
+   remain current. For a keyboard materialization of an invocation return, the runner **MUST** then
+   check that focus is inside an object that a binding for the retained source State's Surface
+   recognizes.
 9. Every activation gesture of the platform performs an ActivationStep, so choosing one is not
    filling in a detail. Performing the step with one gesture shows nothing about the others; to
    check several, the runner performs the step once with each.

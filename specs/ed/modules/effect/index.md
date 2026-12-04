@@ -1,7 +1,7 @@
 ## Overview
 
 This optional module defines graph-native vocabulary for attaching declared effects to Graph
-`Transition` and `OutgoingTransition` nodes.
+`Transition`, `OutgoingTransition`, and `CompositionTransition` nodes.
 
 Without an effect primitive, implementations tend to hide form submission, API invocation,
 analytics events, generated data, or navigate-with-payload behavior in opaque extensions. That
@@ -79,7 +79,7 @@ examples. Use a concrete subclass such as `Artifact`.
 
 The module introduces one transition attachment and two resource references:
 
-- `ujgeffect:effect` links a Graph `Transition` or `OutgoingTransition` to an `Effect`.
+- `ujgeffect:effect` links a Graph `Transition`, `OutgoingTransition`, or `CompositionTransition` to an `Effect`.
 - `ujgeffect:producedResources` links an `Effect` to one or more produced [=EffectResource=] nodes.
 - `ujgeffect:consumedResources` links an `Effect` to one or more consumed [=EffectResource=] nodes.
 
@@ -144,7 +144,8 @@ the SHACL shape.
    does not define how that effect is invoked.
 2. **Graph preservation:** `effect` MUST NOT create a hidden edge or change the local `from`/`to`
    semantics of a host `Transition`, or the destination semantics of a host `OutgoingTransition`,
-   whether its entry is fixed by `toEntry` or selected through `entrySelector`.
+   whether its entry is fixed by `toEntry` or selected through `entrySelector`. An Effect on a
+   `CompositionTransition` preserves its fixed sibling entry, source retention, and composite scope.
 3. **Resource boundary:** `producedResources` and `consumedResources` MUST point to concrete resources that
    are subclasses of [=EffectResource=]. They MUST NOT be used to create hidden Graph traversal.
 4. **Command separation:** `effect` MUST NOT appear on `Command`.

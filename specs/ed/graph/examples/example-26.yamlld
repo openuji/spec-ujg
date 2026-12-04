@@ -1,0 +1,95 @@
+"@context":
+  - https://ujg.specs.openuji.org/ed/ns/core.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/graph.context.jsonld
+id: urn:document:breadcrumb-composition
+type: UJGDocument
+nodes:
+  - type: Journey
+    id: urn:journey:site
+    label: Site
+    defaultEntry: urn:entry:page
+    entries:
+      - type: JourneyEntry
+        id: urn:entry:page
+        state: urn:state:page
+      - type: JourneyEntry
+        id: urn:entry:preview
+        state: urn:state:preview
+    states:
+      - type: CompositeState
+        id: urn:state:page
+        label: Page
+        subjourneys:
+          - urn:journey:breadcrumb
+          - urn:journey:body
+        compositionTransitions:
+          - type: CompositionTransition
+            id: urn:ct:open-category
+            from: urn:state:breadcrumb
+            toEntry: urn:entry:category
+            command: urn:command:open-category
+          - type: CompositionTransition
+            id: urn:ct:open-overview
+            from: urn:state:breadcrumb
+            toEntry: urn:entry:overview
+            command: urn:command:open-overview
+      - type: CompositeState
+        id: urn:state:preview
+        label: Preview page
+        subjourneys:
+          - urn:journey:breadcrumb
+          - urn:journey:body
+        compositionTransitions:
+          - type: CompositionTransition
+            id: urn:ct:preview-category
+            from: urn:state:breadcrumb
+            toEntry: urn:entry:category
+            command: urn:command:open-category
+      - type: State
+        id: urn:state:away
+        label: Another page
+    transitions:
+      - type: Transition
+        id: urn:transition:leave-page
+        from: urn:state:page
+        to: urn:state:away
+      - type: Transition
+        id: urn:transition:return-page
+        from: urn:state:away
+        to: urn:state:page
+  - type: Journey
+    id: urn:journey:breadcrumb
+    label: Breadcrumbs
+    defaultEntry: urn:entry:breadcrumb
+    entries:
+      - type: JourneyEntry
+        id: urn:entry:breadcrumb
+        state: urn:state:breadcrumb
+    states:
+      - type: State
+        id: urn:state:breadcrumb
+        label: Breadcrumb navigation
+  - type: Journey
+    id: urn:journey:body
+    label: Page body
+    defaultEntry: urn:entry:overview
+    entries:
+      - type: JourneyEntry
+        id: urn:entry:overview
+        state: urn:state:overview
+      - type: JourneyEntry
+        id: urn:entry:category
+        state: urn:state:category
+    states:
+      - type: State
+        id: urn:state:overview
+        label: Overview
+      - type: State
+        id: urn:state:category
+        label: Category
+  - type: Command
+    id: urn:command:open-category
+    label: Open category
+  - type: Command
+    id: urn:command:open-overview
+    label: Back to overview

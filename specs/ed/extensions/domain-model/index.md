@@ -63,6 +63,7 @@ source of one-to-one domain objects.
 | Effect  | MUST be realizable when its transition occurs |
 | Entry   | MUST provide sufficient context for its target journey state |
 | Transition | connects these behavioral obligations |
+| CompositionTransition | MUST preserve its source and owning composite while selecting an entry in an existing direct sibling Journey occurrence |
 | AdjacentTransition | adds no behavioral obligation: crossing it in either direction needs no condition and produces no effect |
 | StateCollection | MUST realize an action at one member for that member only; other members change only through a declared Effect |
 | EntrySelector | MUST be resolvable when its transition is taken: the occurrence identifies exactly one entry, within its candidate Journeys when they are declared |
@@ -90,7 +91,9 @@ composite states, transitions, exits, and applicable optional-module nodes refer
 topology elements. Conditions and Effects attached to transitions are interpreted as evidence in the
 behavioral concern of each transition's owning journey. When the same Condition or Effect resource is
 referenced by transitions in more than one journey, it may contribute evidence in each owning journey
-scope; sharing the resource does not change Graph ownership.
+scope; sharing the resource does not change Graph ownership. A CompositionTransition is evidence
+owned by its CompositeState. Its explicit sibling connection and any attached Condition or Effect
+may support cross-child correlation while retaining each child Journey's local evidence scope.
 
 <spec-statement>A Domain Model producer or evaluator **MUST NOT** flatten sibling child journeys into
 one implied sequence or combined state space merely because they are referenced by the same

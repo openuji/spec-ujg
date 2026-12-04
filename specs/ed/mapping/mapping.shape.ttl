@@ -17,6 +17,7 @@ ujgmappingshape:TransitionLikeShape a sh:NodeShape ;
     [ sh:class ujggraph:Transition ]
     [ sh:class ujggraph:AdjacentTransition ]
     [ sh:class ujggraph:OutgoingTransition ]
+    [ sh:class ujggraph:CompositionTransition ]
   ) .
 
 ujgmappingshape:JourneyMappingShape a sh:NodeShape ;

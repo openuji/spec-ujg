@@ -4,7 +4,7 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
 ujgeffectshape:TransitionEffectShape a sh:NodeShape ;
-  sh:targetClass ujggraph:Transition, ujggraph:OutgoingTransition ;
+  sh:targetClass ujggraph:Transition, ujggraph:OutgoingTransition, ujggraph:CompositionTransition ;
   sh:nodeKind sh:IRI ;
 
   sh:property [
@@ -45,7 +45,7 @@ ujgeffectshape:AdjacentTransitionNoEffectShape a sh:NodeShape ;
   sh:property [
     sh:path ujgeffect:effect ;
     sh:maxCount 0 ;
-    sh:message "An AdjacentTransition must not declare effect; attach effects to Transition or OutgoingTransition." ;
+    sh:message "An AdjacentTransition must not declare effect; attach effects to Transition, OutgoingTransition, or CompositionTransition." ;
   ] .
 
 ujgeffectshape:CommandNoEffectShape a sh:NodeShape ;
@@ -53,7 +53,7 @@ ujgeffectshape:CommandNoEffectShape a sh:NodeShape ;
   sh:property [
     sh:path ujgeffect:effect ;
     sh:maxCount 0 ;
-    sh:message "A Command must not declare effect; attach effects to Transition or OutgoingTransition." ;
+    sh:message "A Command must not declare effect; attach effects to Transition, OutgoingTransition, or CompositionTransition." ;
   ] .
 
 ujgeffectshape:EntrySelectorNoEffectShape a sh:NodeShape ;
@@ -61,5 +61,5 @@ ujgeffectshape:EntrySelectorNoEffectShape a sh:NodeShape ;
   sh:property [
     sh:path ujgeffect:effect ;
     sh:maxCount 0 ;
-    sh:message "An EntrySelector must not declare effect; attach effects to Transition or OutgoingTransition." ;
+    sh:message "An EntrySelector must not declare effect; attach effects to Transition, OutgoingTransition, or CompositionTransition." ;
   ] .

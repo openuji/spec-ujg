@@ -1,0 +1,199 @@
+"@context":
+  - https://ujg.specs.openuji.org/ed/ns/context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/mapping.context.jsonld
+id: urn:document:composition-mapping
+type: UJGDocument
+nodes:
+  - type: Journey
+    id: urn:journey:site
+    label: Site
+    defaultEntry: urn:entry:page
+    entries:
+      - type: JourneyEntry
+        id: urn:entry:page
+        state: urn:state:page
+      - type: JourneyEntry
+        id: urn:entry:preview
+        state: urn:state:preview
+    states:
+      - type: CompositeState
+        id: urn:state:page
+        label: Page
+        subjourneys:
+          - urn:journey:header
+          - urn:journey:body
+        compositionTransitions:
+          - type: CompositionTransition
+            id: urn:ct:open-category
+            from: urn:state:header
+            toEntry: urn:entry:category
+            command: urn:command:open-category
+          - type: CompositionTransition
+            id: urn:ct:open-overview
+            from: urn:state:header
+            toEntry: urn:entry:overview
+            command: urn:command:open-overview
+      - type: CompositeState
+        id: urn:state:preview
+        label: Preview page
+        subjourneys:
+          - urn:journey:header
+          - urn:journey:body
+        compositionTransitions:
+          - type: CompositionTransition
+            id: urn:ct:preview-category
+            from: urn:state:header
+            toEntry: urn:entry:category
+            command: urn:command:open-category
+      - type: State
+        id: urn:state:away
+        label: Another page
+    transitions:
+      - type: Transition
+        id: urn:transition:leave-page
+        from: urn:state:page
+        to: urn:state:away
+      - type: Transition
+        id: urn:transition:return-page
+        from: urn:state:away
+        to: urn:state:page
+  - type: Journey
+    id: urn:journey:header
+    label: Sticky header
+    defaultEntry: urn:entry:header
+    entries:
+      - type: JourneyEntry
+        id: urn:entry:header
+        state: urn:state:header
+    states:
+      - type: State
+        id: urn:state:header
+        label: Header navigation
+  - type: Journey
+    id: urn:journey:body
+    label: Page body
+    defaultEntry: urn:entry:overview
+    entries:
+      - type: JourneyEntry
+        id: urn:entry:overview
+        state: urn:state:overview
+      - type: JourneyEntry
+        id: urn:entry:category
+        state: urn:state:category
+    states:
+      - type: State
+        id: urn:state:overview
+        label: Overview
+      - type: State
+        id: urn:state:category
+        label: Category
+  - type: Command
+    id: urn:command:open-category
+    label: Open category
+  - type: Command
+    id: urn:command:open-overview
+    label: Back to overview
+  - type: Surface
+    id: urn:surface:page
+    graphNode: urn:state:page
+  - type: SurfaceInstance
+    id: urn:instance:page
+    surface: urn:surface:page
+  - type: Surface
+    id: urn:surface:header
+    graphNode: urn:state:header
+  - type: SurfaceInstance
+    id: urn:instance:header
+    surface: urn:surface:header
+  - type: Surface
+    id: urn:surface:overview
+    graphNode: urn:state:overview
+  - type: SurfaceInstance
+    id: urn:instance:overview
+    surface: urn:surface:overview
+  - type: Surface
+    id: urn:surface:category
+    graphNode: urn:state:category
+  - type: SurfaceInstance
+    id: urn:instance:category
+    surface: urn:surface:category
+  - type: Surface
+    id: urn:surface:open-category
+    graphNode: urn:command:open-category
+  - type: SurfaceInstance
+    id: urn:instance:open-category
+    surface: urn:surface:open-category
+  - type: JourneyExecution
+    id: urn:execution:page
+  - type: RuntimeEvent
+    id: urn:event:1
+    execution: urn:execution:page
+    surfaceInstance: urn:instance:page
+  - type: RuntimeEvent
+    id: urn:event:2
+    execution: urn:execution:page
+    previousEvent: urn:event:1
+    surfaceInstance: urn:instance:header
+  - type: RuntimeEvent
+    id: urn:event:3
+    execution: urn:execution:page
+    previousEvent: urn:event:2
+    surfaceInstance: urn:instance:overview
+  - type: RuntimeEvent
+    id: urn:event:4
+    execution: urn:execution:page
+    previousEvent: urn:event:3
+    surfaceInstance: urn:instance:open-category
+  - type: RuntimeEvent
+    id: urn:event:5
+    execution: urn:execution:page
+    previousEvent: urn:event:4
+    surfaceInstance: urn:instance:category
+  - type: RuntimeEvent
+    id: urn:event:6
+    execution: urn:execution:page
+    previousEvent: urn:event:5
+    surfaceInstance: urn:instance:open-category
+  - type: RuntimeEvent
+    id: urn:event:7
+    execution: urn:execution:page
+    previousEvent: urn:event:6
+    surfaceInstance: urn:instance:category
+  - type: RuntimeEvent
+    id: urn:event:8
+    execution: urn:execution:page
+    previousEvent: urn:event:7
+    surfaceInstance: urn:instance:header
+  - type: JourneyMapping
+    id: urn:mapping:page
+    mappedRuntime: urn:execution:page
+    mappedJourney: urn:journey:site
+    mappedSteps:
+      - type: MappedStep
+        id: urn:step:1
+        mappedEvent: urn:event:1
+        mappedState: urn:state:page
+      - type: MappedStep
+        id: urn:step:2
+        mappedEvent: urn:event:2
+        mappedState: urn:state:header
+      - type: MappedStep
+        id: urn:step:3
+        mappedEvent: urn:event:3
+        mappedState: urn:state:overview
+      - type: MappedStep
+        id: urn:step:5
+        mappedEvent: urn:event:5
+        mappedState: urn:state:category
+        observedAffordanceEvent: urn:event:4
+        explainedByTransition: urn:ct:open-category
+      - type: MappedStep
+        id: urn:step:7
+        mappedEvent: urn:event:7
+        mappedState: urn:state:category
+        observedAffordanceEvent: urn:event:6
+        explainedByTransition: urn:ct:open-category
+      - type: MappedStep
+        id: urn:step:8
+        mappedEvent: urn:event:8
+        mappedState: urn:state:header

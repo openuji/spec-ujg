@@ -1,0 +1,12 @@
+{
+  "kind": "document",
+  "modules": [
+    "core",
+    "graph",
+    "surface",
+    "runtime",
+    "mapping"
+  ],
+  "source": "https://example.com/ujg/examples/mapping/example-06.yamlld",
+  "validation": "full"
+}
