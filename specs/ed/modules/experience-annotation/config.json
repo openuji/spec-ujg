@@ -7,7 +7,7 @@
   "custom": {
     "family": "module",
     "order": 55,
-    "moduleLevel": 2,
+    "moduleLevel": 3,
     "bridgeModule": "modules/scenario"
   },
   "respec": {

@@ -39,6 +39,10 @@ conditions, but it does not replace Graph's topology model.
 A [=Condition=] is an addressable predicate-like node used to guard a Graph `Transition`. A condition
 does not point to a target state and does not create an implicit graph edge.
 
+When composed with the [Scenario module](/ed/modules/scenario#condition-semantics), a Condition
+can also describe the intended circumstances of a Step experience through the Scenario property
+`conditions`. This use does not establish actual runtime condition satisfaction.
+
 ```mermaid
 classDiagram
   class Condition {

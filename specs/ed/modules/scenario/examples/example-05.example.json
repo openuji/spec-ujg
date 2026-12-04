@@ -1,0 +1,11 @@
+{
+  "kind": "document",
+  "modules": [
+    "core",
+    "graph",
+    "modules/scenario",
+    "modules/condition"
+  ],
+  "source": "https://example.com/ujg/examples/modules/scenario/example-05.yamlld",
+  "validation": "full"
+}

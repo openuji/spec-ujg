@@ -1,6 +1,6 @@
 ## Overview
 
-This optional module defines qualitative annotations over the intended experience. Its
+This third-level optional module defines qualitative annotations over the intended experience. Its
 first standardized annotation is a [=PainPoint=]. Experience Annotation does not add Graph traversal,
 Runtime ordering, or Mapping behavior.
 

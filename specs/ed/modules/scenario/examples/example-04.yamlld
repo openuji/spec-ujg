@@ -2,6 +2,7 @@
   - https://ujg.specs.openuji.org/ed/ns/core.context.jsonld
   - https://ujg.specs.openuji.org/ed/ns/graph.context.jsonld
   - https://ujg.specs.openuji.org/ed/ns/scenario.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/condition.context.jsonld
   - "@base": https://example.com/ujg/scenario/reuse
 id: ""
 type: UJGDocument
@@ -29,18 +30,38 @@ nodes:
                 label: Address fields
   - id: "#address"
     type: Scenario
+  - id: "#address-editable"
+    type: Condition
+    label: Address can be edited
+  - id: "#shipping-required"
+    type: Condition
+    label: Shipping address is required
+  - id: "#billing-required"
+    type: Condition
+    label: Billing address is required
   - id: "#enter-address"
     type: Step
     scenario: "#address"
     subject: "#address-form"
+    conditions:
+      - "#address-editable"
   - id: "#checkout"
     type: Scenario
   - id: "#shipping-address"
     type: Step
     scenario: "#checkout"
     subject: "#address"
+    conditions:
+      - "#shipping-required"
   - id: "#billing-address"
     type: Step
     scenario: "#checkout"
     subject: "#address"
     previous: "#shipping-address"
+    conditions:
+      - "#billing-required"
+  - id: "#review-address"
+    type: Step
+    scenario: "#checkout"
+    subject: "#address-form"
+    previous: "#billing-address"

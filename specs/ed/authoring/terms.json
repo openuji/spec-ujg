@@ -679,6 +679,12 @@
     },
     {
       "module": "modules/scenario",
+      "term": "conditions",
+      "iri": "https://ujg.specs.openuji.org/ed/ns/scenario#conditions",
+      "coercion": "@id"
+    },
+    {
+      "module": "modules/scenario",
       "term": "previous",
       "iri": "https://ujg.specs.openuji.org/ed/ns/scenario#previous",
       "coercion": "@id"

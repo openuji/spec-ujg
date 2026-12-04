@@ -3,7 +3,8 @@
   "modules": [
     "core",
     "graph",
-    "modules/scenario"
+    "modules/scenario",
+    "modules/condition"
   ],
   "source": "https://example.com/ujg/examples/modules/scenario/example-04.yamlld",
   "validation": "full"

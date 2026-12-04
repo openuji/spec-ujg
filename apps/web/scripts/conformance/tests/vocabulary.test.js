@@ -29,7 +29,7 @@ const expected = {
     'observeSurface observationEvent requiredInputModalityProfiles inputModalities locators surfaceInstanceResolver expectedMatchCount instanceKeyFeature role accessibleName accessibleDescription accessibleFeatures accessibleRelations contextLocators accessibleFeatureName accessibleFeatureValue accessibleRelationType targetLocator',
   'modules/operability':
     'materializationTransition materializationModality materializationSteps materializationStartLocator materializationSourceState materializationDirection previousStep stepLocator stepMoveKind',
-  'modules/scenario': 'scenario subject previous',
+  'modules/scenario': 'scenario subject previous conditions',
 };
 const literalTerms = new Set(
   'label tags channel payload extensions metricKey metricValue metricUnit numeratorCount denominatorCount aggregationMethod bindingValue severity description localeCode argumentNames rtl messageValue expectedMatchCount role accessibleFeatureName accessibleFeatureValue accessibleRelationType nodes'.split(
@@ -49,7 +49,7 @@ const typed = {
   localeCode: 'language',
 };
 
-test('all 112 canonical property names, IRIs, coercions, and containers match the independent contract', async () => {
+test('all 113 canonical property names, IRIs, coercions, and containers match the independent contract', async () => {
   const catalog = await loadCatalog();
   const actual = await checkVocabulary();
   const all = [...catalog.contexts.values()]

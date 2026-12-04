@@ -1,13 +1,16 @@
 ## Overview
 
-This optional module defines ordered, reusable compositions of intended Graph experiences.
+This second-level optional module defines ordered, reusable compositions of intended Graph experiences.
 
 A [=Scenario=] represents a sequence of [=Step|Steps=]. A [=Step=] identifies an experienced
 [=CompositeState=] or another Scenario.
 
-The module depends directly on [[UJG Graph]] and introduces no additional traversal semantics.
+The module depends on [[UJG Graph]] for Step subjects and [[UJG Conditions]] for optional Step
+conditions. Graph defines traversal.
 Documents using this module compose the Core and Graph contexts with
 `https://ujg.specs.openuji.org/ed/ns/scenario.context.jsonld`.
+The [[UJG Conditions]] context at `https://ujg.specs.openuji.org/ed/ns/condition.context.jsonld`
+provides the compact `Condition` term. Documents may also identify the class by its full IRI.
 
 ## Terminology
 
@@ -42,22 +45,27 @@ Example node:
 3. A Step **MUST** declare exactly one `subject` referencing either a [=CompositeState=] or a Scenario.
 4. A Step **MAY** declare at most one `previous` referencing a Step within the same containing Scenario.
 5. A Step without `previous` is the root Step.
+6. Only a Step **MAY** declare `conditions`. Each value **MUST** be an IRI referencing a Condition
+   from [[UJG Conditions]].
 </spec-statement>
 
 ```mermaid
 classDiagram
   class Scenario
   class CompositeState
+  class Condition
   class Step {
     id
     scenario
     subject
     previous
+    conditions
   }
   Step --> "1" Scenario : scenario
   Step --> "1" CompositeState : subject (alternative)
   Step --> "1" Scenario : subject (alternative)
   Step --> "0..1" Step : previous
+  Step --> "0..*" Condition : conditions
 ```
 
 Example node:
@@ -85,6 +93,30 @@ Steps may reference the same CompositeState or reuse the same Scenario. Each suc
 distinct intended experience. A referenced CompositeState retains its Graph semantics, including the
 independence of its child journeys; Scenario sequencing does not order those child journeys.
 
+## Condition Semantics {data-cop-concept="condition-semantics"}
+
+<spec-statement>
+1. The `conditions` of a [=Step=] describe the circumstances under which its subject is intended to
+   be experienced.
+2. When a Step references a [=Scenario=], its conditions apply to the experiences of that referenced
+   Scenario, in addition to the conditions declared by its Steps.
+3. Conditions apply only within the respective Step experience. They **MUST NOT** implicitly
+   propagate to preceding or subsequent Steps.
+4. For Conditions absent from a Step's effective conditions, satisfaction remains unspecified.
+5. Graph defines traversal. Guarded transition eligibility follows the runtime condition semantics
+   of [[UJG Conditions]].
+</spec-statement>
+
+The effective conditions of a Step experience are the set union of its declared conditions and those
+of all enclosing Steps that reference Scenarios along that particular reuse occurrence. Conditions
+accumulate without overriding each other. Reusing the same Scenario in another Step does not merge
+the conditions of those distinct occurrences. Conditions do not propagate through `previous` links
+or serialized node order.
+
+The Scenario module remains independent of condition evaluation, domain-state representation and
+execution mechanisms. Consumers obtain intended circumstances from the Scenario's Steps; application
+configuration and execution environments remain responsible for establishing those circumstances.
+
 ## Vocabulary {data-cop-concept="vocabulary"}
 
 | Property | Domain | Range | Cardinality |
@@ -92,6 +124,7 @@ independence of its child journeys; Scenario sequencing does not order those chi
 | `scenario` | Step | Scenario | 1 |
 | `subject` | Step | CompositeState or Scenario | 1 |
 | `previous` | Step | Step | 0..1 |
+| `conditions` | Step | Condition | 0..* |
 
 Consumers that do not implement this module **MAY** ignore Scenario semantics while preserving its
 RDF data.
@@ -114,6 +147,9 @@ The Scenario context is published at `https://ujg.specs.openuji.org/ed/ns/scenar
 
 The Scenario SHACL shape is published at `https://ujg.specs.openuji.org/ed/ns/scenario.shape`.
 Constraints apply to the resolved document closure, including imported definitions.
+The shape checks that only Steps declare `conditions` and that each value references a Condition by
+IRI. Consumers compute effective conditions for each Step occurrence according to the condition
+semantics above.
 
 :::include ./scenario.shape.ttl :::
 
@@ -131,8 +167,25 @@ require a Graph transition between those subjects.
 ### Reusing a Nested Scenario
 
 Two distinct Steps in the checkout Scenario reference the same address Scenario. Each represents
-that Scenario's complete sequence before the following Step begins.
+that Scenario's complete sequence before the following Step begins. The address Scenario's Step
+declares `#address-editable`. Its effective conditions during `#shipping-address` are
+`#address-editable` and `#shipping-required`; during `#billing-address` they are
+`#address-editable` and `#billing-required`.
+
+The following `#review-address` Step references the same CompositeState directly and declares no
+conditions. None of the preceding Steps' conditions apply to this experience. Their absence does
+not assert that any of those Conditions is unsatisfied.
 
 ```ujg-example
 ./examples/example-04.yamlld
+```
+
+### The Same Login Experience Under Different Conditions
+
+Both Scenarios reference the same login CompositeState. The Step in `#successful-login` declares
+`#valid-credentials`, and the Step in `#failed-login` declares `#invalid-credentials`. Graph
+transitions use those same Conditions as guards.
+
+```ujg-example
+./examples/example-05.yamlld
 ```

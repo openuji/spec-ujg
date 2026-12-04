@@ -51,7 +51,7 @@ identity and may remain standalone even when an example embeds a local definitio
 | Data Contract | A local `dataSchema` wrapper | External JSON Schema through `dataSchemaSource`; Surface bindings |
 | Effect and Artifact | Local effect declarations and unshared produced/consumed resource definitions | Shared resources, Touchpoints, localized names |
 | Localization | Local copy metadata when it has one clear home | Shared MessageMeta and Locale; standalone Messages |
-| Scenario | Standalone Scenarios and Steps in `nodes` | Containing `scenario`, `subject`, and `previous` links |
+| Scenario | Standalone Scenarios and Steps in `nodes` | `scenario`, `subject`, `previous`, and `conditions` links |
 | Surface and Runtime | Local definitions where an existing node-valued relationship permits them | Cross-layer Graph/Surface links and causal predecessors |
 
 ## Anchors and Aliases

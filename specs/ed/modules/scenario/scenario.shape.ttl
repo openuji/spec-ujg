@@ -1,4 +1,5 @@
 @prefix ujggraph: <https://ujg.specs.openuji.org/ed/ns/graph#> .
+@prefix ujgcond: <https://ujg.specs.openuji.org/ed/ns/condition#> .
 @prefix ujgscenario: <https://ujg.specs.openuji.org/ed/ns/scenario#> .
 @prefix ujgscenarioshape: <https://ujg.specs.openuji.org/ed/ns/scenario.shape#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
@@ -57,6 +58,11 @@ ujgscenarioshape:ScenarioShape a sh:NodeShape ;
     """ ;
   ] .
 
+ujgscenarioshape:ConditionsSubjectShape a sh:NodeShape ;
+  sh:targetSubjectsOf ujgscenario:conditions ;
+  sh:class ujgscenario:Step ;
+  sh:message "Only a Step may declare conditions." .
+
 ujgscenarioshape:StepShape a sh:NodeShape ;
   sh:targetClass ujgscenario:Step ;
   sh:nodeKind sh:IRI ;
@@ -91,6 +97,12 @@ ujgscenarioshape:StepShape a sh:NodeShape ;
     sh:path [ sh:inversePath ujgscenario:previous ] ;
     sh:maxCount 1 ;
     sh:message "A Step must not have more than one successor." ;
+  ] ;
+
+  sh:property [
+    sh:path ujgscenario:conditions ;
+    sh:nodeKind sh:IRI ;
+    sh:class ujgcond:Condition ;
   ] ;
 
   sh:sparql [

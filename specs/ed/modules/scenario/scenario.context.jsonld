@@ -15,6 +15,10 @@
     "previous": {
       "@id": "ujgscenario:previous",
       "@type": "@id"
+    },
+    "conditions": {
+      "@id": "ujgscenario:conditions",
+      "@type": "@id"
     }
   }
 }

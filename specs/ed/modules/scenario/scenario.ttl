@@ -1,5 +1,6 @@
 @prefix ujg: <https://ujg.specs.openuji.org/ed/ns/core#> .
 @prefix ujggraph: <https://ujg.specs.openuji.org/ed/ns/graph#> .
+@prefix ujgcond: <https://ujg.specs.openuji.org/ed/ns/condition#> .
 @prefix ujgscenario: <https://ujg.specs.openuji.org/ed/ns/scenario#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -36,3 +37,7 @@ ujgscenario:subject a owl:ObjectProperty ;
 ujgscenario:previous a owl:ObjectProperty ;
   rdfs:domain ujgscenario:Step ;
   rdfs:range ujgscenario:Step .
+
+ujgscenario:conditions a owl:ObjectProperty ;
+  rdfs:domain ujgscenario:Step ;
+  rdfs:range ujgcond:Condition .

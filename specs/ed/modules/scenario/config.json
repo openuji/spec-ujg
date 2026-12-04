@@ -4,13 +4,17 @@
     "maturityLevel": "draft",
     "baseUrl": "${SPEC_BASE_URL}/ed",
     "deps": [
-        "graph"
+        "graph",
+        "modules/condition"
     ],
     "custom": {
         "family": "module",
         "order": 50,
-        "moduleLevel": 1,
-        "bridgeSpec": "graph"
+        "moduleLevel": 2,
+        "bridgeModules": [
+            "graph",
+            "modules/condition"
+        ]
     },
     "respec": {
         "noConformance": true,
@@ -34,6 +38,10 @@
             "UJG Graph": {
                 "title": "UJG Graph",
                 "url": "/ed/graph"
+            },
+            "UJG Conditions": {
+                "title": "UJG Conditions",
+                "url": "/ed/modules/condition"
             }
         }
     }

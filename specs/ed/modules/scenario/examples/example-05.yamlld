@@ -1,0 +1,74 @@
+"@context":
+  - https://ujg.specs.openuji.org/ed/ns/core.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/graph.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/scenario.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/condition.context.jsonld
+  - "@base": https://example.com/ujg/scenario/login
+id: ""
+type: UJGDocument
+nodes:
+  - id: "#account"
+    type: Journey
+    entries:
+      - id: "#account-entry"
+        type: JourneyEntry
+        state: "#login"
+    states:
+      - id: "#login"
+        type: CompositeState
+        label: Login
+        subjourneys:
+          - id: "#login-journey"
+            type: Journey
+            entries:
+              - id: "#login-entry"
+                type: JourneyEntry
+                state: "#credentials"
+            states:
+              - id: "#credentials"
+                type: State
+                label: Enter credentials
+              - id: "#authenticated"
+                type: State
+                label: Logged in
+              - id: "#login-error"
+                type: State
+                label: Invalid credentials
+            transitions:
+              - id: "#accept-credentials"
+                type: Transition
+                from: "#credentials"
+                to: "#authenticated"
+                condition: "#valid-credentials"
+              - id: "#reject-credentials"
+                type: Transition
+                from: "#credentials"
+                to: "#login-error"
+                condition: "#invalid-credentials"
+  - id: "#valid-credentials"
+    type: Condition
+    label: Credentials are valid
+  - id: "#invalid-credentials"
+    type: Condition
+    label: Credentials are invalid
+  - id: "#login-result"
+    type: ConditionalTransitionSet
+    conditionTransitions:
+      - "#accept-credentials"
+      - "#reject-credentials"
+  - id: "#successful-login"
+    type: Scenario
+  - id: "#successful-login-step"
+    type: Step
+    scenario: "#successful-login"
+    subject: "#login"
+    conditions:
+      - "#valid-credentials"
+  - id: "#failed-login"
+    type: Scenario
+  - id: "#failed-login-step"
+    type: Step
+    scenario: "#failed-login"
+    subject: "#login"
+    conditions:
+      - "#invalid-credentials"
