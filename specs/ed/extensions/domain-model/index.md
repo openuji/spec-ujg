@@ -63,7 +63,7 @@ source of one-to-one domain objects.
 | Effect  | MUST be realizable when its transition occurs |
 | Entry   | MUST provide sufficient context for its target journey state |
 | Transition | connects these behavioral obligations |
-| CompositionTransition | MUST preserve its source and owning composite while selecting an entry in an existing direct sibling Journey occurrence |
+| CompositionTransition | MUST preserve its source and enclosing composite while selecting an entry in an existing direct sibling Journey occurrence |
 | AdjacentTransition | adds no behavioral obligation: crossing it in either direction needs no condition and produces no effect |
 | StateCollection | MUST realize an action at one member for that member only; other members change only through a declared Effect |
 | EntrySelector | MUST be resolvable when its transition is taken: the occurrence identifies exactly one entry, within its candidate Journeys when they are declared |

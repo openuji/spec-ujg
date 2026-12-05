@@ -11,7 +11,7 @@
 - type: State
   id: urn:ujg:state:confirmation
   label: Confirmation
-  entryTransitions:
+  toEntryTransitions:
     - urn:ujg:ot:reenter-confirmation
 - type: OutgoingTransition
   id: urn:ujg:ot:reenter-confirmation

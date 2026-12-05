@@ -34,7 +34,7 @@ observations. Include only the contexts for the selected modules.
 
 Use `UJGDocument` as the document container. Give every addressable resource an explicit IRI using the canonical `id` and `type` authoring terms. In YAML-LD, always quote fragment IRIs (for example `"#cart"`) because an unquoted `#` begins a YAML comment. Scalar YAML anchors (`id: &cart "#cart"`, `from: *cart`) may be used to reduce repeated IRI strings within a document, while the explicit IRI remains the node identity.
 
-Put root and standalone definitions in `nodes`, and embed locally defined components in node-valued module relationships (`entries`, `states`, `transitions`, `compositionTransitions`, `exits`, local `subjourneys`, local `command`, and `mappedSteps`). Keep connection endpoints and cross-node links (`from`, `to`, `state`, `toEntry`, `fromExit`, shared `entrySelector` and child Journeys, `graphNode`, `surface`, `surfaceInstance`, `previousEvent`, `mappedEvent`, `mappedState`, `explainedByTransition`, and `metricSubject`) as IRI references. Use `imports` only for referenced UJG documents.
+Put root and standalone definitions in `nodes`, and embed locally defined components in node-valued module relationships (`entries`, `states`, `transitions`, `toEntryTransitions`, `exits`, local `subjourneys`, local `command`, and `mappedSteps`). Keep connection endpoints and cross-node links (`from`, `to`, `state`, `toEntry`, `fromExit`, shared `entrySelector` and child Journeys, `graphNode`, `surface`, `surfaceInstance`, `previousEvent`, `mappedEvent`, `mappedState`, `explainedByTransition`, and `metricSubject`) as IRI references. Use `imports` only for referenced UJG documents.
 
 Core `extensions` are opaque payloads. Do not place interoperable Graph, Surface, Runtime, Mapping,
 or Metrics semantics in them.
@@ -89,20 +89,21 @@ owned by exactly one referenced child Journey.
 
 ### Sibling progression
 
-Use `CompositionTransition` with exactly one `from` State and fixed `toEntry` when a current,
-unsuspended State selects an entry in another active direct child Journey of the same composite
-occurrence. Exactly one CompositeState owns it through `compositionTransitions`. Its optional
-`label` and `command` describe that connection. It retains the source State, owning composite, and
-both direct child Journey occurrences. A different target replaces the destination's current local
-vertex and cancels invocations started from that vertex or its nested scopes. This retains the direct
-child Journeys and owning composite even when an enclosing Journey was itself invoked. An
-already-current target retains its State occurrence and nested scopes. Entering a
-different target CompositeState initializes its children through ordinary entry rules. Keep its
-endpoints as references and embed local composition transitions under their owning CompositeState.
+Use `CompositionTransition` with fixed `toEntry` (listed in `toEntryTransitions` on the source `State`)
+when a current, unsuspended State selects an entry in another active direct child Journey of the
+enclosing composite occurrence. The source State's Journey must appear in `subjourneys` of exactly
+one CompositeState, and `toEntry` must belong to a distinct direct child Journey of that
+CompositeState. Its optional `label` and `command` describe that connection. It retains the source
+State, enclosing composite, and both direct child Journey occurrences. A different target replaces
+the destination's current local vertex and cancels invocations started from that vertex or its
+nested scopes. This retains the direct child Journeys and enclosing composite even when an
+enclosing Journey was itself invoked. An already-current target retains its State occurrence and
+nested scopes. Entering a different target CompositeState initializes its children through ordinary
+entry rules. Keep `toEntry` as a reference and embed local composition transitions under their source
+State's `toEntryTransitions`.
 
-Never put `to`, `fromExit`, `entrySelector`, or `entryTransitions` on it. Its owner supplies the
-connection between reusable child Journeys. Each transition selects one target. Sharing a Command
-supplies no fan-out, ordering, or atomicity.
+Never put `from`, `to`, `fromExit`, `entrySelector`, or `toEntryTransitions` on it. Each transition
+selects one target. Sharing a Command supplies no fan-out, ordering, or atomicity.
 
 ### Local transitions and commands
 
@@ -153,7 +154,7 @@ Never put `to` on an OutgoingTransition or reference its destination State direc
 belong to the source Journey, including same-State re-entry.
 
 An OutgoingTransition has no `from` or `fromExit`. Its effective source is each State that lists
-it in `entryTransitions`. Only a State declares entry transitions; Journeys and CompositeStates
+it in `toEntryTransitions`. Only a State declares entry transitions; Journeys and CompositeStates
 do not, and nested States do not inherit them.
 
 A shared transition keeps the same destination at every State that lists it. Share one only
@@ -233,7 +234,7 @@ Every OutgoingTransition begins a new segment, including same-Journey and same-S
 new segment's `mappedJourney` is the Journey that owns the destination entry, and its first
 `mappedState` equals that entry's `state`. Predecessor lookup crosses the segment boundary
 through Runtime causal order. The OutgoingTransition explains the move when a current State lists it
-in `entryTransitions`: the predecessor, or the latest mapped State in each child Journey of a
+in `toEntryTransitions`: the predecessor, or the latest mapped State in each child Journey of a
 CompositeState occurrence that contains it. A CompositeState lists none.
 
 An observed move outside the current containment path without a matching effective OutgoingTransition
@@ -350,31 +351,31 @@ Consult `references/authoring-terms.json` for canonical mappings and
 ## Nested authoring example
 
 ```yaml
-"@context":
+'@context':
   - https://ujg.specs.openuji.org/ed/ns/core.context.jsonld
   - https://ujg.specs.openuji.org/ed/ns/graph.context.jsonld
-  - "@base": https://example.com/flows/checkout
-id: ""
+  - '@base': https://example.com/flows/checkout
+id: ''
 type: UJGDocument
 nodes:
-  - id: "#checkout"
+  - id: '#checkout'
     type: Journey
     label: Checkout
     entries:
-      - id: "#start"
+      - id: '#start'
         type: JourneyEntry
-        state: "#cart"
-    defaultEntry: "#start"
+        state: '#cart'
+    defaultEntry: '#start'
     states:
-      - id: "#cart"
+      - id: '#cart'
         type: State
         label: Shopping cart
-      - id: "#payment"
+      - id: '#payment'
         type: State
         label: Payment
     transitions:
-      - id: "#continue"
+      - id: '#continue'
         type: Transition
-        from: "#cart"
-        to: "#payment"
+        from: '#cart'
+        to: '#payment'
 ```

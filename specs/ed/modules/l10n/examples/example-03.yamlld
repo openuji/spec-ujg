@@ -22,7 +22,7 @@ nodes:
       - type: State
         id: urn:state:confirmation-en
         label: English confirmation
-        entryTransitions:
+        toEntryTransitions:
           - type: OutgoingTransition
             id: urn:example:ot:language-german
             label: Deutsch

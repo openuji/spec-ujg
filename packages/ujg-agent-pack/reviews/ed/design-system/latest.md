@@ -13,7 +13,7 @@ Spec URL: https://ujg.specs.openuji.org/ed/modules/design-system
 ## Review Inputs
 
 - Source hash: sha256:ff08a455fda3e39cc362d88ff31d9e3c4264fb7cd22305f4957092d3168abcdd
-- Spec hash: sha256:acb73fce7acf35216c188a39400054d9eacec95a0db34b7a95804367c74e7357
+- Spec hash: sha256:91e8c7106425e17263f0360ad1cfe675cdedddba3c6132d231a945e3afe33de8
 
 ## Source Headings Likely Affected
 

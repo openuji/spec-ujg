@@ -1,7 +1,7 @@
 - type: State
   id: urn:ujg:state:article
   label: Article
-  entryTransitions:
+  toEntryTransitions:
     - urn:ujg:it:adjust-privacy-settings
 - type: InvokingTransition
   id: urn:ujg:it:adjust-privacy-settings

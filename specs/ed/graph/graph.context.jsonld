@@ -74,8 +74,8 @@
       "@type": "@id",
       "@container": "@set"
     },
-    "entryTransitions": {
-      "@id": "ujggraph:entryTransitions",
+    "toEntryTransitions": {
+      "@id": "ujggraph:toEntryTransitions",
       "@type": "@id",
       "@container": "@set"
     },
@@ -97,11 +97,6 @@
       "@type": "@id",
       "@container": "@set"
     },
-    "CompositionTransition": "ujggraph:CompositionTransition",
-    "compositionTransitions": {
-      "@id": "ujggraph:compositionTransitions",
-      "@type": "@id",
-      "@container": "@set"
-    }
+    "CompositionTransition": "ujggraph:CompositionTransition"
   }
 }

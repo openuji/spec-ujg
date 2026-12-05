@@ -16,12 +16,12 @@ nodes:
       - type: State
         id: urn:state:cart
         label: Cart
-        entryTransitions:
+        toEntryTransitions:
           - urn:outgoing:help
       - type: State
         id: urn:state:payment
         label: Payment
-        entryTransitions:
+        toEntryTransitions:
           - urn:outgoing:help
     transitions:
       - type: Transition

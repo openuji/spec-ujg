@@ -96,21 +96,12 @@ carries no condition. A guarded movement between the same states is a Graph `Tra
 `condition`.
 
 A `ConditionalTransitionSet` **MUST NOT** reference a source state directly. Its effective source state is
-derived from the common `from` value of all referenced transitions.
+derived from the common `from` value (for `Transition`) or `toEntryTransitions` listing (for
+`CompositionTransition`) of all referenced transitions.
 
 A `ConditionalTransitionSet` **MUST** reference `Transition` or `CompositionTransition` nodes that
-all share the same `from` state. A CompositionTransition is eligible only in its owning composite
+all share a common source state. A CompositionTransition is eligible only in its enclosing composite
 occurrence, with its source current and both direct child Journeys active, as Graph requires.
-
-A set **MAY** include CompositionTransitions owned by different CompositeStates that reuse the same
-source State. A consumer **MUST** derive the branch alternatives separately for each concrete source
-occurrence, using the transitions available there under Graph semantics.
-
-For example, Page and Preview can reuse one header Journey and each own a CompositionTransition from
-the header State to a Category entry. One ConditionalTransitionSet can group both guarded
-transitions. In a Page occurrence, the Page-owned transition participates in the branch. In a
-Preview occurrence, the Preview-owned transition participates. Each occurrence applies the
-conditions of its available alternatives independently.
 
 A transition referenced by a `ConditionalTransitionSet` **MUST** have exactly one `condition`.
 

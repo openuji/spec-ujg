@@ -65,7 +65,7 @@ Example node:
 
 ### State-scoped entry transitions {data-cop-concept="state-scoped-entry-transitions"}
 
-A [=State=] lists the [=Entry transition|entry transitions=] it offers in `entryTransitions`.
+A [=State=] lists the [=Entry transition|entry transitions=] it offers in `toEntryTransitions`.
 Entry transitions are for navigation and invocation options, not for ordinary internal progression
 through a journey.
 
@@ -73,10 +73,10 @@ An entry transition is a node of its own, so several States can list the same on
 offered on several pages.
 
 <spec-statement>
-1. Only a [=State=] **MAY** declare `entryTransitions`. A [=CompositeState=], a [=Journey=], and
+1. Only a [=State=] **MAY** declare `toEntryTransitions`. A [=CompositeState=], a [=Journey=], and
    every other Graph class **MUST NOT**.
-2. Each `entryTransitions` value **MUST** reference an [=OutgoingTransition=] or an
-   [=InvokingTransition=]. One State **MAY** list both.
+2. Each `toEntryTransitions` value **MUST** reference an [=OutgoingTransition=], an
+   [=InvokingTransition=], or a [=CompositionTransition=]. One State **MAY** list any combination.
 3. Each [=State=] that lists an entry transition is an effective source of that transition, at its
    own occurrences only.
 4. An entry transition is not inherited. It is not available at a State merely because that State is
@@ -113,7 +113,7 @@ opens the privacy settings.
 ```mermaid
 classDiagram
   class State {
-    entryTransitions
+    toEntryTransitions
   }
   class OutgoingTransition {
     toEntry
@@ -123,13 +123,18 @@ classDiagram
     toEntry
     entrySelector
   }
+  class CompositionTransition {
+    toEntry
+  }
   class JourneyEntry
   class EntrySelector
 
-  State --> OutgoingTransition : entryTransitions
-  State --> InvokingTransition : entryTransitions
+  State --> OutgoingTransition : toEntryTransitions
+  State --> InvokingTransition : toEntryTransitions
+  State --> CompositionTransition : toEntryTransitions
   OutgoingTransition --> JourneyEntry : toEntry
   InvokingTransition --> JourneyEntry : toEntry
+  CompositionTransition --> JourneyEntry : toEntry
   OutgoingTransition --> EntrySelector : entrySelector
   InvokingTransition --> EntrySelector : entrySelector
 ```
@@ -291,14 +296,14 @@ flowchart TB
 
 | | [=Transition=] | [=AdjacentTransition=] | [=OutgoingTransition=] | [=InvokingTransition=] | [=CompositionTransition=] |
 | --- | --- | --- | --- | --- | --- |
-| Source | Explicit local `from` vertex | Either local vertex, `from` or `to` | State where the affordance is available | State where the affordance is available | Explicit `from` State in a direct child Journey |
+| Source | Explicit local `from` vertex | Either local vertex, `from` or `to` | State where the affordance is available | State where the affordance is available | State where the affordance is available |
 | Destination | Local `to` vertex, or another member for a [=Member transition|member transition=] | The other local vertex, or a neighboring member for a member transition | `toEntry` entry contract, or an entry selected through an [=EntrySelector=] | `toEntry` entry contract, or an entry selected through an [=EntrySelector=] | Fixed `toEntry` in a distinct direct child Journey |
-| Declared through | `transitions` on a [=Journey=], or `memberTransitions` on a [=StateCollection=] | `transitions` on a [=Journey=], or `memberTransitions` on a [=StateCollection=] | `entryTransitions` on a [=State=] | `entryTransitions` on a [=State=] | `compositionTransitions` on exactly one [=CompositeState=] |
+| Declared through | `transitions` on a [=Journey=], or `memberTransitions` on a [=StateCollection=] | `transitions` on a [=Journey=], or `memberTransitions` on a [=StateCollection=] | `toEntryTransitions` on a [=State=] | `toEntryTransitions` on a [=State=] | `toEntryTransitions` on a [=State=] |
 | Source State occurrence | Not retained | Not retained | Not retained | Retained and suspended until the invocation completes or is cancelled | Retained and current |
 | Meaning | Ordinary progression inside one Journey | Cross a border that two vertices share in one experience frame, in either direction | Leave local progression and enter a Journey through an entry contract | Enter a Journey through an entry contract, then resume the source when that Journey exits | Progress within an existing sibling Journey occurrence |
 
 An entry transition has no `from` property. Its effective source is each [=State=] that lists it in
-`entryTransitions`. [=Transition=], [=CompositionTransition=], [=OutgoingTransition=], and [=InvokingTransition=] can
+`toEntryTransitions`. [=Transition=], [=CompositionTransition=], [=OutgoingTransition=], and [=InvokingTransition=] can
 reference a [=Command=] with `command`. An [=AdjacentTransition=] cannot.
 
 An entry transition either names its [=JourneyEntry=] with `toEntry` or, when the entry is known
@@ -447,7 +452,7 @@ directly to that state.
 6. The destination entry **MAY** belong to the Journey where the affordance is available. Such a
    target is explicit Journey re-entry, including when the entry points to the effective source state.
 7. An [=OutgoingTransition=] **MUST NOT** declare `from`, `fromExit`, `to`, or
-   `entryTransitions`, target a [=JourneyExit=], appear in `transitions`, or model ordinary
+   `toEntryTransitions`, target a [=JourneyExit=], appear in `transitions`, or model ordinary
    internal progression.
 </spec-statement>
 
@@ -505,11 +510,11 @@ source and destination model as an [=OutgoingTransition=]. The difference is lif
 1. An [=InvokingTransition=] **MUST** be identified by an IRI and **MAY** declare one `label`. It
    names its destination entry as an [=OutgoingTransition=] does, fixed by `toEntry` or selected
    through an [=EntrySelector=], and **MAY** reference one [=Command=] with `command`. It
-   **MUST NOT** declare `from`, `fromExit`, `to`, or `entryTransitions`,
+   **MUST NOT** declare `from`, `fromExit`, `to`, or `toEntryTransitions`,
    target a [=JourneyExit=], appear in `transitions`, model ordinary internal progression, or
    also be typed [=OutgoingTransition=].
 2. The effective source of an [=InvokingTransition=] is each [=State=] that lists it in
-   `entryTransitions`, exactly as for an [=OutgoingTransition=].
+   `toEntryTransitions`, exactly as for an [=OutgoingTransition=].
 3. The destination entry, fixed or selected, **MUST** be a [=JourneyEntry=] owned by exactly one
    [=Journey=], and the entry's `state` **MUST** reference a [=State=] or [=CompositeState=] in
    that owner Journey's `states`. That Journey is the *invoked Journey*. With an
@@ -617,22 +622,23 @@ of a CompositeState to an entry of another direct child Journey. The CompositeSt
 connection, so both child Journeys remain reusable.
 
 <spec-statement>
-1. A [=CompositionTransition=] **MUST** be identified by an IRI and declare exactly one `from` to a
-   [=State=] and exactly one fixed `toEntry` to a [=JourneyEntry=]. It **MAY** declare one `label`
-   and reference one [=Command=] with `command`.
-2. A CompositionTransition **MUST** be listed in `compositionTransitions` of exactly one
-   [=CompositeState=]. Its source State and destination entry **MUST** belong to distinct direct
-   child Journeys of that composite. A source nested deeper within a child composite is outside
-   this direct-sibling contract.
+1. A [=CompositionTransition=] **MUST** be identified by an IRI and declare exactly one fixed
+   `toEntry` to a [=JourneyEntry=]. It **MAY** declare one `label` and reference one [=Command=]
+   with `command`.
+2. A CompositionTransition **MUST** be listed in `toEntryTransitions` of at least one [=State=]. For
+   each such source State, its enclosing [=Journey=] **MUST** appear in `subjourneys` of exactly one
+   [=CompositeState=], and `toEntry` **MUST** belong to a distinct direct child Journey of that
+   CompositeState. A source nested deeper within a child composite is outside this direct-sibling
+   contract.
 3. The source State **MUST** be current and unsuspended, and both child Journeys **MUST** be active
-   within the same owning CompositeState occurrence when the transition is taken.
+   within the enclosing CompositeState occurrence when the transition is taken.
 4. Taking the transition makes its destination entry's `state` current within the existing
    destination Journey occurrence. When that target differs from the current local vertex, the
    previous destination vertex is left with its nested scopes. Any invocation started from that
    vertex or a State in those nested scopes **MUST** be cancelled with its source occurrence under
-   [=InvokingTransition=] rule 9. The direct destination Journey and owning CompositeState continue
+   [=InvokingTransition=] rule 9. The direct destination Journey and enclosing CompositeState continue
    under rule 5.
-5. The source State **MUST NOT** be left or suspended. The owning CompositeState and the direct
+5. The source State **MUST NOT** be left or suspended. The enclosing CompositeState and the direct
    source and destination Journey occurrences **MUST** be retained. Other child Journeys remain
    unaffected.
 6. When the selected target is already current, its State or CompositeState occurrence and its
@@ -641,25 +647,23 @@ connection, so both child Journeys remain reusable.
 7. A destination entry **MAY** target a CompositeState. Entering a different target composite
    initializes its child Journey occurrences through their ordinary entry rules. These nested
    occurrences are distinct from the retained direct destination Journey occurrence.
-8. A CompositionTransition **MUST NOT** declare `to`, `fromExit`, `entrySelector`, or
-   `entryTransitions`, and **MUST NOT** be listed in `Journey.transitions`,
-   `StateCollection.memberTransitions`, or `State.entryTransitions`.
+8. A CompositionTransition **MUST NOT** declare `from`, `to`, `fromExit`, `entrySelector`, or
+   `toEntryTransitions`, and **MUST NOT** be listed in `Journey.transitions` or
+   `StateCollection.memberTransitions`.
 9. A CompositionTransition **MUST NOT** also be typed as another Graph class. Each transition has
-   one fixed destination and defines its behavior for one concrete source occurrence in one
-   owning composite occurrence.
+   one fixed destination and defines its behavior for each concrete source occurrence in its
+   enclosing composite occurrence.
 </spec-statement>
 
 ```mermaid
 classDiagram
   class CompositionTransition {
     id
-    from
     toEntry
     label
     command
   }
-  CompositeState --> "0..*" CompositionTransition : compositionTransitions
-  CompositionTransition --> State : from
+  State --> "0..*" CompositionTransition : toEntryTransitions
   CompositionTransition --> JourneyEntry : toEntry
   CompositionTransition --> Command : command
   JourneyEntry --> State : state
@@ -667,7 +671,7 @@ classDiagram
 ```
 
 A sticky header can keep its current State while opening a category in the page body. The following
-complete document reuses both child Journeys in two page composites, each owning its own connections.
+complete document declares those transitions on the header State inside the page composite.
 
 ```ujg-example
 ./examples/example-25.yamlld
@@ -849,7 +853,7 @@ transitions: its entries (`entries`) and its exits (`exits`).
 3. `entries`, `states`, `transitions`, and `exits` **MUST** reference nodes of the corresponding Graph classes. `transitions` values are [=Transition|Transitions=] or [=AdjacentTransition|AdjacentTransitions=].
 4. A [=Journey=]'s [=Local vertex|local vertices=] are its `states` plus its `exits`.
 5. `states` lists the Journey's [=State=] and [=CompositeState=] vertices. It **MUST** describe local experiential topology, not destinations that are merely reachable through [=OutgoingTransition=] navigation or [=InvokingTransition=] invocation.
-6. A [=Journey=] **MUST NOT** declare `entryTransitions`. Entry transitions are listed by the
+6. A [=Journey=] **MUST NOT** declare `toEntryTransitions`. Entry transitions are listed by the
    States that offer them.
 7. A [=State=] or [=CompositeState=] **MUST NOT** be listed in the `states` of more than one
    [=Journey=]. To reuse topology, reuse the Journey: it can be referenced by more than one
@@ -1105,7 +1109,7 @@ header. It is not a [=State=]: it offers no affordances itself.
 1. A [=CompositeState=] **MUST** be identified by an IRI, declare exactly one `label`, and declare one
    or more `subjourneys`, each resolving to a [=Journey=]. It **MAY** declare one or more `tags`.
 2. A [=CompositeState=] **MUST NOT** be typed [=State=] or [=JourneyExit=], and **MUST NOT** declare
-   `states` or `entryTransitions`.
+   `states` or `toEntryTransitions`.
 3. When a [=CompositeState=] nests several child Journeys, they **MUST** be [=Co-present|co-present=].
    Each child Journey retains its own local topology. Progression in one child Journey **MAY** be
    associated with progression in another. Composition alone **MUST NOT** imply such progression.
@@ -1127,9 +1131,6 @@ header. It is not a [=State=]: it offers no affordances itself.
    reached; without one, the CompositeState stays current. Taking any parent Transition from a
    CompositeState, or crossing a parent [=AdjacentTransition=] out of it, leaves it and all of its
    child Journeys.
-10. A [=CompositeState=] **MAY** declare an unordered set of `compositionTransitions`, each resolving
-    to a [=CompositionTransition=] owned by that composite. Each transition selects one sibling
-    destination. Shared [=Command=] identity implies no fan-out, ordering, or atomicity.
 </spec-statement>
 
 ```mermaid
@@ -1139,7 +1140,6 @@ classDiagram
     label
     tags
     subjourneys 1..*
-    compositionTransitions 0..*
   }
   class Journey {
     entries
@@ -1157,7 +1157,6 @@ classDiagram
 
   Journey --> CompositeState : states
   CompositeState --> Journey : subjourneys
-  CompositeState --> CompositionTransition : compositionTransitions
   Journey --> JourneyEntry : entries
   Journey --> JourneyExit : exits
   Transition --> CompositeState : from/to
@@ -1224,7 +1223,7 @@ context `https://ujg.specs.openuji.org/ed/ns/context.jsonld`, which preserves Gr
 
 ### Ontology {data-cop-concept="ontology"}
 
-The normative Graph ontology is defined below and is published at `https://ujg.specs.openuji.org/ed/ns/graph`. It is the authoritative structural definition for Graph classes and properties, including `Journey`, `JourneyEntry`, `JourneyEntryIndex`, `State`, `CompositeState`, `Transition`, `AdjacentTransition`, `CompositionTransition`, `Command`, `JourneyExit`, `OutgoingTransition`, `InvokingTransition`, `StateCollection`, `EntrySelector`, `defaultEntry`, `entries`, `state`, `exits`, `toEntry`, `fromExit`, `command`, `subjourneys`, `compositionTransitions`, `entryTransitions`, `memberState`, `memberTransitions`, `entrySelector`, and `candidateJourneys`.
+The normative Graph ontology is defined below and is published at `https://ujg.specs.openuji.org/ed/ns/graph`. It is the authoritative structural definition for Graph classes and properties, including `Journey`, `JourneyEntry`, `JourneyEntryIndex`, `State`, `CompositeState`, `Transition`, `AdjacentTransition`, `CompositionTransition`, `Command`, `JourneyExit`, `OutgoingTransition`, `InvokingTransition`, `StateCollection`, `EntrySelector`, `defaultEntry`, `entries`, `state`, `exits`, `toEntry`, `fromExit`, `command`, `subjourneys`, `toEntryTransitions`, `memberState`, `memberTransitions`, `entrySelector`, and `candidateJourneys`.
 
 :::include ./graph.ttl :::
 

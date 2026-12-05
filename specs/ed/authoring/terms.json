@@ -52,15 +52,6 @@
     },
     {
       "module": "graph",
-      "term": "compositionTransitions",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/graph#compositionTransitions",
-      "coercion": "@id",
-      "container": [
-        "@set"
-      ]
-    },
-    {
-      "module": "graph",
       "term": "defaultEntry",
       "iri": "https://ujg.specs.openuji.org/ed/ns/graph#defaultEntry",
       "coercion": "@id"
@@ -79,15 +70,6 @@
       "term": "entrySelector",
       "iri": "https://ujg.specs.openuji.org/ed/ns/graph#entrySelector",
       "coercion": "@id"
-    },
-    {
-      "module": "graph",
-      "term": "entryTransitions",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/graph#entryTransitions",
-      "coercion": "@id",
-      "container": [
-        "@set"
-      ]
     },
     {
       "module": "graph",
@@ -173,6 +155,15 @@
       "term": "toEntry",
       "iri": "https://ujg.specs.openuji.org/ed/ns/graph#toEntry",
       "coercion": "@id"
+    },
+    {
+      "module": "graph",
+      "term": "toEntryTransitions",
+      "iri": "https://ujg.specs.openuji.org/ed/ns/graph#toEntryTransitions",
+      "coercion": "@id",
+      "container": [
+        "@set"
+      ]
     },
     {
       "module": "graph",

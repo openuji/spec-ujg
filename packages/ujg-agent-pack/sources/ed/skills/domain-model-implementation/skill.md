@@ -27,7 +27,6 @@ For every domain-relevant UJG element, assign exactly one realization decision:
 
 A reduction requires a written justification and evidence that it preserves all relevant guards, outcomes, effects, and continuations. For example, a backend need not persist a UI review screen, but it must not use that reduction to bypass validation or confirmation semantics.
 
-
 ## Validate the Source Model
 
 Before relying on the UJG document:
@@ -49,7 +48,7 @@ Create a trace row for every domain-relevant UJG element. Do not omit elements b
 Use at least these columns:
 
 | UJG node ID | Node type | Semantic intent | Realization decision | Implementation evidence | Verification evidence | Status | Justification |
-|---|---|---|---|---|---|---|---|
+| ----------- | --------- | --------------- | -------------------- | ----------------------- | --------------------- | ------ | ------------- |
 
 `Status` must be one of:
 
@@ -101,7 +100,7 @@ collection within the same Journey occurrence.
 
 ## Entry and Continuation Authority
 
-A CompositionTransition is evidence owned by exactly one CompositeState. Verify its direct-sibling
+A CompositionTransition is State-scoped via `toEntryTransitions` within a single enclosing CompositeState. Verify its direct-sibling
 source and fixed entry, active occurrence scope, and retention of the source and direct destination
 Journey occurrences. An already-current target retains its State occurrence and nested scopes.
 A different target CompositeState initializes its children through ordinary entry rules. Its
@@ -169,7 +168,6 @@ For each such continuation, test:
 - Use after the modeled predecessor is accepted.
 - The continuation is bound to the appropriate subject and resource.
 - Reuse, expiry, and cross-subject use are denied where the implementation materializes continuation state.
-
 
 ## Verification Requirements
 

@@ -28,13 +28,13 @@ ujggraph:JourneyEntryIndex a owl:Class ;
 ujggraph:State a owl:Class ;
   rdfs:subClassOf ujg:Node ;
   rdfs:label "State" ;
-  rdfs:comment "A discrete node in the experience. A State is the only local vertex that declares entryTransitions." .
+  rdfs:comment "A discrete node in the experience. A State is the only local vertex that declares toEntryTransitions." .
 
 ujggraph:CompositeState a owl:Class ;
   rdfs:subClassOf ujg:Node ;
   owl:disjointWith ujggraph:State ;
   rdfs:label "Composite State" ;
-  rdfs:comment "A local vertex that contains one or more child Journeys through subjourneys. A CompositeState is a sibling of State, not a subclass of it, and it does not declare entryTransitions." .
+  rdfs:comment "A local vertex that contains one or more child Journeys through subjourneys. A CompositeState is a sibling of State, not a subclass of it, and it does not declare toEntryTransitions." .
 
 ujggraph:Transition a owl:Class ;
   rdfs:subClassOf ujg:Node .
@@ -43,7 +43,7 @@ ujggraph:CompositionTransition a owl:Class ;
   rdfs:subClassOf ujg:Node ;
   owl:disjointWith ujggraph:Transition, ujggraph:AdjacentTransition, ujggraph:OutgoingTransition, ujggraph:InvokingTransition, ujggraph:State, ujggraph:CompositeState, ujggraph:Journey, ujggraph:JourneyEntry, ujggraph:JourneyExit, ujggraph:JourneyEntryIndex, ujggraph:Command, ujggraph:StateCollection, ujggraph:EntrySelector ;
   rdfs:label "Composition Transition" ;
-  rdfs:comment "Directed progression from a State in one direct child Journey to an entry of another direct child Journey of its owning CompositeState. It retains the source State and the enclosing composite and direct child Journey occurrences." .
+  rdfs:comment "Directed progression from a State in one direct child Journey to an entry of another direct child Journey of the single CompositeState that contains the source State's Journey. Listed in State toEntryTransitions, it retains the source State and the enclosing composite and direct child Journey occurrences." .
 
 ujggraph:AdjacentTransition a owl:Class ;
   rdfs:subClassOf ujg:Node ;
@@ -149,7 +149,6 @@ ujggraph:from a owl:ObjectProperty ;
     owl:unionOf (
       ujggraph:Transition
       ujggraph:AdjacentTransition
-      ujggraph:CompositionTransition
     )
   ] ;
   rdfs:range [
@@ -159,7 +158,7 @@ ujggraph:from a owl:ObjectProperty ;
       ujggraph:CompositeState
     )
   ] ;
-  rdfs:comment "References the source local vertex of a Transition, the vertex before the shared border of an AdjacentTransition, or the source State of a CompositionTransition. On a member transition of a StateCollection, it is the member State." .
+  rdfs:comment "References the source local vertex of a Transition or the vertex before the shared border of an AdjacentTransition. On a member transition of a StateCollection, it is the member State." .
 
 ujggraph:to a owl:ObjectProperty ;
   rdfs:domain [
@@ -210,17 +209,18 @@ ujggraph:subjourneys a owl:ObjectProperty ;
   rdfs:label "subjourneys" ;
   rdfs:comment "References one or more child Journeys contained by a CompositeState." .
 
-ujggraph:entryTransitions a owl:ObjectProperty ;
+ujggraph:toEntryTransitions a owl:ObjectProperty ;
   rdfs:domain ujggraph:State ;
   rdfs:range [
     a owl:Class ;
     owl:unionOf (
       ujggraph:OutgoingTransition
       ujggraph:InvokingTransition
+      ujggraph:CompositionTransition
     )
   ] ;
-  rdfs:label "entryTransitions" ;
-  rdfs:comment "References the entry transitions (OutgoingTransition or InvokingTransition nodes) available at a State. Only a State declares it. The listed transitions are available at occurrences of that State only: they are not inherited by States nested in a CompositeState, and a CompositeState does not declare them." .
+  rdfs:label "toEntryTransitions" ;
+  rdfs:comment "References the entry transitions (OutgoingTransition, InvokingTransition, or CompositionTransition nodes) available at a State. Only a State declares it. The listed transitions are available at occurrences of that State only: they are not inherited by States nested in a CompositeState, and a CompositeState does not declare them." .
 
 ujggraph:memberState a owl:ObjectProperty ;
   rdfs:domain ujggraph:StateCollection ;
@@ -263,9 +263,3 @@ ujggraph:candidateJourneys a owl:ObjectProperty ;
   rdfs:range ujggraph:Journey ;
   rdfs:label "candidateJourneys" ;
   rdfs:comment "References the Journeys that an entry selected through an EntrySelector can belong to. Without it, the selected entry can belong to any Journey." .
-
-ujggraph:compositionTransitions a owl:ObjectProperty ;
-  rdfs:domain ujggraph:CompositeState ;
-  rdfs:range ujggraph:CompositionTransition ;
-  rdfs:label "compositionTransitions" ;
-  rdfs:comment "An unordered set of transitions owned by this CompositeState that connect distinct direct child Journeys. Each CompositionTransition has exactly one owning CompositeState." .

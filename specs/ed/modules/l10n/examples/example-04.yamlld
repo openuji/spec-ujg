@@ -22,7 +22,7 @@ nodes:
       - type: State
         id: urn:state:checkout-form
         label: Form
-        entryTransitions:
+        toEntryTransitions:
           - type: OutgoingTransition
             id: urn:ot:english-from-form
             label: English
@@ -31,7 +31,7 @@ nodes:
       - type: State
         id: urn:state:checkout-success
         label: Success
-        entryTransitions:
+        toEntryTransitions:
           - type: OutgoingTransition
             id: urn:ot:english-from-success
             label: English

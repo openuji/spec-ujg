@@ -116,10 +116,11 @@ A `TransitionMaterialization` or `FallbackTransitionMaterialization` must refere
 
 Use `ujgobservability:keyboard` or `ujgobservability:pointer` for `materializationModality` where they apply. A keyboard shortcut is often modeled as a keyboard materialization whose only step is a `ShortcutStep`, but the spec requires neither: a `ShortcutStep` can appear anywhere in a chain.
 
-Perform a CompositionTransition at its explicit `from` State in its owning composite occurrence.
-Its materialization omits `materializationSourceState` because the source is determined. After the
-last step, verify the selected destination in the existing sibling Journey occurrence and retention
-of the source State and owning composite. Same-target selection retains the target and nested scopes.
+Perform a CompositionTransition at a State that lists it in `toEntryTransitions`, within its
+enclosing composite occurrence. Use `materializationSourceState` when it is shared by multiple
+States and the steps apply at one State. After the last step, verify the selected destination in the
+existing sibling Journey occurrence and retention of the source State and enclosing composite.
+Same-target selection retains the target and nested scopes.
 
 Do not materialize a `Transition` that declares `fromExit`. Reaching the child exit takes it, not a user action. Materialize the child Journey's `Transition` into that exit instead; a modal dismissal can have its own child Transition to a JourneyExit and a parent `fromExit` reaction.
 
@@ -127,7 +128,7 @@ Fallback materializations are alternatives to the primary for the same transitio
 
 Use `materializationStartLocator` to name the object the user is at before the first step when the start matters. Omit it when the start is not known.
 
-Use `materializationSourceState` only when the transition does not determine the State where the steps happen: for an entry transition, name a State that lists it in `entryTransitions`; for a transition that leaves a `CompositeState`, name a State nested in it.
+Use `materializationSourceState` only when the transition does not determine the State where the steps happen: for an entry transition, name a State that lists it in `toEntryTransitions`; for a transition that leaves a `CompositeState`, name a State nested in it.
 
 Use `materializationDirection` exactly when the transition is an `AdjacentTransition`. `ujgoperability:forward` moves from `from` to `to`; `ujgoperability:backward` moves the other way. These are the only two directions; do not define others.
 
@@ -174,22 +175,22 @@ Put concrete shortcut keys that are not exposed through the accessibility API in
 
 ## Checks before answering
 
-* Did I include the Operability context only when Operability terms are used?
-* Does every primary and fallback materialization reference exactly one transition, one `InputModality`, and at least one step?
-* Is there at most one primary per transition, or one per direction for an AdjacentTransition, and does each fallback have a matching primary?
-* Did I keep the Graph transition unchanged and add no States for buttons passed on the way?
-* Does a path through another Graph State use separate transitions with their own materializations?
-* Are steps ordered only through `previousStep`, with exactly one first step and no cycle?
-* Does every step belong to exactly one materialization?
-* Is `stepMoveKind` used only on `MoveStep`?
-* Do pointer materializations move with `ujgoperability:pointAt` or page moves instead of `FocusMoveKind` values, and does `ujgoperability:pointAt` appear only in pointer materializations?
-* Is `materializationDirection` present exactly for `AdjacentTransition` materializations, with `ujgoperability:forward` or `ujgoperability:backward` only?
-* Did I avoid materializing a `Transition` that declares `fromExit`, and materialize the child Transition into the exit instead?
-* Is `materializationSourceState` used only for entry transitions or transitions that leave a `CompositeState`?
-* Did I avoid concrete keys, gestures, and ordered arrays?
-* When the materialization is meant to be executed, is it performable: a kind on every `MoveStep`, a locator on every `pointAt` MoveStep that matches exactly one object, and an exposing object or hint for every `ShortcutStep`?
-* Did I avoid modeling activation-gesture variants or text entry as Operability terms?
-* Do step locators reference Observability locators, with names through `MessageMeta`?
+- Did I include the Operability context only when Operability terms are used?
+- Does every primary and fallback materialization reference exactly one transition, one `InputModality`, and at least one step?
+- Is there at most one primary per transition, or one per direction for an AdjacentTransition, and does each fallback have a matching primary?
+- Did I keep the Graph transition unchanged and add no States for buttons passed on the way?
+- Does a path through another Graph State use separate transitions with their own materializations?
+- Are steps ordered only through `previousStep`, with exactly one first step and no cycle?
+- Does every step belong to exactly one materialization?
+- Is `stepMoveKind` used only on `MoveStep`?
+- Do pointer materializations move with `ujgoperability:pointAt` or page moves instead of `FocusMoveKind` values, and does `ujgoperability:pointAt` appear only in pointer materializations?
+- Is `materializationDirection` present exactly for `AdjacentTransition` materializations, with `ujgoperability:forward` or `ujgoperability:backward` only?
+- Did I avoid materializing a `Transition` that declares `fromExit`, and materialize the child Transition into the exit instead?
+- Is `materializationSourceState` used only for entry transitions or transitions that leave a `CompositeState`?
+- Did I avoid concrete keys, gestures, and ordered arrays?
+- When the materialization is meant to be executed, is it performable: a kind on every `MoveStep`, a locator on every `pointAt` MoveStep that matches exactly one object, and an exposing object or hint for every `ShortcutStep`?
+- Did I avoid modeling activation-gesture variants or text entry as Operability terms?
+- Do step locators reference Observability locators, with names through `MessageMeta`?
 
 ## Current ED authoring and source scope
 

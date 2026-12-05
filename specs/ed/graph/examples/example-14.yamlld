@@ -1,13 +1,13 @@
 - type: State
   id: urn:ujg:state:article
   label: Article
-  entryTransitions:
+  toEntryTransitions:
     - urn:ujg:ot:privacy-policy
     - urn:ujg:it:adjust-privacy-settings
 - type: State
   id: urn:ujg:state:search-results
   label: Search results
-  entryTransitions:
+  toEntryTransitions:
     - urn:ujg:ot:privacy-policy
     - urn:ujg:it:adjust-privacy-settings
 - type: OutgoingTransition

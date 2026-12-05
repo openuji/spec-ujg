@@ -12,9 +12,6 @@ nodes:
       - type: JourneyEntry
         id: urn:entry:page
         state: urn:state:page
-      - type: JourneyEntry
-        id: urn:entry:preview
-        state: urn:state:preview
     states:
       - type: CompositeState
         id: urn:state:page
@@ -22,29 +19,6 @@ nodes:
         subjourneys:
           - urn:journey:breadcrumb
           - urn:journey:body
-        compositionTransitions:
-          - type: CompositionTransition
-            id: urn:ct:open-category
-            from: urn:state:breadcrumb
-            toEntry: urn:entry:category
-            command: urn:command:open-category
-          - type: CompositionTransition
-            id: urn:ct:open-overview
-            from: urn:state:breadcrumb
-            toEntry: urn:entry:overview
-            command: urn:command:open-overview
-      - type: CompositeState
-        id: urn:state:preview
-        label: Preview page
-        subjourneys:
-          - urn:journey:breadcrumb
-          - urn:journey:body
-        compositionTransitions:
-          - type: CompositionTransition
-            id: urn:ct:preview-category
-            from: urn:state:breadcrumb
-            toEntry: urn:entry:category
-            command: urn:command:open-category
       - type: State
         id: urn:state:away
         label: Another page
@@ -69,6 +43,15 @@ nodes:
       - type: State
         id: urn:state:breadcrumb
         label: Breadcrumb navigation
+        toEntryTransitions:
+          - type: CompositionTransition
+            id: urn:ct:open-category
+            toEntry: urn:entry:category
+            command: urn:command:open-category
+          - type: CompositionTransition
+            id: urn:ct:open-overview
+            toEntry: urn:entry:overview
+            command: urn:command:open-overview
   - type: Journey
     id: urn:journey:body
     label: Page body

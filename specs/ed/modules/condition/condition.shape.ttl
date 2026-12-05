@@ -52,18 +52,27 @@ ujgcondshape:ConditionalTransitionSetShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "All transitions referenced by one ConditionalTransitionSet MUST have the same from state." ;
+    sh:message "All transitions referenced by one ConditionalTransitionSet MUST share a common source state." ;
     sh:select """
-      SELECT $this ?transitionA ?transitionB ?fromA ?fromB
+      SELECT $this
       WHERE {
-        $this ujgcond:conditionTransitions ?transitionA .
-        $this ujgcond:conditionTransitions ?transitionB .
-
-        ?transitionA ujggraph:from ?fromA .
-        ?transitionB ujggraph:from ?fromB .
-
-        FILTER (?transitionA != ?transitionB)
-        FILTER (?fromA != ?fromB)
+        FILTER EXISTS { $this ujgcond:conditionTransitions ?anyT . }
+        FILTER NOT EXISTS {
+          {
+            ?t0 ujggraph:from ?commonSource .
+          } UNION {
+            ?commonSource ujggraph:toEntryTransitions ?t0 .
+          }
+          $this ujgcond:conditionTransitions ?t0 .
+          FILTER NOT EXISTS {
+            $this ujgcond:conditionTransitions ?t .
+            FILTER NOT EXISTS {
+              { ?t ujggraph:from ?commonSource . }
+              UNION
+              { ?commonSource ujggraph:toEntryTransitions ?t . }
+            }
+          }
+        }
       }
     """ ;
   ] .

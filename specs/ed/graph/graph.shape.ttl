@@ -25,6 +25,7 @@ ujggraphshape:EntryTransitionLikeShape a sh:NodeShape ;
   sh:or (
     [ sh:class ujggraph:OutgoingTransition ]
     [ sh:class ujggraph:InvokingTransition ]
+    [ sh:class ujggraph:CompositionTransition ]
   ) .
 
 ujggraphshape:CommandShape a sh:NodeShape ;
@@ -73,9 +74,9 @@ ujggraphshape:CommandShape a sh:NodeShape ;
   ] ;
 
   sh:property [
-    sh:path ujggraph:entryTransitions ;
+    sh:path ujggraph:toEntryTransitions ;
     sh:maxCount 0 ;
-    sh:message "A Command must not declare entryTransitions." ;
+    sh:message "A Command must not declare toEntryTransitions." ;
   ] .
 
 ujggraphshape:JourneyShape a sh:NodeShape ;
@@ -119,9 +120,9 @@ ujggraphshape:JourneyShape a sh:NodeShape ;
   ] ;
 
   sh:property [
-    sh:path ujggraph:entryTransitions ;
+    sh:path ujggraph:toEntryTransitions ;
     sh:maxCount 0 ;
-    sh:message "A Journey must not declare entryTransitions. List entry transitions on the States that offer them." ;
+    sh:message "A Journey must not declare toEntryTransitions. List entry transitions on the States that offer them." ;
   ] ;
 
   sh:property [
@@ -498,9 +499,9 @@ ujggraphshape:JourneyEntryShape a sh:NodeShape ;
   ] ;
 
   sh:property [
-    sh:path ujggraph:entryTransitions ;
+    sh:path ujggraph:toEntryTransitions ;
     sh:maxCount 0 ;
-    sh:message "A JourneyEntry must not declare entryTransitions." ;
+    sh:message "A JourneyEntry must not declare toEntryTransitions." ;
   ] ;
 
   sh:sparql [
@@ -615,9 +616,9 @@ ujggraphshape:JourneyEntryIndexShape a sh:NodeShape ;
   ] ;
 
   sh:property [
-    sh:path ujggraph:entryTransitions ;
+    sh:path ujggraph:toEntryTransitions ;
     sh:maxCount 0 ;
-    sh:message "A JourneyEntryIndex must not declare entryTransitions." ;
+    sh:message "A JourneyEntryIndex must not declare toEntryTransitions." ;
   ] .
 
 ujggraphshape:StateShape a sh:NodeShape ;
@@ -637,10 +638,10 @@ ujggraphshape:StateShape a sh:NodeShape ;
   ] ;
 
   sh:property [
-    sh:path ujggraph:entryTransitions ;
+    sh:path ujggraph:toEntryTransitions ;
     sh:node ujggraphshape:EntryTransitionLikeShape ;
     sh:nodeKind sh:IRI ;
-    sh:message "Each entryTransitions value must reference an OutgoingTransition or an InvokingTransition." ;
+    sh:message "Each toEntryTransitions value must reference an OutgoingTransition, an InvokingTransition, or a CompositionTransition." ;
   ] ;
 
   sh:sparql [
@@ -679,9 +680,9 @@ ujggraphshape:CompositeStateShape a sh:NodeShape ;
   ] ;
 
   sh:property [
-    sh:path ujggraph:entryTransitions ;
+    sh:path ujggraph:toEntryTransitions ;
     sh:maxCount 0 ;
-    sh:message "A CompositeState must not declare entryTransitions. Entry transitions are listed by the States that offer them." ;
+    sh:message "A CompositeState must not declare toEntryTransitions. Entry transitions are listed by the States that offer them." ;
   ] ;
 
   sh:property [
@@ -763,9 +764,9 @@ ujggraphshape:TransitionShape a sh:NodeShape ;
   ] ;
 
   sh:property [
-    sh:path ujggraph:entryTransitions ;
+    sh:path ujggraph:toEntryTransitions ;
     sh:maxCount 0 ;
-    sh:message "A Transition must not declare entryTransitions." ;
+    sh:message "A Transition must not declare toEntryTransitions." ;
   ] ;
 
   sh:property [
@@ -836,9 +837,9 @@ ujggraphshape:AdjacentTransitionShape a sh:NodeShape ;
   ] ;
 
   sh:property [
-    sh:path ujggraph:entryTransitions ;
+    sh:path ujggraph:toEntryTransitions ;
     sh:maxCount 0 ;
-    sh:message "An AdjacentTransition must not declare entryTransitions." ;
+    sh:message "An AdjacentTransition must not declare toEntryTransitions." ;
   ] ;
 
   sh:property [
@@ -917,9 +918,9 @@ ujggraphshape:JourneyExitShape a sh:NodeShape ;
   ] ;
 
   sh:property [
-    sh:path ujggraph:entryTransitions ;
+    sh:path ujggraph:toEntryTransitions ;
     sh:maxCount 0 ;
-    sh:message "A JourneyExit must not declare entryTransitions." ;
+    sh:message "A JourneyExit must not declare toEntryTransitions." ;
   ] ;
 
   sh:property [
@@ -1031,7 +1032,7 @@ ujggraphshape:OutgoingTransitionShape a sh:NodeShape ;
   sh:property [
     sh:path ujggraph:from ;
     sh:maxCount 0 ;
-    sh:message "An OutgoingTransition must not declare from. Its sources are the States that list it in entryTransitions." ;
+    sh:message "An OutgoingTransition must not declare from. Its sources are the States that list it in toEntryTransitions." ;
   ] ;
 
   sh:property [
@@ -1041,9 +1042,9 @@ ujggraphshape:OutgoingTransitionShape a sh:NodeShape ;
   ] ;
 
   sh:property [
-    sh:path ujggraph:entryTransitions ;
+    sh:path ujggraph:toEntryTransitions ;
     sh:maxCount 0 ;
-    sh:message "An OutgoingTransition must not declare entryTransitions." ;
+    sh:message "An OutgoingTransition must not declare toEntryTransitions." ;
   ] ;
 
   sh:property [
@@ -1113,7 +1114,7 @@ ujggraphshape:InvokingTransitionShape a sh:NodeShape ;
   sh:property [
     sh:path ujggraph:from ;
     sh:maxCount 0 ;
-    sh:message "An InvokingTransition must not declare from. Its sources are the States that list it in entryTransitions." ;
+    sh:message "An InvokingTransition must not declare from. Its sources are the States that list it in toEntryTransitions." ;
   ] ;
 
   sh:property [
@@ -1123,9 +1124,9 @@ ujggraphshape:InvokingTransitionShape a sh:NodeShape ;
   ] ;
 
   sh:property [
-    sh:path ujggraph:entryTransitions ;
+    sh:path ujggraph:toEntryTransitions ;
     sh:maxCount 0 ;
-    sh:message "An InvokingTransition must not declare entryTransitions." ;
+    sh:message "An InvokingTransition must not declare toEntryTransitions." ;
   ] ;
 
   sh:property [
@@ -1258,9 +1259,9 @@ ujggraphshape:StateCollectionShape a sh:NodeShape ;
   ] ;
 
   sh:property [
-    sh:path ujggraph:entryTransitions ;
+    sh:path ujggraph:toEntryTransitions ;
     sh:maxCount 0 ;
-    sh:message "A StateCollection must not declare entryTransitions." ;
+    sh:message "A StateCollection must not declare toEntryTransitions." ;
   ] ;
 
   sh:property [
@@ -1572,9 +1573,9 @@ ujggraphshape:EntrySelectorShape a sh:NodeShape ;
   ] ;
 
   sh:property [
-    sh:path ujggraph:entryTransitions ;
+    sh:path ujggraph:toEntryTransitions ;
     sh:maxCount 0 ;
-    sh:message "An EntrySelector must not declare entryTransitions." ;
+    sh:message "An EntrySelector must not declare toEntryTransitions." ;
   ] ;
 
   sh:property [
@@ -1665,15 +1666,6 @@ ujggraphshape:CandidateJourneySubjectShape a sh:NodeShape ;
   sh:class ujggraph:EntrySelector ;
   sh:message "Only an EntrySelector declares candidateJourneys." .
 
-ujggraphshape:CompositionTransitionsOwnerShape a sh:NodeShape ;
-  sh:targetSubjectsOf ujggraph:compositionTransitions ;
-  sh:class ujggraph:CompositeState ;
-  sh:property [
-    sh:path ujggraph:compositionTransitions ;
-    sh:nodeKind sh:IRI ;
-    sh:class ujggraph:CompositionTransition ;
-  ] .
-
 ujggraphshape:CompositionTransitionShape a sh:NodeShape ;
   sh:targetClass ujggraph:CompositionTransition ;
   sh:nodeKind sh:IRI ;
@@ -1693,18 +1685,15 @@ ujggraphshape:CompositionTransitionShape a sh:NodeShape ;
     [ sh:class ujggraph:EntrySelector ]
   ) ] ;
   sh:property [
-    sh:path [ sh:inversePath ujggraph:compositionTransitions ] ;
-    sh:class ujggraph:CompositeState ;
+    sh:path [ sh:inversePath ujggraph:toEntryTransitions ] ;
+    sh:class ujggraph:State ;
     sh:minCount 1 ;
-    sh:maxCount 1 ;
-    sh:message "A CompositionTransition must be owned by exactly one CompositeState through compositionTransitions." ;
+    sh:message "A CompositionTransition must be listed in toEntryTransitions of at least one State." ;
   ] ;
   sh:property [
     sh:path ujggraph:from ;
-    sh:class ujggraph:State ;
-    sh:nodeKind sh:IRI ;
-    sh:minCount 1 ;
-    sh:maxCount 1 ;
+    sh:maxCount 0 ;
+    sh:message "A CompositionTransition must not declare from. Its sources are the States that list it in toEntryTransitions." ;
   ] ;
   sh:property [
     sh:path ujggraph:toEntry ;
@@ -1727,20 +1716,26 @@ ujggraphshape:CompositionTransitionShape a sh:NodeShape ;
   sh:property [ sh:path ujggraph:to ; sh:maxCount 0 ] ;
   sh:property [ sh:path ujggraph:fromExit ; sh:maxCount 0 ] ;
   sh:property [ sh:path ujggraph:entrySelector ; sh:maxCount 0 ] ;
-  sh:property [ sh:path ujggraph:entryTransitions ; sh:maxCount 0 ] ;
+  sh:property [ sh:path ujggraph:toEntryTransitions ; sh:maxCount 0 ] ;
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "A CompositionTransition's source State and destination entry must belong to distinct direct child Journeys of its owning CompositeState." ;
+    sh:message "A CompositionTransition's source State must belong to a Journey contained by exactly one CompositeState, and its destination entry must belong to a distinct direct child Journey of that CompositeState." ;
     sh:select """
-      SELECT $this
+      SELECT $this ?source
       WHERE {
-        ?owner ujggraph:compositionTransitions $this .
-        $this ujggraph:from ?source ; ujggraph:toEntry ?entry .
+        ?source ujggraph:toEntryTransitions $this .
+        $this ujggraph:toEntry ?entry .
         FILTER NOT EXISTS {
-          ?owner ujggraph:subjourneys ?sourceJourney, ?destinationJourney .
           ?sourceJourney ujggraph:states ?source .
+          ?owner a ujggraph:CompositeState ;
+            ujggraph:subjourneys ?sourceJourney, ?destinationJourney .
           ?destinationJourney ujggraph:entries ?entry .
           FILTER (?sourceJourney != ?destinationJourney)
+          FILTER NOT EXISTS {
+            ?otherOwner a ujggraph:CompositeState ;
+              ujggraph:subjourneys ?sourceJourney .
+            FILTER (?otherOwner != ?owner)
+          }
         }
       }
     """ ;

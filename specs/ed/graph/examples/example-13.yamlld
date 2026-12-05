@@ -1,7 +1,7 @@
 - type: State
   id: urn:ujg:state:list-item
   label: List item
-  entryTransitions:
+  toEntryTransitions:
     - urn:ujg:ot:open-item
 - type: OutgoingTransition
   id: urn:ujg:ot:open-item

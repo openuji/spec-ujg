@@ -69,14 +69,13 @@ Where the user starts matters for the steps. `materializationStartLocator` can n
 the user is at before the first step, such as the Inbox tab right after Inbox was selected. When it
 is omitted, the start is not described.
 
-A [=Transition=] starts at its `from` vertex, so its steps happen there. A
-[=CompositionTransition=] is performed at its explicit `from` State within its owning composite
-occurrence. Its source is already determined, so its materialization omits `materializationSourceState`. An
-[=Entry transition|entry transition=] has no `from`: every [=State=] that lists it offers it, and
-each of those States can need different steps to reach it. `materializationSourceState` names the
-State in which the steps are performed. Without it, the steps apply at every State that lists the
-transition. In the same way, a transition that leaves a [=CompositeState=] is performed in one of
-the States nested in it, and `materializationSourceState` can name that State.
+A [=Transition=] starts at its `from` vertex, so its steps happen there. An
+[=Entry transition|entry transition=] or [=CompositionTransition=] has no `from`: every [=State=]
+that lists it in `toEntryTransitions` offers it, and each of those States can need different steps
+to reach it. `materializationSourceState` names the State in which the steps are performed. Without
+it, the steps apply at every State that lists the transition. In the same way, a transition that
+leaves a [=CompositeState=] is performed in one of the States nested in it, and
+`materializationSourceState` can name that State.
 
 Some transitions are not performed by a user action. A [=Transition=] with `fromExit` is taken
 when a child Journey of its CompositeState reaches that [=JourneyExit=]. The user's steps belong

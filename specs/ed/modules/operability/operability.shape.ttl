@@ -201,7 +201,7 @@ ujgoperabilityshape:TransitionMaterializationShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "A materializationSourceState must reference a State that lists the materialized entry transition in entryTransitions, or a State nested in the CompositeState that the materialized transition leaves." ;
+    sh:message "A materializationSourceState must reference a State that lists the materialized entry transition in toEntryTransitions, or a State nested in the CompositeState that the materialized transition leaves." ;
     sh:select """
       SELECT $this ?state
       WHERE {
@@ -209,7 +209,7 @@ ujgoperabilityshape:TransitionMaterializationShape a sh:NodeShape ;
               ujgoperability:materializationTransition ?transition .
 
         FILTER (NOT EXISTS {
-          ?state ujggraph:entryTransitions ?transition .
+          ?state ujggraph:toEntryTransitions ?transition .
         })
 
         FILTER (NOT EXISTS {

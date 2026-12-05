@@ -55,7 +55,7 @@ own steps, entries, and exits. `subjourneys` is a set of child `Journey` IRIs an
 least one value. Do not use the legacy singular child-journey field in ED YAML-LD or JSON-LD.
 
 `CompositeState` is a local vertex but not a `State`, and must not be typed as one. It needs an IRI
-`id` and exactly one `label`, and it never declares `states` or `entryTransitions`. It can be
+`id` and exactly one `label`, and it never declares `states` or `toEntryTransitions`. It can be
 listed in `states`, be a `Transition` or `AdjacentTransition` endpoint, and be a
 `JourneyEntry.state` target. While it
 is current, the user is at the current `State` of each child journey, and those States offer the
@@ -72,21 +72,22 @@ composite on each page. A State and a CompositeState belong to exactly one Journ
 through Journeys.
 
 Use `CompositionTransition` when a current, unsuspended State in one direct child Journey selects
-a fixed entry in another active direct child Journey of the same CompositeState occurrence. Give
-it an IRI, exactly one `from` State, exactly one `toEntry`, and optional `label` and `command`.
-Exactly one CompositeState owns it through `compositionTransitions`. Keep both endpoints as IRI
-references and embed a local definition under its owning composite. Reusable child Journeys keep
-their local topology. Each composite owns its own connections.
+a fixed entry in another active direct child Journey of the enclosing CompositeState occurrence.
+List it in `toEntryTransitions` of the source State, and give it an IRI, exactly one `toEntry`, and
+optional `label` and `command`. The source State's Journey must appear in `subjourneys` of
+exactly one CompositeState, and `toEntry` must belong to a distinct direct child Journey of that
+CompositeState. Keep `toEntry` as an IRI reference and embed unshared definitions under the source
+State's `toEntryTransitions`.
 
-Taking it retains the source State, owning composite, and both direct child Journey occurrences.
+Taking it retains the source State, enclosing composite, and both direct child Journey occurrences.
 A different destination vertex replaces the current destination vertex. Selecting an already-current
 target retains its occurrence and nested scopes. Replacing a vertex cancels any invocation started
-from it or its nested scopes, retaining the direct child Journeys and owning composite even when an
+from it or its nested scopes, retaining the direct child Journeys and enclosing composite even when an
 enclosing Journey was itself invoked. A target CompositeState can initialize nested child
-Journeys through ordinary entry rules. Never put `to`, `fromExit`, `entrySelector`, or
-`entryTransitions` on it, or list it in Journey `transitions`, collection `memberTransitions`, or
-State `entryTransitions`. Each transition selects one sibling target. A shared Command supplies no
-fan-out, ordering, or atomicity. Consult Conditions and Effect when attaching guards or effects.
+Journeys through ordinary entry rules. Never put `from`, `to`, `fromExit`, `entrySelector`, or
+`toEntryTransitions` on it, or list it in Journey `transitions` or collection `memberTransitions`.
+Each transition selects one sibling target. A shared Command supplies no fan-out, ordering, or
+atomicity. Consult Conditions and Effect when attaching guards or effects.
 
 `subjourneys` order does not define traversal order, priority, causality, scheduling,
 synchronization, fork/join, all-children-complete behavior, or hidden graph edges.
@@ -184,25 +185,26 @@ Use `entrySelector` instead of `toEntry` when the entry an `OutgoingTransition` 
 between the members of a `StateCollection` whose rows open different pages. The transition
 references an `EntrySelector`; the Graph never names the selected entry, which is known only when the
 transition is taken. Decide by where the destination varies:
+
 - the same entry at every occurrence, with only the shown content differing: `toEntry`;
 - a different entry depending on which State lists the affordance: separate source-specific entry
   transitions, never a selector;
 - a different entry between occurrences of the same State: `entrySelector`.
-List the possible destination Journeys in the selector's `candidateJourneys` whenever they are
-known; it is optional, and without it any Journey's entry may be selected, but candidates keep
-Mapping able to report drift. Candidates belong to the selector: when an `InvokingTransition`
-references it, every candidate Journey must declare `exits`, and a selected entry whose Journey
-has no exits cannot be invoked. A selection that resolves to no `JourneyEntry` enters nothing; never
-treat an arbitrary address as an entry. The selector adds no States, Transitions, or entries, carries
-no `command` (put it on the transition), and does not encode how candidates are listed, ranked,
-or loaded. A locale switch with `targetLocale` always uses `toEntry`.
-Self-check: use a selector only when the destination entry differs between occurrences of the same
-State; if every occurrence enters the same entry, keep `toEntry`.
+  List the possible destination Journeys in the selector's `candidateJourneys` whenever they are
+  known; it is optional, and without it any Journey's entry may be selected, but candidates keep
+  Mapping able to report drift. Candidates belong to the selector: when an `InvokingTransition`
+  references it, every candidate Journey must declare `exits`, and a selected entry whose Journey
+  has no exits cannot be invoked. A selection that resolves to no `JourneyEntry` enters nothing; never
+  treat an arbitrary address as an entry. The selector adds no States, Transitions, or entries, carries
+  no `command` (put it on the transition), and does not encode how candidates are listed, ranked,
+  or loaded. A locale switch with `targetLocale` always uses `toEntry`.
+  Self-check: use a selector only when the destination entry differs between occurrences of the same
+  State; if every occurrence enters the same entry, keep `toEntry`.
 
-`OutgoingTransition` and `InvokingTransition` are both entry transitions. Only a State lists them,
-in `entryTransitions`; neither class declares `from`, `fromExit`, or `entryTransitions`. A
-CompositeState and a Journey never declare them, and an entry transition is never inherited by
-nested States. A State or CompositeState must not be listed in the `states` of more than one
+`OutgoingTransition`, `InvokingTransition`, and `CompositionTransition` are all listed in
+`State.toEntryTransitions`. Only a State lists them; none of these classes declare `from`, `fromExit`,
+or `toEntryTransitions`. A CompositeState and a Journey never declare them, and an entry transition is
+never inherited by nested States. A State or CompositeState must not be listed in the `states` of more than one
 Journey. To reuse topology, reuse the Journey: reference it from several CompositeStates'
 `subjourneys` or enter it through an `OutgoingTransition` or `InvokingTransition`.
 
@@ -210,7 +212,7 @@ Use `InvokingTransition` instead of `OutgoingTransition` when the affordance ope
 and the user returns to the same source State when that Journey exits, such as a settings dialog
 opened from a page. It has the same shape as an OutgoingTransition: exactly one destination,
 `toEntry` or `entrySelector`, optional `command`, no `to`, never in `transitions`, and
-it attaches through the same `entryTransitions` on a State. One State may list both classes.
+it attaches through the same `toEntryTransitions` on a State. One State may list both classes.
 The Journey that owns its destination entry must declare at least one `exits` value. Reaching any
 of that Journey's own exits resumes the source State. While the invocation runs, the source is
 suspended: nothing listed on it is offered through it, so those entry transitions are not available
@@ -220,7 +222,7 @@ taken inside it, even one that re-enters the same Journey. Cancellation caused b
 leaves the retained source as well, and cancels any enclosing invocation in turn. If the source is
 left first, cancel its invocation and any invocation nested inside it. The transition that leaves
 the source determines which enclosing occurrences are retained. A CompositionTransition replacing
-that source retains its owning composite and direct child Journeys. A sibling child Journey reaching
+that source retains its enclosing composite and direct child Journeys. A sibling child Journey reaching
 an exit does not leave the source. So a link inside
 an invoked Journey never returns to the source; if the user must come back after following it,
 model a separate InvokingTransition for that link.
@@ -237,7 +239,7 @@ an InvokingTransition.
 
 Default new models to nested YAML-LD using canonical `id` and `type` authoring terms. Preserve existing serialization and layout unless conversion is requested or necessary. For new nested models:
 
-- Embed locally defined `entries`, `states`, `transitions`, and `exits` directly under their owning `Journey`, unshared `entryTransitions` under their owning `State`, `memberTransitions` under `StateCollection`, local `compositionTransitions` under their owning `CompositeState`, and an unshared `command` under its `Transition`, `CompositionTransition`, `OutgoingTransition`, or `InvokingTransition`.
+- Embed locally defined `entries`, `states`, `transitions`, and `exits` directly under their owning `Journey`, unshared `toEntryTransitions` (including local `CompositionTransition` nodes) under their owning `State`, `memberTransitions` under `StateCollection`, and an unshared `command` under its `Transition`, `CompositionTransition`, `OutgoingTransition`, or `InvokingTransition`.
 - Keep connection endpoints (`from`, `to`, `state`, `defaultEntry`, `toEntry`, `fromExit`, `memberState`, `candidateJourneys`) and shared resources (reused child `Journey` nodes in `subjourneys`, shared `Command` or `EntrySelector` nodes, and shared `OutgoingTransition` / `InvokingTransition` nodes) as IRI references.
 - Quote fragment IRIs (for example `"#cart"`) so `#` is not treated as a YAML comment.
 

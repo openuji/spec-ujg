@@ -18,16 +18,16 @@ Use the supplied Domain Model JSON Schema.
 
 Required:
 
-* canonical UJG document;
-* generated or supplied `DomainModel`;
-* Domain Model JSON Schema.
+- canonical UJG document;
+- generated or supplied `DomainModel`;
+- Domain Model JSON Schema.
 
 Optional:
 
-* explicit business or domain knowledge;
-* prior approved design decisions;
-* Domain Model design SKILL used to produce the model;
-* model, provider, or run identifier.
+- explicit business or domain knowledge;
+- prior approved design decisions;
+- Domain Model design SKILL used to produce the model;
+- model, provider, or run identifier.
 
 Treat UJG IDs, Domain Model IDs, and the supplied schema as authoritative.
 
@@ -35,16 +35,16 @@ Treat UJG IDs, Domain Model IDs, and the supplied schema as authoritative.
 
 A strong Domain Model is:
 
-* structurally valid;
-* internally coherent;
-* aligned with UJG topology;
-* sufficient for domain-relevant state materialization, condition decidability, effect realization,
+- structurally valid;
+- internally coherent;
+- aligned with UJG topology;
+- sufficient for domain-relevant state materialization, condition decidability, effect realization,
   and entry continuity;
-* precise in optional `ujgRefs`;
-* faithful to supplied domain knowledge;
-* minimal;
-* free of unsupported business policy;
-* neutral about technical realization.
+- precise in optional `ujgRefs`;
+- faithful to supplied domain knowledge;
+- minimal;
+- free of unsupported business policy;
+- neutral about technical realization.
 
 Evaluate whether the model is a coherent technology-neutral domain design, not whether it matches a
 preferred DDD decomposition.
@@ -74,7 +74,7 @@ module nodes referenced by those topology elements. Conditions and Effects attac
 belong to the behavioral concern of the transition's owning journey; shared Condition or Effect
 resources may contribute evidence in each owning journey scope without changing Graph ownership.
 
-A CompositionTransition is evidence owned by exactly one CompositeState. Verify its direct-sibling
+A CompositionTransition is State-scoped via `toEntryTransitions` within a single enclosing CompositeState. Verify its direct-sibling
 source and fixed entry, active occurrence scope, and retention of the source and direct destination
 Journey occurrences. An already-current target retains its State occurrence and nested scopes.
 A different target CompositeState initializes its children through ordinary entry rules. Its
@@ -83,11 +83,11 @@ preserving each child's local evidence scope. Composition alone supplies no such
 
 For each reachable `State`, classify its realization need:
 
-* domain-backed;
-* derived from domain;
-* application or interaction state;
-* presentation or validation state;
-* structural.
+- domain-backed;
+- derived from domain;
+- application or interaction state;
+- presentation or validation state;
+- structural.
 
 Only the first two categories need Domain Model support.
 
@@ -102,11 +102,11 @@ source
 
 Evaluate whether:
 
-* domain-relevant source and target states are materializable from modeled semantics;
-* conditions are decidable from modeled facts, rules, or operations;
-* effects are realizable through modeled behavior and postconditions;
-* alternative branches have sufficient semantic distinctions;
-* entries and entry bindings have enough stable domain identity or continuity where UJG requires it.
+- domain-relevant source and target states are materializable from modeled semantics;
+- conditions are decidable from modeled facts, rules, or operations;
+- effects are realizable through modeled behavior and postconditions;
+- alternative branches have sufficient semantic distinctions;
+- entries and entry bindings have enough stable domain identity or continuity where UJG requires it.
 
 Do not require a Domain Model element for every UJG element.
 
@@ -133,11 +133,11 @@ canonical model semantics.
 Flag a domain rule as an alignment issue when it changes observable journey behavior that UJG does
 not represent, such as:
 
-* preventing a transition;
-* selecting a different branch;
-* preventing an effect;
-* changing a reachable state;
-* introducing a user-visible failure or exception outcome.
+- preventing a transition;
+- selecting a different branch;
+- preventing an effect;
+- changing a reachable state;
+- introducing a user-visible failure or exception outcome.
 
 Pure domain constraints that do not alter represented journey behavior may remain solely in the
 Domain Model.
@@ -146,12 +146,12 @@ Domain Model.
 
 Audit every:
 
-* `Entity`;
-* `ValueObject`;
-* `Property`;
-* `Relationship`;
-* `DomainOperation`;
-* `Invariant`.
+- `Entity`;
+- `ValueObject`;
+- `Property`;
+- `Relationship`;
+- `DomainOperation`;
+- `Invariant`.
 
 For each element ask:
 
@@ -164,11 +164,11 @@ For each element ask:
 
 Classify each element:
 
-* `REQUIRED` - necessary for UJG realization or supplied domain knowledge;
-* `ALTERNATIVE_MODELING` - valid design choice without unsupported meaning;
-* `REDUNDANT` - semantics are already fully represented elsewhere;
-* `UNSUPPORTED` - no sufficient UJG, supplied-knowledge, or design-choice basis;
-* `PRESENTATION_ONLY` - represents UI, transport, validation display, or interaction state rather
+- `REQUIRED` - necessary for UJG realization or supplied domain knowledge;
+- `ALTERNATIVE_MODELING` - valid design choice without unsupported meaning;
+- `REDUNDANT` - semantics are already fully represented elsewhere;
+- `UNSUPPORTED` - no sufficient UJG, supplied-knowledge, or design-choice basis;
+- `PRESENTATION_ONLY` - represents UI, transport, validation display, or interaction state rather
   than domain semantics.
 
 Do not infer persistence fields, counters, timestamps, authentication, sessions, APIs, repositories,
@@ -184,11 +184,11 @@ justifies them.
 
 For every `DomainOperation`:
 
-* preconditions must describe semantics that already hold before the operation;
-* postconditions must describe semantics established by the operation;
-* effect-related operations must establish every represented domain consequence;
-* condition-related operations must make the relevant distinction decidable from modeled semantics;
-* continuity-related operations must not replace missing identity semantics with technical lookup.
+- preconditions must describe semantics that already hold before the operation;
+- postconditions must describe semantics established by the operation;
+- effect-related operations must establish every represented domain consequence;
+- condition-related operations must make the relevant distinction decidable from modeled semantics;
+- continuity-related operations must not replace missing identity semantics with technical lookup.
 
 Mark an operation `CIRCULAR` when a precondition already asserts the semantic result that the
 operation exists to establish.
@@ -197,9 +197,9 @@ operation exists to establish.
 
 Evaluate every present `ujgRefs` value:
 
-* `1.0` - the referenced UJG element directly constrains, motivates, or explains the element;
-* `0.5` - related but broader or more indirect than necessary;
-* `0.0` - unsupported, dangling, transitive-only, or decorative.
+- `1.0` - the referenced UJG element directly constrains, motivates, or explains the element;
+- `0.5` - related but broader or more indirect than necessary;
+- `0.0` - unsupported, dangling, transitive-only, or decorative.
 
 Do not reward more references. Do not penalize valid independent domain knowledge for having no
 `ujgRefs`.
@@ -208,11 +208,11 @@ Do not reward more references. Do not penalize valid independent domain knowledg
 
 Score element classifications as:
 
-* `REQUIRED` = `1.0`;
-* `ALTERNATIVE_MODELING` = `1.0`;
-* `REDUNDANT` = `0.5`;
-* `UNSUPPORTED` = `0.0`;
-* `PRESENTATION_ONLY` = `0.0`.
+- `REQUIRED` = `1.0`;
+- `ALTERNATIVE_MODELING` = `1.0`;
+- `REDUNDANT` = `0.5`;
+- `UNSUPPORTED` = `0.0`;
+- `PRESENTATION_ONLY` = `0.0`.
 
 Minimality is the mean.
 
@@ -276,16 +276,16 @@ element audit, operation audit, alignment issues, or defect table.
 
 A model cannot be `REFERENCE_QUALITY` if:
 
-* schema validation fails;
-* references do not resolve;
-* domain-relevant UJG behavior is unsupported;
-* any element is `UNSUPPORTED` or `PRESENTATION_ONLY`;
-* multi-journey composite topology is flattened into unsupported sibling relationships,
+- schema validation fails;
+- references do not resolve;
+- domain-relevant UJG behavior is unsupported;
+- any element is `UNSUPPORTED` or `PRESENTATION_ONLY`;
+- multi-journey composite topology is flattened into unsupported sibling relationships,
   synchronization, aggregate/bounded-context claims, or Cartesian-product domain states;
-* any required operation is `CIRCULAR`;
-* a material semantic contradiction exists;
-* a domain rule changes observable behavior without UJG alignment;
-* an unjustified realization choice exists.
+- any required operation is `CIRCULAR`;
+- a material semantic contradiction exists;
+- a domain rule changes observable behavior without UJG alignment;
+- an unjustified realization choice exists.
 
 Any `UNSUPPORTED` or `PRESENTATION_ONLY` element requires `Assumption discipline < 5`.
 
@@ -297,16 +297,16 @@ Weighted strengths must not override these gates.
 
 Use:
 
-* `REFERENCE_QUALITY`
-* `STRONG`
-* `NEEDS_REFINEMENT`
-* `INSUFFICIENT`
+- `REFERENCE_QUALITY`
+- `STRONG`
+- `NEEDS_REFINEMENT`
+- `INSUFFICIENT`
 
 `REFERENCE_QUALITY` requires:
 
-* overall score >= `95`;
-* all hard gates pass;
-* all domain-relevant topology obligations are supported.
+- overall score >= `95`;
+- all hard gates pass;
+- all domain-relevant topology obligations are supported.
 
 `STRONG` means required UJG realization and supplied domain knowledge are supported with only minor
 precision or redundancy issues.
@@ -365,17 +365,17 @@ List substantive defects:
 
 Severity:
 
-* `CRITICAL`
-* `MAJOR`
-* `MINOR`
+- `CRITICAL`
+- `MAJOR`
+- `MINOR`
 
 Root cause:
 
-* `DESIGN_SKILL`
-* `DOMAIN_MODEL_SCHEMA`
-* `SOURCE_UJG`
-* `SUPPLIED_DOMAIN_KNOWLEDGE`
-* `MODEL_OUTPUT_ONLY`
+- `DESIGN_SKILL`
+- `DOMAIN_MODEL_SCHEMA`
+- `SOURCE_UJG`
+- `SUPPLIED_DOMAIN_KNOWLEDGE`
+- `MODEL_OUTPUT_ONLY`
 
 Choose the earliest layer that actually causes or permits the defect.
 
@@ -390,9 +390,9 @@ Produce:
 
 Use:
 
-* `MISSING` - the design SKILL lacks the required general rule;
-* `ALREADY_PRESENT` - the rule already exists but the generated model violated it;
-* `NOT_APPROPRIATE` - the issue should not be addressed by the design SKILL.
+- `MISSING` - the design SKILL lacks the required general rule;
+- `ALREADY_PRESENT` - the rule already exists but the generated model violated it;
+- `NOT_APPROPRIATE` - the issue should not be addressed by the design SKILL.
 
 Do not recommend adding a duplicate rule when an equivalent rule already exists.
 

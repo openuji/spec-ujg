@@ -157,7 +157,7 @@ that State:
   states:
     - type: State
       id: urn:example:state:form
-      entryTransitions:
+      toEntryTransitions:
         - type: OutgoingTransition
           id: urn:example:ot:locale-en-from-form
           label: English
@@ -165,7 +165,7 @@ that State:
           targetLocale: urn:example:ujgl10n:locale:en
     - type: State
       id: urn:example:state:success
-      entryTransitions:
+      toEntryTransitions:
         - type: OutgoingTransition
           id: urn:example:ot:locale-en-from-success
           label: English

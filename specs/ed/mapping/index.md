@@ -211,7 +211,7 @@ the SHACL shape.
     in a child journey MUST NOT use a mapped step from a sibling child journey as its predecessor. The origin is consistent with a parent Transition's
     `toEntry`, the child Journey's `defaultEntry`, or materialization or execution context
     selecting a child entry. A local origin needs no `explainedByTransition`. A
-    CompositionTransition may explain the child's first observation through its explicit sibling source
+    CompositionTransition may explain the child's first observation through its source State
     under rule 16, while retaining the existing destination child Journey occurrence.
 15. **Affordance event correlation:** If the immediate `RuntimeEvent.previousEvent` predecessor of a
     `MappedStep.mappedEvent` event resolves through Surface to a `Command`, the MappedStep MAY
@@ -230,7 +230,7 @@ the SHACL shape.
     at different members otherwise. A member transition is relevant only to steps at different
     members, and a Transition from the member State to itself in a Journey's `transitions` only
     to steps at the same member. An [=OutgoingTransition=] is relevant when:
-    - it is listed in the `entryTransitions` of a current State. The predecessor is current, and
+    - it is listed in the `toEntryTransitions` of a current State. The predecessor is current, and
       so is every [=CompositeState=] occurrence that contains it. For each current CompositeState
       occurrence, the mapped state of the latest earlier MappedStep in each of its child Journey
       scopes is current as well, at any depth. A CompositeState lists no entry transitions;
@@ -242,10 +242,11 @@ the SHACL shape.
     one of its `candidateJourneys`, or any Journey when it declares none.
 
     A [=CompositionTransition=] is relevant when all of the following hold:
-    - its owning CompositeState occurrence is current within the segment's containment path;
-    - its `from` is the current, unsuspended State of one active direct child Journey immediately
-      before the destination observation. Use the latest earlier mapped State in that source child
-      scope of this same composite occurrence, even when other sibling observations intervene;
+    - it is listed in the `toEntryTransitions` of a current, unsuspended State of one active direct
+      child Journey immediately before the destination observation. Use the latest earlier mapped
+      State in that source child scope of the enclosing composite occurrence, even when other
+      sibling observations intervene;
+    - that enclosing CompositeState occurrence is current within the segment's containment path;
     - its fixed `toEntry` belongs to a distinct active direct child Journey of that occurrence;
     - the entry's `state` equals this step's `mappedState` in that destination child scope.
 
@@ -278,7 +279,7 @@ the SHACL shape.
     identify any one of them with `explainedByTransition`. CompositionTransition adds no class
     priority among those remaining candidates.
 19. **Invoked Journey scope:** An [=InvokingTransition=] is recognized for a step when it is listed
-    in the `entryTransitions` of a current State (rule 16, taking the latest earlier mapped State
+    in the `toEntryTransitions` of a current State (rule 16, taking the latest earlier mapped State
     or CompositeState in Runtime causal order as the predecessor), and its destination entry has a
     `state` equal to the step's mapped state. The destination entry is its `toEntry`, or an
     entry its [=EntrySelector=] admits, as in rule 16. When a relevant Transition or AdjacentTransition
@@ -363,7 +364,7 @@ separate `MappedStep` records because their surfaces resolve to commands. The se
 mapped steps point back to those immediate predecessor events. Opening help ends the checkout
 segment and starts a help segment in the same Runtime execution. The first help step resolves to
 `urn:entry:help`'s `state` and is explained by `urn:outgoing:help`, which both the Cart and
-Payment States list in `entryTransitions`.
+Payment States list in `toEntryTransitions`.
 
 The same segmentation rule applies in these boundary cases:
 
@@ -377,7 +378,7 @@ The same segmentation rule applies in these boundary cases:
 
 ### Sibling Progression Example
 
-The page below has a sticky header and body, with connections owned by the page composite.
+The page below has a sticky header and body, with composition transitions on the header State.
 The causal chain observes the header, then the body, then the header Command and its body target.
 The source lookup therefore crosses an intervening sibling observation while staying in one
 composite occurrence. All mapped steps belong to one page-root segment.
@@ -404,4 +405,3 @@ consumer processing obligations beyond structural SHACL validation.
 | A guard on the CompositionTransition is ineligible | A Conditions-aware Consumer excludes that transition from the relevant explanations. |
 | The source header State is suspended by an invocation | That CompositionTransition is ineligible until the source resumes. |
 | The page is left and later entered again | The later page occurrence has fresh child scopes. A header observation from the earlier occurrence cannot establish a current source in the later one. |
-| The same child Journey is reused in another page composite | Resolve the source and destination within the current owning composite occurrence, using that composite's own CompositionTransition. |

@@ -19,8 +19,8 @@ const example = parseYaml(
   await readFile(join(ROOT, 'specs/ed/graph/examples/example-25.yamlld'), 'utf8')
 );
 const make = () => structuredClone(example);
-const page = (input) => input.nodes[0].states[0];
-const transition = (input) => page(input).compositionTransitions[0];
+const header = (input) => input.nodes[1].states[0];
+const transition = (input) => header(input).toEntryTransitions[0];
 const state = (id) => ({ id, type: 'State', label: id });
 const entry = (id, target) => ({ id, type: 'JourneyEntry', state: target });
 const journey = (id) => ({
@@ -48,14 +48,12 @@ function nestedDestination(input) {
   };
 }
 
-test('composition ownership and fixed endpoints survive flat and nested authoring', async () => {
+test('composition assignment and fixed destination survive flat and nested authoring', async () => {
   const nested = make();
   const flat = make();
-  for (const composite of flat.nodes[0].states.filter((node) => node.compositionTransitions)) {
-    const connections = composite.compositionTransitions;
-    composite.compositionTransitions = connections.map((node) => node.id);
-    flat.nodes.push(...connections);
-  }
+  const connections = header(flat).toEntryTransitions;
+  header(flat).toEntryTransitions = connections.map((node) => node.id);
+  flat.nodes.push(...connections);
   const [a, b] = await Promise.all(
     [nested, flat].map((input) => interpretDocument(input, { source }))
   );
@@ -63,8 +61,7 @@ test('composition ownership and fixed endpoints survive flat and nested authorin
   assert.deepEqual(a.members, b.members);
   assert.ok(a.members.includes('urn:ct:open-category'));
   for (const expected of [
-    `urn:state:page ${graph}compositionTransitions urn:ct:open-category`,
-    `urn:ct:open-category ${graph}from urn:state:header`,
+    `urn:state:header ${graph}toEntryTransitions urn:ct:open-category`,
     `urn:ct:open-category ${graph}toEntry urn:entry:category`,
   ]) {
     assert.ok(triples(a.rdf).has(expected), expected);
@@ -76,7 +73,7 @@ test('composition ownership and fixed endpoints survive flat and nested authorin
   );
 });
 
-test('direct siblings allow reused Journeys, optional Commands, and nested destination composites', async () => {
+test('direct siblings allow optional Commands and nested destination composites', async () => {
   const withoutCommand = make();
   delete transition(withoutCommand).command;
   transition(withoutCommand).label = 'Show category';
@@ -110,12 +107,18 @@ test('a composition can connect an imported child Journey through its explicit o
   assert.equal(result.conforms, true, result.report);
 });
 
-test('composition ownership, sibling boundaries, and placement reject malformed graphs', async () => {
+test('composition scoping, sibling boundaries, and placement reject malformed graphs', async () => {
   const cases = [
-    ['orphan transition', (input) => input.nodes.push(page(input).compositionTransitions.shift())],
+    ['orphan transition', (input) => input.nodes.push(header(input).toEntryTransitions.shift())],
     [
-      'two composite owners',
-      (input) => input.nodes[0].states[1].compositionTransitions.push(transition(input).id),
+      'source Journey in two composites',
+      (input) =>
+        input.nodes[0].states.push({
+          id: 'urn:state:preview',
+          type: 'CompositeState',
+          label: 'Preview page',
+          subjourneys: ['urn:journey:header', 'urn:journey:body'],
+        }),
     ],
     [
       'same Journey target',
@@ -140,7 +143,8 @@ test('composition ownership, sibling boundaries, and placement reject malformed 
       'descendant source',
       (input) => {
         nestedDestination(input);
-        transition(input).from = 'urn:journey:details:state';
+        const ct = header(input).toEntryTransitions.shift();
+        input.nodes[2].states[1].subjourneys[0].states[0].toEntryTransitions = [ct];
       },
     ],
     [
@@ -151,27 +155,21 @@ test('composition ownership, sibling boundaries, and placement reject malformed 
       },
     ],
     [
-      'CompositeState source',
+      'CompositeState toEntryTransitions',
       (input) => {
-        transition(input).from = 'urn:state:page';
+        input.nodes[0].states[0].toEntryTransitions = [transition(input).id];
       },
     ],
     [
-      'missing source',
+      'forbidden from',
       (input) => {
-        delete transition(input).from;
+        transition(input).from = 'urn:state:header';
       },
     ],
     [
       'missing entry',
       (input) => {
         delete transition(input).toEntry;
-      },
-    ],
-    [
-      'multiple sources',
-      (input) => {
-        transition(input).from = ['urn:state:header', 'urn:state:overview'];
       },
     ],
     [
@@ -203,12 +201,6 @@ test('composition ownership, sibling boundaries, and placement reject malformed 
       (input) => input.nodes[0].transitions.push(transition(input).id),
     ],
     [
-      'State entry transition membership',
-      (input) => {
-        input.nodes[1].states[0].entryTransitions = [transition(input).id];
-      },
-    ],
-    [
       'collection member transition membership',
       (input) =>
         input.nodes.push({
@@ -217,16 +209,6 @@ test('composition ownership, sibling boundaries, and placement reject malformed 
           memberState: 'urn:state:header',
           memberTransitions: [transition(input).id],
         }),
-    ],
-    [
-      'non-composite owner',
-      (input) => {
-        input.nodes[1].states[0].compositionTransitions = [transition(input).id];
-      },
-    ],
-    [
-      'wrong owned class',
-      (input) => page(input).compositionTransitions.push('urn:transition:leave-page'),
     ],
     [
       'dual transition types',
@@ -254,9 +236,9 @@ test('composition ownership, sibling boundaries, and placement reject malformed 
       },
     ],
     [
-      'forbidden entryTransitions',
+      'forbidden toEntryTransitions',
       (input) => {
-        transition(input).entryTransitions = ['urn:outgoing'];
+        transition(input).toEntryTransitions = ['urn:outgoing'];
       },
     ],
   ];
@@ -290,7 +272,7 @@ test('Conditions, Effects, Operability, and Metrics accept the new transition cl
       (module) => ED + module + '.context.jsonld'
     )
   );
-  const [category, overview] = page(input).compositionTransitions;
+  const [category, overview] = header(input).toEntryTransitions;
   category.condition = 'urn:condition:category';
   overview.condition = 'urn:condition:overview';
   category.effect = 'urn:effect:select-category';
@@ -326,7 +308,7 @@ test('Conditions, Effects, Operability, and Metrics accept the new transition cl
   const overrideSource = structuredClone(input);
   overrideSource.nodes.find(
     (node) => node.type === 'TransitionMaterialization'
-  ).materializationSourceState = 'urn:state:header';
+  ).materializationSourceState = 'urn:state:overview';
   const wrongBranch = structuredClone(input);
   wrongBranch.nodes
     .find((node) => node.id === 'urn:branch')

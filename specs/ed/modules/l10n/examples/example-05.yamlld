@@ -11,7 +11,7 @@
 - type: State
   id: urn:ujg:state:order-confirmation
   label: Order confirmation
-  entryTransitions:
+  toEntryTransitions:
     - urn:example:ot:language-english
   copy: urn:l10n:message-meta:order-confirmation-title
 - type: Locale
