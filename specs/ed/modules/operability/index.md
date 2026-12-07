@@ -70,7 +70,7 @@ the user is at before the first step, such as the Inbox tab right after Inbox wa
 is omitted, the start is not described.
 
 A [=Transition=] starts at its `from` vertex, so its steps happen there. An
-[=Entry transition|entry transition=] or [=CompositionTransition=] has no `from`: every [=State=]
+[=Entry transition|entry transition=] has no `from`: every [=State=]
 that lists it in `toEntryTransitions` offers it, and each of those States can need different steps
 to reach it. `materializationSourceState` names the State in which the steps are performed. Without
 it, the steps apply at every State that lists the transition. In the same way, a transition that

@@ -29,7 +29,7 @@ State / CompositeState / Command
       ├── component
       └── template
              └── slotBindings
-Transition / OutgoingTransition / InvokingTransition
+Transition / CompositionTransition / OutgoingTransition / InvokingTransition
           └── command → Command
 any addressable UJG node
           └── ujgl10n:copy → ujgl10n:MessageMeta
@@ -365,7 +365,7 @@ Implementation resolvers MAY map stable IDs to framework Components, Storybook e
 ## Generation procedure
 
 ### 1. Inspect semantics
-Read relevant Journey, State/CompositeState, Transition/OutgoingTransition/InvokingTransition, JourneyEntry, JourneyExit, Command, Surface, `ConditionalTransitionSet`, and existing Localization nodes/attachments.
+Read relevant Journey, State/CompositeState, Transition/CompositionTransition/OutgoingTransition/InvokingTransition, JourneyEntry, JourneyExit, Command, Surface, `ConditionalTransitionSet`, and existing Localization nodes/attachments.
 
 ### 2. Resolve invocation identity
 Group Transitions by Command; distinguish multi-outcome invocation, genuine user choices, and structural/autonomous progression. Do not derive Commands from labels alone.

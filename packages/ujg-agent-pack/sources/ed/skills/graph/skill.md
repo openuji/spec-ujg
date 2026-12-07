@@ -46,8 +46,8 @@ Use `JourneyEntry` for explicit journey entry contracts. Selecting an entry star
 Use ordinary `State` and local `Transition` for stable conditions on the same page, route, surface, modal, panel, or screen.
 
 Use `Command` only for stable semantic identity of an intentional invocation in the modeled
-experience. A `Command` is not a transition endpoint, does not replace `Transition` or
-`OutgoingTransition`, and does not define source state, destination state, branching, condition
+experience. A `Command` is not a transition endpoint, does not replace `Transition`,
+`CompositionTransition`, `OutgoingTransition`, or `InvokingTransition`, and does not define source state, destination state, branching, condition
 resolution, effect execution, visual representation, runtime execution, or execution results.
 
 Use `CompositeState` to nest journeys: a step of a parent journey that is itself a journey, with its
@@ -123,7 +123,7 @@ composite's `subjourneys` and remains singular.
 
 Use `Transition` between local vertices. `from` must be in the enclosing journey's `states`; `to` must be in the enclosing journey's `states` or `exits`. Never use `JourneyExit` as `from`.
 Keep ordinary Transition and AdjacentTransition endpoints within their owning Journey. Use a
-CompositeState-owned CompositionTransition for explicit progression between direct sibling Journeys. Parent transitions may enter a `CompositeState` or continue after a matching child
+`CompositionTransition` (listed in the source State's `toEntryTransitions`) for explicit progression between direct sibling Journeys within the enclosing `CompositeState`. Parent transitions may enter a `CompositeState` or continue after a matching child
 exit, but they must not target child states directly.
 Use `command` only when the transition is associated with invoking a stable `Command`. Multiple
 transitions may share one `command`; that shared command identity does not define branching,
