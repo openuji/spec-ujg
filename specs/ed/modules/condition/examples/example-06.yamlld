@@ -1,0 +1,59 @@
+"@context":
+  - https://ujg.specs.openuji.org/ed/ns/core.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/graph.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/condition.context.jsonld
+id: https://example.com/ujg/checkout/guarded-entry.jsonld
+type: UJGDocument
+nodes:
+  - type: Journey
+    id: urn:ujg:journey:shop
+    label: Shop
+    defaultEntry: urn:ujg:entry:cart
+    entries:
+      - type: JourneyEntry
+        id: urn:ujg:entry:cart
+        state: urn:ujg:state:cart
+    states:
+      - type: State
+        id: urn:ujg:state:cart
+        label: Cart
+        toEntryTransitions:
+          - type: OutgoingTransition
+            id: urn:ujg:ot:sign-in-to-check-out
+            label: Sign in to check out
+            toEntry: urn:ujg:entry:sign-in
+            condition:
+              type: Condition
+              id: urn:ujg:condition:shopper-signed-out
+              label: The shopper is signed out
+      - type: State
+        id: urn:ujg:state:payment
+        label: Payment
+    transitions:
+      - type: Transition
+        id: urn:ujg:transition:cart-to-payment
+        label: Check out
+        from: urn:ujg:state:cart
+        to: urn:ujg:state:payment
+        condition:
+          type: Condition
+          id: urn:ujg:condition:shopper-signed-in
+          label: The shopper is signed in
+  - type: Journey
+    id: urn:ujg:journey:sign-in
+    label: Sign in
+    defaultEntry: urn:ujg:entry:sign-in
+    entries:
+      - type: JourneyEntry
+        id: urn:ujg:entry:sign-in
+        state: urn:ujg:state:sign-in
+    states:
+      - type: State
+        id: urn:ujg:state:sign-in
+        label: Sign in
+  - type: ConditionalTransitionSet
+    id: urn:ujg:conditional-transition-set:check-out-path
+    label: Check out when signed in, otherwise sign in first
+    conditionTransitions:
+      - urn:ujg:transition:cart-to-payment
+      - urn:ujg:ot:sign-in-to-check-out

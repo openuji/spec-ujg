@@ -1,0 +1,76 @@
+"@context":
+  - https://ujg.specs.openuji.org/ed/ns/core.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/graph.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/condition.context.jsonld
+id: https://example.com/ujg/article/guarded-invocation.jsonld
+type: UJGDocument
+nodes:
+  - type: Journey
+    id: urn:ujg:journey:reading
+    label: Reading
+    defaultEntry: urn:ujg:entry:article
+    entries:
+      - type: JourneyEntry
+        id: urn:ujg:entry:article
+        state: urn:ujg:state:article
+    states:
+      - type: State
+        id: urn:ujg:state:article
+        label: Article
+        toEntryTransitions:
+          - type: InvokingTransition
+            id: urn:ujg:it:adjust-privacy-settings
+            label: Adjust privacy settings
+            toEntry: urn:ujg:entry:privacy-settings
+            condition:
+              type: Condition
+              id: urn:ujg:condition:reader-signed-in
+              label: The reader is signed in
+          - type: OutgoingTransition
+            id: urn:ujg:ot:read-privacy-policy
+            label: Read the privacy policy
+            toEntry: urn:ujg:entry:privacy-policy
+            condition:
+              type: Condition
+              id: urn:ujg:condition:reader-anonymous
+              label: The reader is not signed in
+  - type: Journey
+    id: urn:ujg:journey:privacy-settings
+    label: Privacy settings
+    defaultEntry: urn:ujg:entry:privacy-settings
+    entries:
+      - type: JourneyEntry
+        id: urn:ujg:entry:privacy-settings
+        state: urn:ujg:state:privacy-settings
+    states:
+      - type: State
+        id: urn:ujg:state:privacy-settings
+        label: Privacy settings
+    transitions:
+      - type: Transition
+        id: urn:ujg:transition:privacy-settings-save
+        label: Save
+        from: urn:ujg:state:privacy-settings
+        to: urn:ujg:exit:settings-saved
+    exits:
+      - type: JourneyExit
+        id: urn:ujg:exit:settings-saved
+        label: Settings saved
+  - type: Journey
+    id: urn:ujg:journey:privacy-policy
+    label: Privacy policy
+    defaultEntry: urn:ujg:entry:privacy-policy
+    entries:
+      - type: JourneyEntry
+        id: urn:ujg:entry:privacy-policy
+        state: urn:ujg:state:privacy-policy
+    states:
+      - type: State
+        id: urn:ujg:state:privacy-policy
+        label: Privacy policy
+  - type: ConditionalTransitionSet
+    id: urn:ujg:conditional-transition-set:privacy-affordance
+    label: Adjust settings when signed in, otherwise read the policy
+    conditionTransitions:
+      - urn:ujg:it:adjust-privacy-settings
+      - urn:ujg:ot:read-privacy-policy

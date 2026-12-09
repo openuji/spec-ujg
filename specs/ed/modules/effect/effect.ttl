@@ -22,7 +22,12 @@ ujgeffect:EffectResource a owl:Class ;
 ujgeffect:effect a owl:ObjectProperty ;
   rdfs:domain [
     a owl:Class ;
-    owl:unionOf ( ujggraph:Transition ujggraph:OutgoingTransition ujggraph:CompositionTransition )
+    owl:unionOf (
+      ujggraph:Transition
+      ujggraph:OutgoingTransition
+      ujggraph:InvokingTransition
+      ujggraph:CompositionTransition
+    )
   ] ;
   rdfs:range ujgeffect:Effect .
 

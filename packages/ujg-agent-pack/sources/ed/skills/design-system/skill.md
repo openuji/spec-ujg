@@ -197,10 +197,12 @@ Do not give the parent continuation another Command or Surface unless a separate
 The affordance Surface points to the Command for the actual local experienced interaction, not to a Transition that merely continues its result elsewhere.
 
 ## Conditional transitions
-A `ConditionalTransitionSet` groups guarded `Transition` or `CompositionTransition` nodes with the
-same source State. Derive its alternatives separately at each concrete source occurrence using
-Graph availability. A set may include composition transitions owned by different composites that
-reuse that source State. It does not define separate user actions.
+A `ConditionalTransitionSet` groups guarded `Transition`, `CompositionTransition`,
+`OutgoingTransition`, or `InvokingTransition` nodes with the same source State: the `from` State of
+a `Transition`, or the State that lists an entry transition in `toEntryTransitions`. Derive its
+alternatives separately at each concrete source occurrence using Graph availability. A set may mix
+these classes and may include composition transitions owned by different composites that reuse that
+source State. It does not define separate user actions.
 If several conditional Transitions are alternative outcomes of one invocation, they SHOULD reference the same Command:
 
 ```text

@@ -10,7 +10,7 @@
     "ed/design-system": {
       "reportPath": "reviews/ed/design-system/latest.md",
       "skill": "design-system",
-      "sourceHash": "sha256:891dd817b4df44d4741e7c4f731ba934db0ad7df75033553570f0ca7196c0557",
+      "sourceHash": "sha256:9f73016d4cedad8e02c1afc0737f8d059e725139941470e8dfb288660ace939e",
       "specHash": "sha256:c47586707ad5af7d1b1f81314821261f5e84a53bdb3fa39a1b424cc2973ef027",
       "target": "ed"
     },
@@ -18,14 +18,14 @@
       "reportPath": "reviews/ed/domain-model-evaluation/latest.md",
       "skill": "domain-model-evaluation",
       "sourceHash": "sha256:bb620179765cab11e1f122393f965a824fa002279bb8df274892e821f61026dc",
-      "specHash": "sha256:705507389cbc16c20586e1a9aa2ae5177487485c0b7bbe9c0de90b9dc2c3b469",
+      "specHash": "sha256:f6ce2bb81070525f484243489b69eb75cc14fe890926a5b03c9491e0ff2ee18c",
       "target": "ed"
     },
     "ed/domain-model-implementation": {
       "reportPath": "reviews/ed/domain-model-implementation/latest.md",
       "skill": "domain-model-implementation",
       "sourceHash": "sha256:d3ebbfd7ec8d146145b69278922f4c01b1993d54a0779d8f04239518b49e5cc1",
-      "specHash": "sha256:705507389cbc16c20586e1a9aa2ae5177487485c0b7bbe9c0de90b9dc2c3b469",
+      "specHash": "sha256:f6ce2bb81070525f484243489b69eb75cc14fe890926a5b03c9491e0ff2ee18c",
       "target": "ed"
     },
     "ed/graph": {

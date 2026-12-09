@@ -20,9 +20,25 @@ ujgcond:ConditionalTransitionSet a owl:Class ;
 ### Properties
 
 ujgcond:condition a owl:ObjectProperty ;
-  rdfs:domain [ a owl:Class ; owl:unionOf ( ujggraph:Transition ujggraph:CompositionTransition ) ] ;
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf (
+      ujggraph:Transition
+      ujggraph:CompositionTransition
+      ujggraph:OutgoingTransition
+      ujggraph:InvokingTransition
+    )
+  ] ;
   rdfs:range ujgcond:Condition .
 
 ujgcond:conditionTransitions a owl:ObjectProperty ;
   rdfs:domain ujgcond:ConditionalTransitionSet ;
-  rdfs:range [ a owl:Class ; owl:unionOf ( ujggraph:Transition ujggraph:CompositionTransition ) ] .
+  rdfs:range [
+    a owl:Class ;
+    owl:unionOf (
+      ujggraph:Transition
+      ujggraph:CompositionTransition
+      ujggraph:OutgoingTransition
+      ujggraph:InvokingTransition
+    )
+  ] .
