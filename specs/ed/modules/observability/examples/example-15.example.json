@@ -1,0 +1,11 @@
+{
+  "kind": "fragment",
+  "modules": [
+    "core",
+    "graph",
+    "modules/condition",
+    "modules/observability"
+  ],
+  "source": "https://example.com/ujg/examples/modules/observability/example-15.yamlld",
+  "validation": "source"
+}

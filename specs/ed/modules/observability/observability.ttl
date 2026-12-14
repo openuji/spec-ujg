@@ -1,6 +1,8 @@
 @prefix ujg: <https://ujg.specs.openuji.org/ed/ns/core#> .
 @prefix ujgsurface: <https://ujg.specs.openuji.org/ed/ns/surface#> .
 @prefix ujgl10n: <https://ujg.specs.openuji.org/ed/ns/l10n#> .
+@prefix ujggraph: <https://ujg.specs.openuji.org/ed/ns/graph#> .
+@prefix ujgcond: <https://ujg.specs.openuji.org/ed/ns/condition#> .
 @prefix ujgobservability: <https://ujg.specs.openuji.org/ed/ns/observability#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -15,6 +17,9 @@
 
 ujgobservability:ObservationBinding a owl:Class ;
   rdfs:subClassOf ujg:Node .
+
+ujgobservability:ObservableCondition a owl:Class ;
+  rdfs:subClassOf ujgcond:Condition .
 
 ujgobservability:ObservationEvent a owl:Class ;
   rdfs:subClassOf ujg:Node .
@@ -69,7 +74,13 @@ ujgobservability:inputModalities a owl:ObjectProperty ;
   rdfs:range ujgobservability:InputModality .
 
 ujgobservability:locators a owl:ObjectProperty ;
-  rdfs:domain ujgobservability:ObservationBinding ;
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf (
+      ujgobservability:ObservationBinding
+      ujgobservability:ObservableCondition
+    )
+  ] ;
   rdfs:range [
     a owl:Class ;
     owl:unionOf (
@@ -77,6 +88,10 @@ ujgobservability:locators a owl:ObjectProperty ;
       ujgobservability:CustomLocator
     )
   ] .
+
+ujgobservability:collection a owl:ObjectProperty ;
+  rdfs:domain ujgobservability:ObservableCondition ;
+  rdfs:range ujggraph:StateCollection .
 
 ujgobservability:surfaceInstanceResolver a owl:ObjectProperty ;
   rdfs:domain ujgobservability:ObservationBinding ;

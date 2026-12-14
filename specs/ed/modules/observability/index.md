@@ -1,15 +1,20 @@
 ## Overview
 
-This second-level optional module defines a recognition contract for [=Surface=] nodes. It lets
-producers declare how a visible surface can be recognized by synthetic checks, browser collectors,
-native collectors, or other observation adapters without changing Graph traversal or Runtime
-ordering.
+This second-level optional module defines recognition contracts for [=Surface=] nodes and predicates
+that distinguish concrete members of a Graph [=StateCollection=]. It lets producers declare how
+visible objects can be recognized by synthetic checks, browser collectors, native collectors, or
+other observation adapters without changing Graph traversal or Runtime ordering.
 
-Observability depends on [[UJG Surface]] and [[UJG Localization]]. A binding points to a `Surface`
-and uses localized message bundles when accessible names or descriptions are part of recognition.
+Observability depends on [[UJG Surface]], [[UJG Localization]], and [[UJG Conditions]]. A binding
+points to a `Surface`; an ObservableCondition extends `Condition` and references a StateCollection.
+Both can use localized message bundles when accessible names or descriptions are part of recognition.
 Concrete runtime occurrence identity is derived by the collector when Runtime data is emitted. When a
 binding has a `SurfaceInstanceResolver`, the resolver identifies the accessibility-exposed feature
 used to derive the concrete instance key.
+
+The Conditions and Scenario modules do not depend on Observability. A Scenario Step can reference an
+ObservableCondition through its `conditions` relationship to `Condition`. Validation of a document
+that uses this subclass needs the Observability ontology to establish that subclass relationship.
 
 Observability has no direct dependency on Runtime. When Runtime data is present, a consumer can
 correlate events to bindings by resolving `RuntimeEvent.surfaceInstance` to a `SurfaceInstance`
@@ -23,6 +28,8 @@ other modality identifiers remain producer-defined.
 ## Terminology
 
 - <dfn>ObservationBinding</dfn>: An addressable recognition contract for one `Surface`.
+- <dfn>ObservableCondition</dfn>: A Condition that describes a predicate over a concrete member of a
+  referenced StateCollection using locators.
 - <dfn>ObservationEvent</dfn>: An addressable, owner-defined semantic event contract.
 - <dfn>InputModality</dfn>: An addressable input modality. `ujgobservability:keyboard` and
   `ujgobservability:pointer` are standard modalities; other concrete modality identifiers are
@@ -352,6 +359,68 @@ queries, native automation identifiers, CLI patterns, server-log queries, kiosk 
 adapter-specific matching. A `CustomLocator` MUST define its semantics in Core `extensions` and is
 opaque to consumers that do not understand that extension.
 
+## ObservableCondition {data-cop-concept="observable-condition"}
+
+An [=ObservableCondition=] is a subclass of `ujgcond:Condition`. It identifies one
+[=StateCollection=] whose concrete members can satisfy a predicate and one or more locators used to
+recognize a qualifying member.
+
+| Property | Range | Cardinality |
+| --- | --- | --- |
+| `collection` | StateCollection | 1 |
+| `locators` | AccessibleLocator or CustomLocator | 1..* |
+
+`locators` is the same Observability property used by `ObservationBinding`. For a given member of
+`collection`, every locator must match within that member's recognized representation in the current
+occurrence of the Journey containing the collection's `memberState`. Different locators may match
+different objects within that one member's representation. A match for another member or another
+Journey occurrence does not satisfy the condition for this member. The applicable observation
+adapter evaluates locators; this specification defines no platform-specific matching operation.
+
+When no current member of `collection` is identified, satisfaction is unspecified, including for a
+nested Step that inherits the condition and for a transition that it guards. A Step's `subject` alone
+does not identify a member. If observation information is missing or any locator cannot be
+evaluated, the remaining locators alone cannot establish satisfaction. A conclusive mismatch from an
+evaluated locator can establish non-satisfaction. Several members may satisfy the predicate;
+selecting one uniquely requires additional resolution information.
+
+Locators within one ObservableCondition are conjunctive, so they do not express alternative
+recognition strategies. An adapter that needs fallbacks can define them inside a single
+`CustomLocator` that is the condition's only locator. Separate conditions on one Scenario Step
+accumulate and do not express alternatives.
+
+When a Scenario Step references an ObservableCondition through `conditions`, it describes the
+intended experience at a qualifying member. Scenario's effective-condition and inheritance rules
+apply. The condition declaration does not establish runtime satisfaction, create a Graph edge,
+navigate to a member, or alter Graph movement and lifecycle semantics.
+
+ObservableCondition describes experience-relevant distinctions between collection members, such as
+Rename and Delete options. Selecting a particular seeded file for a test is consumer configuration,
+not Scenario or Observability vocabulary.
+
+```mermaid
+classDiagram
+  class Condition
+  class StateCollection
+  class AccessibleLocator
+  class CustomLocator
+  class ObservableCondition {
+    id
+    collection
+    locators
+  }
+  Condition <|-- ObservableCondition
+  ObservableCondition --> "1" StateCollection : collection
+  ObservableCondition --> "0..*" AccessibleLocator : locators
+  ObservableCondition --> "0..*" CustomLocator : locators
+```
+
+Example node:
+
+```ujg-example
+./examples/example-15.yamlld
+```
+
 ## Runtime Correlation
 
 Runtime correlation is derived, not modeled as an Observability-to-Runtime reference.
@@ -385,9 +454,9 @@ This module is published through the following artifacts:
 - `observability.context.jsonld`: JSON-LD term mappings, published at `https://ujg.specs.openuji.org/ed/ns/observability.context.jsonld`
 - `observability.shape.ttl`: SHACL validation rules, published at `https://ujg.specs.openuji.org/ed/ns/observability.shape`
 
-Examples in this page compose the shared baseline context `https://ujg.specs.openuji.org/ed/ns/context.jsonld`
-with the Surface, Localization, and Observability contexts. Runtime appears only in the informative
-correlation example.
+Examples in this page compose the contexts for their vocabulary. The member-specific Scenario
+example uses Graph, Localization, Conditions, Scenario, and Observability contexts. Runtime appears
+only in the informative correlation example.
 
 ### Ontology {data-cop-concept="ontology"}
 
@@ -422,7 +491,8 @@ the SHACL shape.
 4. **Derived Runtime correlation:** Consumers MAY correlate Runtime events to bindings by matching
    `RuntimeEvent.surfaceInstance -> SurfaceInstance.surface` to
    `ObservationBinding.observeSurface`.
-5. **Conjunctive locators:** `locators` inside one `ObservationBinding` are conjunctive.
+5. **Conjunctive locators:** `locators` inside one `ObservationBinding` or
+   `ObservableCondition` are conjunctive.
 6. **Exact match counts:** When `expectedMatchCount` is present on an `ObservationBinding`,
    consumers that evaluate the binding MUST compare the number of objects matching the full
    conjunctive locator contract in the current recognition scope to that exact non-negative integer.
@@ -449,12 +519,35 @@ the SHACL shape.
    accessibility API concepts rather than DOM or tool-specific implementation details
    [[WAI-ARIA-1.2]].
 14. **Opaque custom locators:** `CustomLocator` semantics live in Core `extensions`; consumers that
-   do not understand the extension MAY ignore the locator semantics.
+   do not understand the extension MAY ignore the locator semantics. Ignoring a locator in an
+   ObservableCondition MUST NOT count it as matched.
 15. **Graceful degradation:** Consumers that do not implement Observability semantics MAY ignore
    Observability data, but SHOULD preserve recognized JSON-LD data during read-transform-write when
    possible.
+16. **Member-specific predicate:** A consumer MUST NOT treat a member as satisfying an
+    ObservableCondition unless all of its locators match within that member's recognized
+    representation in the current occurrence of the Journey containing `collection.memberState`. The
+    locators MAY match different objects within that representation. A match for another member or
+    Journey occurrence MUST NOT establish satisfaction for the current member.
+17. **Unknown satisfaction:** When no current member of `collection` is identified, or required
+    observation information or locator support is missing, a consumer MUST NOT infer satisfaction
+    or non-satisfaction from that absence alone. An evaluated locator's conclusive mismatch MAY
+    establish non-satisfaction.
+18. **No implicit selection:** Multiple members MAY satisfy one ObservableCondition. Its declaration
+    MUST NOT select a unique member, establish runtime satisfaction, create Graph edges, or alter
+    Graph movement and lifecycle semantics.
 
 ## Examples
+
+### Member-specific Scenario Experiences
+
+The Rename and Delete Steps refer to the same CompositeState and StateCollection member definition.
+Their ObservableConditions distinguish the intended members by accessible names. The example does
+not assert that either condition is satisfied at runtime.
+
+```ujg-example
+./examples/example-14.yamlld
+```
 
 ### Minimal Example
 

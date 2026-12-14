@@ -5,7 +5,8 @@
     "baseUrl": "${SPEC_BASE_URL}/ed",
     "deps": [
         "surface",
-        "modules/l10n"
+        "modules/l10n",
+        "modules/condition"
     ],
     "custom": {
         "family": "module",
@@ -13,7 +14,8 @@
         "moduleLevel": 2,
         "bridgeModules": [
             "surface",
-            "modules/l10n"
+            "modules/l10n",
+            "modules/condition"
         ]
     },
     "respec": {
@@ -42,6 +44,10 @@
             "UJG Localization": {
                 "title": "UJG Localization",
                 "url": "/ed/modules/l10n"
+            },
+            "UJG Conditions": {
+                "title": "UJG Conditions",
+                "url": "/ed/modules/condition"
             },
             "ACCNAME-1.2": {
                 "title": "Accessible Name and Description Computation 1.2",

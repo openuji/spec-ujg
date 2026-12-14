@@ -1,6 +1,7 @@
 @prefix ujg: <https://ujg.specs.openuji.org/ed/ns/core#> .
 @prefix ujgsurface: <https://ujg.specs.openuji.org/ed/ns/surface#> .
 @prefix ujgl10n: <https://ujg.specs.openuji.org/ed/ns/l10n#> .
+@prefix ujggraph: <https://ujg.specs.openuji.org/ed/ns/graph#> .
 @prefix ujgobservability: <https://ujg.specs.openuji.org/ed/ns/observability#> .
 @prefix ujgobservabilityshape: <https://ujg.specs.openuji.org/ed/ns/observability.shape#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -52,6 +53,25 @@ ujgobservabilityshape:ObservationBindingShape a sh:NodeShape ;
     sh:path ujgobservability:expectedMatchCount ;
     sh:datatype xsd:nonNegativeInteger ;
     sh:maxCount 1 ;
+  ] .
+
+ujgobservabilityshape:ObservableConditionShape a sh:NodeShape ;
+  sh:targetClass ujgobservability:ObservableCondition ;
+  sh:nodeKind sh:IRI ;
+
+  sh:property [
+    sh:path ujgobservability:collection ;
+    sh:class ujggraph:StateCollection ;
+    sh:nodeKind sh:IRI ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+
+  sh:property [
+    sh:path ujgobservability:locators ;
+    sh:node ujgobservabilityshape:LocatorShape ;
+    sh:nodeKind sh:IRI ;
+    sh:minCount 1 ;
   ] .
 
 ujgobservabilityshape:ObservationEventShape a sh:NodeShape ;

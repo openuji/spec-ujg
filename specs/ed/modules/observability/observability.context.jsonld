@@ -4,6 +4,7 @@
     "ujgobservability": "https://ujg.specs.openuji.org/ed/ns/observability#",
     "xsd": "http://www.w3.org/2001/XMLSchema#",
     "ObservationBinding": "ujgobservability:ObservationBinding",
+    "ObservableCondition": "ujgobservability:ObservableCondition",
     "ObservationEvent": "ujgobservability:ObservationEvent",
     "InputModality": "ujgobservability:InputModality",
     "InputModalityProfile": "ujgobservability:InputModalityProfile",
@@ -36,6 +37,10 @@
       "@id": "ujgobservability:locators",
       "@type": "@id",
       "@container": "@set"
+    },
+    "collection": {
+      "@id": "ujgobservability:collection",
+      "@type": "@id"
     },
     "surfaceInstanceResolver": {
       "@id": "ujgobservability:surfaceInstanceResolver",

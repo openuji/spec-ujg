@@ -13,7 +13,7 @@ Spec URL: https://ujg.specs.openuji.org/ed/extensions/domain-model
 ## Review Inputs
 
 - Source hash: sha256:bb620179765cab11e1f122393f965a824fa002279bb8df274892e821f61026dc
-- Spec hash: sha256:f6ce2bb81070525f484243489b69eb75cc14fe890926a5b03c9491e0ff2ee18c
+- Spec hash: sha256:9d3750cf4428da10685ff2d5f2bd0a8a72b78803103c345a55ff8c60b2254b6e
 
 ## Source Headings Likely Affected
 

@@ -72,7 +72,7 @@ versions can publish additional profile identifiers without changing the module 
 | `#graph` | Core, Graph | Intended journey topology. |
 | `#surface-runtime` | Core, Graph, Surface, Runtime | Surface-aware runtime traces. |
 | `#mapping-metrics` | Core, Graph, Surface, Runtime, Mapping, Metrics | Resolved mappings and aggregate metrics. |
-| `#localized-observability` | Core, Graph, Surface, Localization, Observability | Accessible recognition contracts with localized names and descriptions. |
+| `#localized-observability` | Core, Graph, Surface, Localization, Conditions, Observability | Accessible recognition contracts with localized names and descriptions. |
 | `#design-system` | Core, Graph, Surface, Design System | Design-system materialization of graph-facing surfaces. |
 | `#automation-resources` | Core, Graph, Surface, Conditions, Scenario, Observability, Entry Binding, Effect, Artifact | Automation-oriented entry selection, observable resources, declared effects, and portable artifacts. |
 
@@ -101,7 +101,8 @@ tools that compute mapping-derived measurements over observed journeys.
 ### Localized Observability {data-cop-concept="localized-observability"}
 
 The `#localized-observability` profile requires [UJG Core](/ed/core), [UJG Graph](/ed/graph),
-[UJG Surface](/ed/surface), [UJG Localization](/ed/modules/l10n), and
+[UJG Surface](/ed/surface), [UJG Localization](/ed/modules/l10n),
+[UJG Conditions](/ed/modules/condition), and
 [UJG Observability](/ed/modules/observability). It is suitable for tools that recognize surface
 instances through accessibility-oriented locators and localized names or descriptions.
 

@@ -12,11 +12,12 @@ Generate only terms defined by the active ED Observability context and required 
 
 ## Scope
 
-Observability defines recognition contracts for `Surface` nodes. Use it when a surface needs browser, native, synthetic, or adapter-facing recognition through accessibility objects or custom locators.
+Observability defines recognition contracts for `Surface` nodes and member predicates for Graph `StateCollection` nodes. Use it when a surface or collection member needs browser, native, synthetic, or adapter-facing recognition through accessibility objects or custom locators.
 
 Use Observability for:
 
 - `ObservationBinding` nodes that bind recognition evidence to one `Surface`.
+- `ObservableCondition` nodes that distinguish experience-relevant members of a Graph `StateCollection`.
 - `ObservationEvent` contracts such as presence or activation.
 - `InputModality` and `InputModalityProfile` requirements declared by `ObservationEvent` nodes.
 - `AccessibleLocator`, `AccessibleFeature`, and `AccessibleRelation` definitions.
@@ -27,7 +28,9 @@ Do not use Observability for Graph traversal, Runtime ordering, raw analytics pa
 
 ## Contexts
 
-When using Observability terms, include Core, Surface, Localization, and Observability contexts:
+When using Observability terms, include the contexts for the terms in the document.
+
+For `ObservationBinding`, include Core, Surface, Localization, and Observability contexts:
 
 ```yaml
 - https://ujg.specs.openuji.org/ed/ns/context.jsonld
@@ -35,6 +38,19 @@ When using Observability terms, include Core, Surface, Localization, and Observa
 - https://ujg.specs.openuji.org/ed/ns/l10n.context.jsonld
 - https://ujg.specs.openuji.org/ed/ns/observability.context.jsonld
 ```
+
+For `ObservableCondition` with Scenario Steps, include Core, Graph, Localization, Conditions, Observability, and Scenario contexts:
+
+```yaml
+- https://ujg.specs.openuji.org/ed/ns/core.context.jsonld
+- https://ujg.specs.openuji.org/ed/ns/graph.context.jsonld
+- https://ujg.specs.openuji.org/ed/ns/l10n.context.jsonld
+- https://ujg.specs.openuji.org/ed/ns/condition.context.jsonld
+- https://ujg.specs.openuji.org/ed/ns/observability.context.jsonld
+- https://ujg.specs.openuji.org/ed/ns/scenario.context.jsonld
+```
+
+A document that uses both combines the two lists. The Observability module depends on Surface, Localization, and Conditions, with Graph in their dependency closure; Conditions and Scenario do not depend on Observability. Validation of a document using ObservableCondition needs the Observability ontology to recognize its `Condition` subclass relationship.
 
 Include Runtime context only when serializing actual `RuntimeEvent` or `JourneyExecution` nodes. Runtime correlation is derived through `RuntimeEvent.surfaceInstance -> SurfaceInstance.surface -> ObservationBinding.observeSurface`.
 
@@ -44,6 +60,7 @@ Use only these Observability classes:
 
 ```text
 ObservationBinding
+ObservableCondition
 ObservationEvent
 InputModality
 InputModalityProfile
@@ -62,6 +79,7 @@ observationEvent
 requiredInputModalityProfiles
 inputModalities
 locators
+collection
 surfaceInstanceResolver
 expectedMatchCount
 instanceKeyFeature
@@ -137,6 +155,18 @@ Use `AccessibleRelation` for accessibility-model relations such as `controls`, `
 
 Use `contextLocators` to scope a locator by surrounding accessible objects. Multiple context locators are conjunctive.
 
+## Observable conditions
+
+An `ObservableCondition` is a subclass of Conditions `Condition`. It must reference exactly one Graph `StateCollection` with `collection` and one or more `AccessibleLocator` or `CustomLocator` nodes with `locators`. A Scenario Step may reference it through `conditions` without adding a Scenario dependency on Observability.
+
+For a current member of that collection, every locator must match within the recognized representation of the same member in the current occurrence of the Journey containing `collection.memberState`. The locators may match different objects within that representation. A match for another member or Journey occurrence does not establish satisfaction for this member.
+
+If no current member is identified, or required observation information or locator support is missing, satisfaction is not established by the remaining evidence. A conclusive mismatch from an evaluated locator can establish non-satisfaction. An unrecognized `CustomLocator` is not a successful match. Several members may satisfy the predicate; it does not select one uniquely.
+
+All locators in one condition are conjunctive and do not express alternative recognition strategies. Separate conditions on one Scenario Step accumulate rather than express alternatives. Define adapter-specific fallbacks inside a single `CustomLocator` that is the condition's only locator; a `CustomLocator` added beside another locator must also match. A Step's subject alone does not identify a collection member; inherited Step conditions and transition guards have unspecified satisfaction where no current member of the referenced collection is identified.
+
+Declaring an ObservableCondition does not establish runtime satisfaction, create Graph edges, navigate to a member, or alter movement or lifecycle semantics. Use it for experience-relevant distinctions such as Rename versus Delete, not fixture-specific selection.
+
 ## Surface instance resolution
 
 Use `SurfaceInstanceResolver` when the same stable `Surface` can appear in repeated concrete occurrences and an adapter needs a stable instance key.
@@ -174,6 +204,9 @@ profile references on the referenced `ObservationEvent`.
 * Does every `ObservationBinding` identify one `Surface`?
 * Does every binding identify one `ObservationEvent`?
 * Does every binding list at least one locator?
+* Does every `ObservableCondition` identify one `StateCollection` and at least one locator?
+* Do all of its locators match within one current member's representation, with unknown evidence left unknown?
+* Did a Step reference the condition through `conditions` without changing Scenario or Graph semantics?
 * Are input-modality profile references declared on `ObservationEvent`, not on `ObservationBinding`, Graph `Command`, or other Graph nodes?
 * Does every `InputModalityProfile` list at least one `InputModality`?
 * Did I use producer-defined concrete event IRIs, standard `ujgobservability:keyboard` / `ujgobservability:pointer` modality IRIs where applicable, and producer-defined modality IRIs only for additional modalities?

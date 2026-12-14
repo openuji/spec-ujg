@@ -9,6 +9,7 @@ import { stringify } from 'yaml';
 import {
   CORE,
   ED,
+  ED_ROOT,
   interpretDocument,
   parseYaml,
   processClosure,
@@ -53,6 +54,61 @@ const nested = () =>
     ],
     { '@context': graphContext }
   );
+
+test('ObservableCondition validates collection and locator references as a Step condition', async () => {
+  const example = parseYaml(
+    await readFile(join(ED_ROOT, 'modules/observability/examples/example-14.yamlld'), 'utf8')
+  );
+  const find = (input, id) => input.nodes.find((entry) => entry.id === id);
+  const withCustomLocator = structuredClone(example);
+  withCustomLocator.nodes.push({
+    id: '#AdapterLocator',
+    type: 'CustomLocator',
+    extensions: { 'com.example': { marker: 'rename-option' } },
+  });
+  find(withCustomLocator, '#RenameCondition').locators.push('#AdapterLocator');
+
+  const missingCollection = structuredClone(example);
+  delete find(missingCollection, '#RenameCondition').collection;
+  const unresolvedCollection = structuredClone(example);
+  find(unresolvedCollection, '#RenameCondition').collection = '#UnknownCollection';
+  const wrongCollectionType = structuredClone(example);
+  find(wrongCollectionType, '#RenameCondition').collection = '#FileExperience';
+  const wrongLocatorType = structuredClone(example);
+  find(wrongLocatorType, '#RenameLocator').type = 'Condition';
+  const missingLocators = structuredClone(example);
+  delete find(missingLocators, '#RenameCondition').locators;
+
+  const inputs = [
+    example,
+    withCustomLocator,
+    missingCollection,
+    unresolvedCollection,
+    wrongCollectionType,
+    wrongLocatorType,
+    missingLocators,
+  ];
+  const closures = await Promise.all(
+    inputs.map((input) =>
+      processClosure(input, { source: 'https://example.com/ujg/observability/options' })
+    )
+  );
+  const outcomes = await validateShapesBatch(closures);
+  assert.deepEqual(
+    outcomes.map((result) => result.conforms),
+    [true, true, false, false, false, false, false],
+    outcomes.map((result) => result.report).join('\n')
+  );
+  for (const index of [2, 3, 4])
+    assert.ok(outcomes[index].diagnostics.some((d) => d.property.endsWith('#collection')));
+  for (const index of [5, 6])
+    assert.ok(outcomes[index].diagnostics.some((d) => d.property.endsWith('#locators')));
+
+  const catalog = await loadCatalog();
+  assert.ok(catalog.modules.get('modules/observability').deps.includes('modules/condition'));
+  assert.ok(!catalog.modules.get('modules/condition').deps.includes('modules/observability'));
+  assert.ok(!catalog.modules.get('modules/scenario').deps.includes('modules/observability'));
+});
 
 test('nested RDF and source membership match an independently specified graph', async () => {
   const result = await interpretDocument(nested(), { source });

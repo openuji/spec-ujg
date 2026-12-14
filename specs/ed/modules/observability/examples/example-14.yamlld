@@ -1,0 +1,94 @@
+"@context":
+  - https://ujg.specs.openuji.org/ed/ns/core.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/graph.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/l10n.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/condition.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/observability.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/scenario.context.jsonld
+  - "@base": https://example.com/ujg/observability/options
+id: ""
+type: UJGDocument
+nodes:
+  - id: "#OptionsJourney"
+    type: Journey
+    entries:
+      - id: "#OptionsEntry"
+        type: JourneyEntry
+        state: "#FileExperience"
+    states:
+      - id: "#FileExperience"
+        type: CompositeState
+        label: File option
+        subjourneys:
+          - id: "#ActionJourney"
+            type: Journey
+            entries:
+              - id: "#ActionEntry"
+                type: JourneyEntry
+                state: "#Action"
+            states:
+              - id: "#Action"
+                type: State
+                label: Available action
+    defaultEntry: "#OptionsEntry"
+  - id: "#OptionsCollection"
+    type: StateCollection
+    memberState: "#FileExperience"
+    memberTransitions:
+      - id: "#NextOption"
+        type: AdjacentTransition
+        from: "#FileExperience"
+        to: "#FileExperience"
+  - id: "#English"
+    type: Locale
+    localeCode: en
+  - id: "#RenameName"
+    type: MessageMeta
+    defaultLocale: "#English"
+  - id: "#RenameMessage"
+    type: Message
+    messageMeta: "#RenameName"
+    locale: "#English"
+    messageValue: Rename
+  - id: "#DeleteName"
+    type: MessageMeta
+    defaultLocale: "#English"
+  - id: "#DeleteMessage"
+    type: Message
+    messageMeta: "#DeleteName"
+    locale: "#English"
+    messageValue: Delete
+  - id: "#RenameLocator"
+    type: AccessibleLocator
+    role: menuitem
+    accessibleName: "#RenameName"
+  - id: "#DeleteLocator"
+    type: AccessibleLocator
+    role: menuitem
+    accessibleName: "#DeleteName"
+  - id: "#RenameCondition"
+    type: ObservableCondition
+    collection: "#OptionsCollection"
+    locators:
+      - "#RenameLocator"
+  - id: "#DeleteCondition"
+    type: ObservableCondition
+    collection: "#OptionsCollection"
+    locators:
+      - "#DeleteLocator"
+  - id: "#RenameManagement"
+    type: Scenario
+  - id: "#RenameStep"
+    type: Step
+    scenario: "#RenameManagement"
+    subject: "#FileExperience"
+    conditions:
+      - "#RenameCondition"
+  - id: "#DeleteManagement"
+    type: Scenario
+  - id: "#DeleteStep"
+    type: Step
+    scenario: "#DeleteManagement"
+    subject: "#FileExperience"
+    conditions:
+      - "#DeleteCondition"
