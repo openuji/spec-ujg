@@ -1,0 +1,63 @@
+- type: MessageMeta
+  id: urn:message-meta:gift-cards
+  defaultLocale: urn:locale:en
+- type: Message
+  id: urn:message:gift-cards:en
+  messageMeta: urn:message-meta:gift-cards
+  locale: urn:locale:en
+  messageValue: Gift cards
+- type: MessageMeta
+  id: urn:message-meta:see-gift-cards
+  defaultLocale: urn:locale:en
+- type: Message
+  id: urn:message:see-gift-cards:en
+  messageMeta: urn:message-meta:see-gift-cards
+  locale: urn:locale:en
+  messageValue: See gift cards
+- type: AccessibleLocator
+  id: urn:locator:gift-cards-slide
+  role: tabpanel
+  accessibleName: urn:message-meta:gift-cards
+- type: AccessibleLocator
+  id: urn:locator:see-gift-cards-button
+  role: button
+  accessibleName: urn:message-meta:see-gift-cards
+  contextLocators:
+    - urn:locator:new-arrivals-slide
+- type: TransitionMaterialization
+  id: urn:materialization:new-arrivals-to-gift-cards:button
+  materializationTransition: urn:adjacent:slide-neighbors
+  materializationDirection: ujgoperability:forward
+  materializationSourceLocator: urn:locator:new-arrivals-slide
+  materializationDestinationLocator: urn:locator:gift-cards-slide
+  materializationModality: ujgobservability:keyboard
+  materializationSteps:
+    - urn:step:new-arrivals-to-gift-cards:button:1
+    - urn:step:new-arrivals-to-gift-cards:button:2
+- type: MoveStep
+  id: urn:step:new-arrivals-to-gift-cards:button:1
+  stepMoveKind: ujgoperability:nextStop
+  stepLocator: urn:locator:see-gift-cards-button
+- type: ActivationStep
+  id: urn:step:new-arrivals-to-gift-cards:button:2
+  previousStep: urn:step:new-arrivals-to-gift-cards:button:1
+  stepLocator: urn:locator:see-gift-cards-button
+- type: FallbackTransitionMaterialization
+  id: urn:materialization:new-arrivals-to-gift-cards:tabs
+  materializationTransition: urn:adjacent:slide-neighbors
+  materializationDirection: ujgoperability:forward
+  materializationSourceLocator: urn:locator:new-arrivals-slide
+  materializationDestinationLocator: urn:locator:gift-cards-slide
+  materializationModality: ujgobservability:keyboard
+  materializationSteps:
+    - urn:step:new-arrivals-to-gift-cards:tabs:1
+    - urn:step:new-arrivals-to-gift-cards:tabs:2
+- type: MoveStep
+  id: urn:step:new-arrivals-to-gift-cards:tabs:1
+  stepMoveKind: ujgoperability:nextStop
+  stepLocator: urn:locator:slide-tab
+- type: MoveStep
+  id: urn:step:new-arrivals-to-gift-cards:tabs:2
+  previousStep: urn:step:new-arrivals-to-gift-cards:tabs:1
+  stepMoveKind: ujgoperability:nextItem
+  stepLocator: urn:locator:slide-tab

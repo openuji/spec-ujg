@@ -27,6 +27,14 @@
       "@id": "ujgoperability:materializationStartLocator",
       "@type": "@id"
     },
+    "materializationSourceLocator": {
+      "@id": "ujgoperability:materializationSourceLocator",
+      "@type": "@id"
+    },
+    "materializationDestinationLocator": {
+      "@id": "ujgoperability:materializationDestinationLocator",
+      "@type": "@id"
+    },
     "materializationSourceState": {
       "@id": "ujgoperability:materializationSourceState",
       "@type": "@id"

@@ -628,6 +628,12 @@
     },
     {
       "module": "modules/operability",
+      "term": "materializationDestinationLocator",
+      "iri": "https://ujg.specs.openuji.org/ed/ns/operability#materializationDestinationLocator",
+      "coercion": "@id"
+    },
+    {
+      "module": "modules/operability",
       "term": "materializationDirection",
       "iri": "https://ujg.specs.openuji.org/ed/ns/operability#materializationDirection",
       "coercion": "@id"
@@ -636,6 +642,12 @@
       "module": "modules/operability",
       "term": "materializationModality",
       "iri": "https://ujg.specs.openuji.org/ed/ns/operability#materializationModality",
+      "coercion": "@id"
+    },
+    {
+      "module": "modules/operability",
+      "term": "materializationSourceLocator",
+      "iri": "https://ujg.specs.openuji.org/ed/ns/operability#materializationSourceLocator",
       "coercion": "@id"
     },
     {

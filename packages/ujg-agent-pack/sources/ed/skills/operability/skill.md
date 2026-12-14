@@ -12,11 +12,11 @@ Generate only terms defined by the active ED Operability context and the modules
 
 ## Scope
 
-Operability describes how a user performs a Graph transition through an input modality. One Graph transition can have a primary `TransitionMaterialization` and any number of `FallbackTransitionMaterialization` alternatives, for example keyboard, pointer, and shortcut ways. Each materialization lists the steps the user takes.
+Operability describes how a user performs a Graph transition through an input modality. A `TransitionMaterialization` is the canonical materialization: the intended interaction for taking the transition. Any number of `FallbackTransitionMaterialization` nodes describe alternative interactions, for example keyboard, pointer, and shortcut ways. Each materialization lists the steps the user takes.
 
 Use Operability for:
 
-- `TransitionMaterialization` nodes that describe the primary way to perform one `Transition`, `AdjacentTransition`, `OutgoingTransition`, `InvokingTransition`, or `CompositionTransition` through one `InputModality`, and `FallbackTransitionMaterialization` nodes that provide alternatives.
+- `TransitionMaterialization` nodes that describe the canonical way to perform one `Transition`, `AdjacentTransition`, `OutgoingTransition`, `InvokingTransition`, or `CompositionTransition` through one `InputModality`, and `FallbackTransitionMaterialization` nodes that provide alternatives.
 - `MoveStep`, `ActivationStep`, and `ShortcutStep` nodes, linked one after another with `previousStep`.
 - Platform-neutral `FocusMoveKind` values such as `ujgoperability:nextStop` and `ujgoperability:nextItem`, and `MoveKind` values for moves that do not move focus, such as `ujgoperability:pointAt` and `ujgoperability:nextPage`.
 - `MaterializationDirection` values for the two movements of an `AdjacentTransition`.
@@ -59,6 +59,8 @@ materializationTransition
 materializationModality
 materializationSteps
 materializationStartLocator
+materializationSourceLocator
+materializationDestinationLocator
 materializationSourceState
 materializationDirection
 previousStep
@@ -112,7 +114,13 @@ Do not use ordered arrays for steps. Do not name concrete keys such as `Tab`, `A
 
 ## Materialization model
 
-A `TransitionMaterialization` or `FallbackTransitionMaterialization` must reference exactly one transition with `materializationTransition`, exactly one `InputModality` with `materializationModality`, and at least one step with `materializationSteps`. A Graph transition has at most one primary TransitionMaterialization, except an AdjacentTransition can have one per direction. Each fallback requires a primary for that transition and direction. Tooling chooses whether and when to use a fallback.
+A `TransitionMaterialization` or `FallbackTransitionMaterialization` must reference exactly one transition with `materializationTransition`, exactly one `InputModality` with `materializationModality`, and at least one step with `materializationSteps`.
+
+A movement context is identified by `materializationTransition`, `materializationDirection` where applicable, `materializationSourceState`, `materializationSourceLocator`, and `materializationDestinationLocator`. Within each materialized context, there is exactly one canonical TransitionMaterialization per represented combination of `materializationModality` and `materializationStartLocator`. A fallback must correspond to a canonical of the same movement context, but may use a different input modality, starting object, and steps without requiring a separate canonical for that modality and start locator. Any number of fallbacks can share a context. Uniqueness compares all seven property references; fallback correspondence compares only the five movement-context references. An omitted reference compares equal only to another omitted reference. These comparisons do not change applicability semantics. Consumers must not silently choose between multiple applicable canonical materializations. Tooling chooses whether and when to use a fallback.
+
+Endpoint locators must be provided wherever the source or destination depends on a concrete collection member: every movement from a member, or from inside one, names its source, and every movement to a member, or into one, names its destination. A member transition therefore uses both locator references for every concrete crossing, and never a general materialization. Elsewhere the Graph endpoint is sufficient to identify the experience.
+
+The canonical materialization states intended behavior, whether or not the actual environment behaves that way. Do not promote a fallback to canonical because the intended path fails. Authored and generated materializations have identical semantics. Generation, document storage, policy configuration, selection strategies, and compatibility validation are consumer responsibilities.
 
 Use `ujgobservability:keyboard` or `ujgobservability:pointer` for `materializationModality` where they apply. A keyboard shortcut is often modeled as a keyboard materialization whose only step is a `ShortcutStep`, but the spec requires neither: a `ShortcutStep` can appear anywhere in a chain.
 
@@ -124,13 +132,15 @@ Same-target selection retains the target and nested scopes.
 
 Do not materialize a `Transition` that declares `fromExit`. Reaching the child exit takes it, not a user action. Materialize the child Journey's `Transition` into that exit instead; a modal dismissal can have its own child Transition to a JourneyExit and a parent `fromExit` reaction.
 
-Fallback materializations are alternatives to the primary for the same transition.
+Fallback materializations are alternatives to a canonical materialization for the same transition, applicable direction, source State reference, and endpoint locator references. Their modality and start locator need not match a canonical's.
 
 Use `materializationStartLocator` to name the object the user is at before the first step when the start matters. Omit it when the start is not known.
 
+Provide `materializationSourceLocator` for every movement from a collection member or from inside one, and `materializationDestinationLocator` for every movement to a member or into one. This includes entry transitions listed at such a State. Elsewhere they can be omitted: the Graph endpoint is sufficient to identify the experience. They identify concrete representations, including enclosing collection member context where applicable. They do not define membership, adjacency, ownership, or Graph movement, and they do not select Graph destinations.
+
 Use `materializationSourceState` only when the transition does not determine the State where the steps happen: for an entry transition, name a State that lists it in `toEntryTransitions`; for a transition that leaves a `CompositeState`, name a State nested in it.
 
-Use `materializationDirection` exactly when the transition is an `AdjacentTransition`. `ujgoperability:forward` moves from `from` to `to`; `ujgoperability:backward` moves the other way. These are the only two directions; do not define others.
+Use `materializationDirection` exactly when the transition is an `AdjacentTransition`. `ujgoperability:forward` moves from `from` to `to`; `ujgoperability:backward` moves the other way. These are the only two directions; do not define others. Each direction has its own movement contexts and canonical uniqueness by modality and start locator; a fallback must match the direction and context, but may differ in modality and start locator. The endpoint locators follow the movement: for `backward`, the source is on the `to` side.
 
 ## Steps
 
@@ -152,16 +162,20 @@ A materialization is performable when every `MoveStep` names its kind, every `po
 
 A synthetic runner that performs a materialization:
 
+- verifies the concrete source before performing when `materializationSourceLocator` is present;
 - checks the start object before the first step when `materializationStartLocator` is present;
 - checks before a `pointAt` MoveStep that its locator matches exactly one object, and never chooses among several;
 - checks after each `MoveStep` that the move happened (focus or the pointer is at a different object, or the view shows a different page) and, when the step names an object, that what it reached matches the locator;
 - checks before each `ActivationStep` that names an object that the user is at a matching object;
 - checks after the last step that the transition was taken, recognizing the destination however it chooses, for example through an `ObservationBinding` for a `Surface` of the destination State. When the transition reaches a `JourneyExit` of a Journey entered through an `InvokingTransition`, the destination is the resumed source State occurrence. For a keyboard materialization, it must then check that focus is inside an object that a binding for the source State's Surface recognizes, at that retained occurrence;
+- verifies the concrete destination after performing when `materializationDestinationLocator` is present;
+- never treats missing or ambiguous endpoint recognition as successful verification;
+- evaluates canonical and fallback materializations independently, and never lets a successful fallback replace or conceal a canonical failure;
 - treats a failed check as a failed materialization;
 - may choose any of the platform's activation gestures for an `ActivationStep`, and performs the step once per gesture to check several;
 - never places focus programmatically and never fills in a missing detail.
 
-Each materialization is its own claim. One that works says nothing about the others. Which materializations a runner performs and how tooling uses the results are outside Operability; a runner can report each result by materialization IRI.
+Each materialization is its own claim. One that works says nothing about the others. Which materializations a runner performs and how else tooling uses the results are outside Operability; a runner can report each result by materialization IRI.
 
 ## Separation rules
 
@@ -176,8 +190,12 @@ Put concrete shortcut keys that are not exposed through the accessibility API in
 ## Checks before answering
 
 - Did I include the Operability context only when Operability terms are used?
-- Does every primary and fallback materialization reference exactly one transition, one `InputModality`, and at least one step?
-- Is there at most one primary per transition, or one per direction for an AdjacentTransition, and does each fallback have a matching primary?
+- Does every canonical and fallback materialization reference exactly one transition, one `InputModality`, and at least one step?
+- Are canonical materializations unique by all seven references: transition, applicable direction, source State, source locator, destination locator, modality, and start locator?
+- Does every fallback have a canonical matching the five movement-context references, without requiring the same modality or start locator?
+- Do omitted references equal only omitted references in those comparisons, with applicability semantics unchanged?
+- Is each canonical materialization the intended interaction, and does the consumer avoid silently choosing between multiple applicable canonicals?
+- Are `materializationSourceLocator` and `materializationDestinationLocator` provided wherever an endpoint depends on a concrete collection member, and never used to express membership, adjacency, or Graph movement?
 - Did I keep the Graph transition unchanged and add no States for buttons passed on the way?
 - Does a path through another Graph State use separate transitions with their own materializations?
 - Are steps ordered only through `previousStep`, with exactly one first step and no cycle?
@@ -195,7 +213,7 @@ Put concrete shortcut keys that are not exposed through the accessibility API in
 ## Current ED authoring and source scope
 
 Use the current canonical property names and matching vocabulary IRIs. Retired terms are not
-aliases. Prefer nested YAML-LD as the primary format (embedding `materializationSteps` under primary or fallback materializations while keeping `previousStep`, `stepLocator`, `materializationTransition`, `materializationStartLocator`, `materializationSourceState`, `materializationModality`, `materializationDirection`, and `stepMoveKind` as IRI references); accept flat or nested YAML-LD and JSON-LD under the same module
+aliases. Prefer nested YAML-LD as the primary format (embedding `materializationSteps` under canonical or fallback materializations while keeping `previousStep`, `stepLocator`, `materializationTransition`, `materializationStartLocator`, `materializationSourceLocator`, `materializationDestinationLocator`, `materializationSourceState`, `materializationModality`, `materializationDirection`, and `stepMoveKind` as IRI references); accept flat or nested YAML-LD and JSON-LD under the same module
 semantics. Do not change instance identity when changing serialization or filenames.
 
 Resolve imports against each source location independently of `@base`; ordinary node identities

@@ -164,7 +164,7 @@ test('flat and nested forms have the same domain data and effective membership i
   );
 });
 
-test('one primary materialization per transition supports fallback alternatives', async () => {
+test('canonical materializations support fallbacks with different modalities and start locators', async () => {
   const context = [
     coreContext,
     ED + 'graph.context.jsonld',
@@ -212,17 +212,37 @@ test('one primary materialization per transition supports fallback alternatives'
   });
   const dualTyped = make();
   dualTyped.nodes[2].type = ['TransitionMaterialization', 'FallbackTransitionMaterialization'];
+  const withStarts = (canonicalStart, fallbackStart) => {
+    const input = make();
+    input.nodes.push(
+      { id: 'urn:start-a', type: 'AccessibleLocator', role: 'button' },
+      { id: 'urn:start-b', type: 'AccessibleLocator', role: 'button' }
+    );
+    if (canonicalStart) input.nodes[1].materializationStartLocator = canonicalStart;
+    if (fallbackStart) {
+      input.nodes[2].materializationStartLocator = fallbackStart;
+      input.nodes[3].materializationStartLocator = fallbackStart;
+    }
+    return input;
+  };
 
   const outcomes = await validateShapesBatch(
     await Promise.all(
-      [valid, withoutFallback, orphanFallback, duplicatePrimary, dualTyped].map((input) =>
-        processClosure(input, { source })
-      )
+      [
+        valid,
+        withoutFallback,
+        orphanFallback,
+        duplicatePrimary,
+        dualTyped,
+        withStarts(undefined, 'urn:start-a'),
+        withStarts('urn:start-a'),
+        withStarts('urn:start-a', 'urn:start-b'),
+      ].map((input) => processClosure(input, { source }))
     )
   );
   assert.deepEqual(
     outcomes.map((result) => result.conforms),
-    [true, true, false, false, false],
+    [true, true, false, false, false, true, true, true],
     outcomes.map((result) => result.report).join('\n')
   );
   assert.match(outcomes[2].report, /requires a TransitionMaterialization/);
@@ -230,7 +250,7 @@ test('one primary materialization per transition supports fallback alternatives'
   assert.match(outcomes[4].report, /must not be both/);
 });
 
-test('AdjacentTransition has one primary per direction and matching fallbacks', async () => {
+test('AdjacentTransition canonical uniqueness and fallback correspondence distinguish directions', async () => {
   const make = () => {
     const input = nested();
     input['@context'] = [
@@ -251,7 +271,21 @@ test('AdjacentTransition has one primary per direction and matching fallbacks', 
     input.nodes.push(
       materialization('urn:forward', 'TransitionMaterialization', 'forward'),
       materialization('urn:backward', 'TransitionMaterialization', 'backward'),
-      materialization('urn:backward-fallback', 'FallbackTransitionMaterialization', 'backward')
+      {
+        ...materialization(
+          'urn:backward-fallback',
+          'FallbackTransitionMaterialization',
+          'backward'
+        ),
+        materializationModality: 'ujgobservability:pointer',
+        materializationStartLocator: 'urn:start',
+      },
+      {
+        ...materialization('urn:forward-fallback', 'FallbackTransitionMaterialization', 'forward'),
+        materializationModality: 'ujgobservability:pointer',
+        materializationStartLocator: 'urn:start',
+      },
+      { id: 'urn:start', type: 'AccessibleLocator', role: 'button' }
     );
     return input;
   };
@@ -262,9 +296,7 @@ test('AdjacentTransition has one primary per direction and matching fallbacks', 
   orphanDirection.nodes.splice(2, 1);
   const outcomes = await validateShapesBatch(
     await Promise.all(
-      [valid, duplicateDirection, orphanDirection].map((input) =>
-        processClosure(input, { source })
-      )
+      [valid, duplicateDirection, orphanDirection].map((input) => processClosure(input, { source }))
     )
   );
   assert.deepEqual(
@@ -274,6 +306,425 @@ test('AdjacentTransition has one primary per direction and matching fallbacks', 
   );
   assert.match(outcomes[1].report, /at most one TransitionMaterialization/);
   assert.match(outcomes[2].report, /same direction/);
+});
+
+test('canonical uniqueness distinguishes modality and start references in each direction', async () => {
+  const cases = [
+    {
+      name: 'different modalities',
+      second: { materializationModality: 'ujgobservability:pointer' },
+    },
+    {
+      name: 'different locator references with identical descriptions',
+      first: { materializationStartLocator: 'urn:start-a' },
+      second: { materializationStartLocator: 'urn:start-b' },
+    },
+    { name: 'omitted and declared start', second: { materializationStartLocator: 'urn:start-a' } },
+    { name: 'declared and omitted start', first: { materializationStartLocator: 'urn:start-a' } },
+    {
+      name: 'same declared start',
+      first: { materializationStartLocator: 'urn:start-a' },
+      second: { materializationStartLocator: 'urn:start-a' },
+      conforms: false,
+    },
+    { name: 'same omitted start', conforms: false },
+  ];
+  const inputs = [undefined, 'forward', 'backward'].flatMap((direction) =>
+    cases.map(({ name, first, second, conforms = true }) => {
+      const input = nested();
+      input['@context'] = [
+        ...graphContext,
+        ED + 'observability.context.jsonld',
+        ED + 'operability.context.jsonld',
+      ];
+      if (direction) input.nodes[0].transitions[0].type = 'AdjacentTransition';
+      input.nodes.push(
+        { id: 'urn:start-a', type: 'AccessibleLocator', role: 'button' },
+        { id: 'urn:start-b', type: 'AccessibleLocator', role: 'button' },
+        ...[first, second].map((properties, index) => ({
+          id: `urn:canonical:${index}`,
+          type: 'TransitionMaterialization',
+          materializationTransition: 'urn:continue',
+          materializationModality: 'ujgobservability:keyboard',
+          ...(direction && { materializationDirection: `ujgoperability:${direction}` }),
+          materializationSteps: [{ id: `urn:step:${index}`, type: 'ActivationStep' }],
+          ...properties,
+        }))
+      );
+      return { input, conforms, name: `${direction || 'Transition'}: ${name}` };
+    })
+  );
+  const otherTransition = structuredClone(inputs[5].input);
+  otherTransition.nodes[0].transitions.push({
+    id: 'urn:return',
+    type: 'Transition',
+    from: 'urn:pay',
+    to: 'urn:cart',
+  });
+  otherTransition.nodes.at(-1).materializationTransition = 'urn:return';
+  inputs.push({ input: otherTransition, conforms: true, name: 'different transition references' });
+
+  const outcomes = await validateShapesBatch(
+    await Promise.all(inputs.map(({ input }) => processClosure(input, { source })))
+  );
+  outcomes.forEach((result, index) => {
+    assert.equal(
+      result.conforms,
+      inputs[index].conforms,
+      `${inputs[index].name}\n${result.report}`
+    );
+    if (!inputs[index].conforms)
+      assert.match(result.report, /at most one TransitionMaterialization/);
+  });
+});
+
+test('canonical uniqueness and fallback correspondence compare source State references', async () => {
+  const make = (kind) => {
+    const input = nested();
+    input['@context'] = [
+      ...graphContext,
+      ED + 'observability.context.jsonld',
+      ED + 'operability.context.jsonld',
+    ];
+    const journey = input.nodes[0];
+    if (kind === 'entry') {
+      journey.transitions[0].id = 'urn:local-transition';
+      for (const state of journey.states) state.toEntryTransitions = ['urn:continue'];
+      input.nodes.push(
+        { id: 'urn:continue', type: 'OutgoingTransition', toEntry: 'urn:target-entry' },
+        {
+          id: 'urn:target-journey',
+          type: 'Journey',
+          label: 'Target',
+          entries: [{ id: 'urn:target-entry', type: 'JourneyEntry', state: 'urn:target' }],
+          defaultEntry: 'urn:target-entry',
+          states: [{ id: 'urn:target', type: 'State', label: 'Target' }],
+        }
+      );
+      return { input, states: ['urn:cart', 'urn:pay'] };
+    }
+    journey.states = journey.states.map((state) => ({
+      ...state,
+      type: 'CompositeState',
+      subjourneys: [
+        {
+          id: `${state.id}:journey`,
+          type: 'Journey',
+          label: `${state.label} details`,
+          entries: [{ id: `${state.id}:entry`, type: 'JourneyEntry', state: `${state.id}:a` }],
+          defaultEntry: `${state.id}:entry`,
+          states: ['a', 'b'].map((suffix) => ({
+            id: `${state.id}:${suffix}`,
+            type: 'State',
+            label: suffix,
+          })),
+          transitions: [
+            {
+              id: `${state.id}:transition`,
+              type: 'Transition',
+              from: `${state.id}:a`,
+              to: `${state.id}:b`,
+            },
+          ],
+        },
+      ],
+    }));
+    if (kind !== 'Transition') journey.transitions[0].type = 'AdjacentTransition';
+    const sourceState = kind === 'backward' ? 'urn:pay' : 'urn:cart';
+    return { input, states: [`${sourceState}:a`, `${sourceState}:b`] };
+  };
+  // Distinct references remain distinct even when the general materialization also applies.
+  const cases = [
+    { name: 'distinct canonical contexts', canonicals: [0, 1, undefined], conforms: true },
+    { name: 'duplicate canonical context', canonicals: [0, 0], conforms: false },
+    { name: 'matching fallback', canonicals: [0], fallback: 0, conforms: true },
+    { name: 'different source State', canonicals: [0], fallback: 1, conforms: false },
+    {
+      name: 'omitted canonical source State',
+      canonicals: [undefined],
+      fallback: 0,
+      conforms: false,
+    },
+    {
+      name: 'omitted fallback source State',
+      canonicals: [0],
+      fallback: undefined,
+      conforms: false,
+    },
+  ];
+  const inputs = ['entry', 'Transition', 'forward', 'backward'].flatMap((kind) =>
+    cases.map((scenario) => {
+      const { input, states } = make(kind);
+      const materialization = (id, type, state) => ({
+        id,
+        type,
+        materializationTransition: 'urn:continue',
+        materializationModality: 'ujgobservability:keyboard',
+        materializationSteps: [{ id: `${id}:step`, type: 'ActivationStep' }],
+        ...(state !== undefined && { materializationSourceState: states[state] }),
+        ...(['forward', 'backward'].includes(kind) && {
+          materializationDirection: `ujgoperability:${kind}`,
+        }),
+      });
+      input.nodes.push(
+        ...scenario.canonicals.map((state, index) =>
+          materialization(`urn:canonical:${index}`, 'TransitionMaterialization', state)
+        )
+      );
+      if ('fallback' in scenario)
+        input.nodes.push(
+          materialization('urn:fallback', 'FallbackTransitionMaterialization', scenario.fallback)
+        );
+      return { ...scenario, input, name: `${kind}: ${scenario.name}`, kind };
+    })
+  );
+  const outcomes = await validateShapesBatch(
+    await Promise.all(inputs.map(({ input }) => processClosure(input, { source })))
+  );
+  outcomes.forEach((result, index) => {
+    const scenario = inputs[index];
+    assert.equal(result.conforms, scenario.conforms, `${scenario.name}\n${result.report}`);
+    if (!scenario.conforms) {
+      assert.match(
+        result.report,
+        'fallback' in scenario
+          ? /requires a TransitionMaterialization/
+          : /at most one TransitionMaterialization/
+      );
+      if ('fallback' in scenario && ['forward', 'backward'].includes(scenario.kind)) {
+        assert.match(result.report, /same direction, materializationSourceState/);
+      }
+    }
+  });
+});
+
+test('canonical uniqueness and fallback correspondence include the endpoint locators', async () => {
+  const locator = (id) => ({ id, type: 'AccessibleLocator', role: 'tabpanel' });
+  const materialization = (id, type, source, destination, direction) => ({
+    id,
+    type,
+    materializationTransition: 'urn:continue',
+    materializationModality: 'ujgobservability:keyboard',
+    materializationSteps: [{ id: `${id}-step`, type: 'ActivationStep' }],
+    ...(source && { materializationSourceLocator: source }),
+    ...(destination && { materializationDestinationLocator: destination }),
+    ...(direction && { materializationDirection: `ujgoperability:${direction}` }),
+  });
+  const canonical = (id, ...rest) => materialization(id, 'TransitionMaterialization', ...rest);
+  const fallback = (id, ...rest) =>
+    materialization(id, 'FallbackTransitionMaterialization', ...rest);
+  const make = (materializations, transitionType = 'Transition') => {
+    const input = nested();
+    input['@context'] = [
+      coreContext,
+      ED + 'graph.context.jsonld',
+      ED + 'observability.context.jsonld',
+      ED + 'operability.context.jsonld',
+    ];
+    input.nodes[0].transitions[0].type = transitionType;
+    input.nodes.push(locator('urn:a'), locator('urn:b'), locator('urn:c'), ...materializations);
+    return input;
+  };
+
+  const inputs = [
+    // Each combination of references, including omitted ones, is its own canonical slot.
+    make([
+      canonical('urn:general'),
+      fallback('urn:general-fallback'),
+      canonical('urn:a-b', 'urn:a', 'urn:b'),
+      fallback('urn:a-b-fallback', 'urn:a', 'urn:b'),
+      canonical('urn:a-c', 'urn:a', 'urn:c'),
+      canonical('urn:a-any', 'urn:a'),
+      canonical('urn:any-b', undefined, 'urn:b'),
+    ]),
+    make([canonical('urn:one', 'urn:a', 'urn:b'), canonical('urn:two', 'urn:a', 'urn:b')]),
+    make([canonical('urn:one', 'urn:a'), canonical('urn:two', 'urn:a')]),
+    make([canonical('urn:general'), fallback('urn:restricted', 'urn:a', 'urn:b')]),
+    make([canonical('urn:restricted', 'urn:a', 'urn:b'), fallback('urn:general')]),
+    make([canonical('urn:source-only', 'urn:a'), fallback('urn:both', 'urn:a', 'urn:b')]),
+    make(
+      [
+        canonical('urn:forward', 'urn:a', 'urn:b', 'forward'),
+        canonical('urn:backward', undefined, undefined, 'backward'),
+        fallback('urn:wrong-direction', 'urn:a', 'urn:b', 'backward'),
+      ],
+      'AdjacentTransition'
+    ),
+  ];
+  const differentTransition = make([canonical('urn:primary'), fallback('urn:other-transition')]);
+  differentTransition.nodes[0].transitions.push({
+    id: 'urn:return',
+    type: 'Transition',
+    from: 'urn:pay',
+    to: 'urn:cart',
+  });
+  differentTransition.nodes.at(-1).materializationTransition = 'urn:return';
+  inputs.push(differentTransition);
+  const outcomes = await validateShapesBatch(
+    await Promise.all(inputs.map((input) => processClosure(input, { source })))
+  );
+  assert.deepEqual(
+    outcomes.map((result) => result.conforms),
+    [true, false, false, false, false, false, false, false],
+    outcomes.map((result) => result.report).join('\n')
+  );
+  for (const index of [1, 2])
+    assert.match(outcomes[index].report, /at most one TransitionMaterialization/);
+  for (const index of [3, 4, 5, 7])
+    assert.match(outcomes[index].report, /requires a TransitionMaterialization/);
+  assert.match(outcomes[6].report, /same direction/);
+});
+
+test('movements from or to a collection member require the matching endpoint locators', async () => {
+  const locator = (id) => ({ id, type: 'AccessibleLocator', role: 'tabpanel' });
+  const step = (id) => [{ id: `${id}-step`, type: 'ActivationStep' }];
+  // Vertices: #row is the member (a CompositeState with a nested journey); #list is not a member.
+  const make = (transition, endpoints = {}, extra = {}) => {
+    const id = 'urn:materialization';
+    const entryTransition = transition.type === 'InvokingTransition';
+    return {
+      '@context': [
+        coreContext,
+        ED + 'graph.context.jsonld',
+        ED + 'observability.context.jsonld',
+        ED + 'operability.context.jsonld',
+      ],
+      id: 'urn:document',
+      type: 'UJGDocument',
+      nodes: [
+        {
+          id: 'urn:journey',
+          type: 'Journey',
+          label: 'Mail',
+          entries: [{ id: 'urn:entry', type: 'JourneyEntry', state: 'urn:list' }],
+          defaultEntry: 'urn:entry',
+          states: [
+            {
+              id: 'urn:list',
+              type: 'State',
+              label: 'List',
+              ...(extra.listedByList && { toEntryTransitions: ['urn:move'] }),
+            },
+            'urn:row',
+          ],
+          transitions: [
+            {
+              id: 'urn:open-row',
+              type: 'Transition',
+              from: 'urn:list',
+              to: 'urn:row',
+              command: { id: 'urn:open-command', type: 'Command', label: 'Open row' },
+            },
+            ...(entryTransition || extra.member || extra.nested ? [] : ['urn:move']),
+          ],
+        },
+        {
+          id: 'urn:row',
+          type: 'CompositeState',
+          label: 'Row',
+          subjourneys: [
+            {
+              id: 'urn:row-journey',
+              type: 'Journey',
+              label: 'Row details',
+              entries: [{ id: 'urn:row-entry', type: 'JourneyEntry', state: 'urn:closed' }],
+              defaultEntry: 'urn:row-entry',
+              states: [
+                {
+                  id: 'urn:closed',
+                  type: 'State',
+                  label: 'Closed',
+                  ...(entryTransition && { toEntryTransitions: ['urn:move'] }),
+                },
+                { id: 'urn:open', type: 'State', label: 'Open' },
+              ],
+              transitions: [
+                { id: 'urn:expand', type: 'Transition', from: 'urn:closed', to: 'urn:open' },
+                ...(extra.nested ? ['urn:move'] : []),
+              ],
+            },
+          ],
+        },
+        {
+          id: 'urn:rows',
+          type: 'StateCollection',
+          label: 'Rows',
+          memberState: 'urn:row',
+          memberTransitions: [
+            { id: 'urn:neighbors', type: 'AdjacentTransition', from: 'urn:row', to: 'urn:row' },
+            ...(extra.member ? ['urn:move'] : []),
+          ],
+        },
+        {
+          id: 'urn:help-journey',
+          type: 'Journey',
+          label: 'Help',
+          entries: [{ id: 'urn:help-entry', type: 'JourneyEntry', state: 'urn:help' }],
+          defaultEntry: 'urn:help-entry',
+          states: [{ id: 'urn:help', type: 'State', label: 'Help' }],
+          exits: [{ id: 'urn:help-exit', type: 'JourneyExit', label: 'Closed' }],
+          transitions: [
+            { id: 'urn:close', type: 'Transition', from: 'urn:help', to: 'urn:help-exit' },
+          ],
+        },
+        { id: 'urn:move', ...transition },
+        locator('urn:a'),
+        locator('urn:b'),
+        {
+          id,
+          type: 'TransitionMaterialization',
+          materializationTransition: 'urn:move',
+          materializationModality: 'ujgobservability:keyboard',
+          materializationSteps: step(id),
+          ...(endpoints.source && { materializationSourceLocator: 'urn:a' }),
+          ...(endpoints.destination && { materializationDestinationLocator: 'urn:b' }),
+          ...(endpoints.direction && {
+            materializationDirection: `ujgoperability:${endpoints.direction}`,
+          }),
+          ...(endpoints.sourceState && { materializationSourceState: endpoints.sourceState }),
+        },
+      ],
+    };
+  };
+  const transition = (from, to) => ({ type: 'Transition', from, to });
+  const neighbors = (from, to) => ({ type: 'AdjacentTransition', from, to });
+  const invoke = { type: 'InvokingTransition', toEntry: 'urn:help-entry' };
+  const both = { source: true, destination: true };
+  const member = { member: true };
+
+  const cases = [
+    // Member movement: both ends are members.
+    [true, make(neighbors('urn:row', 'urn:row'), { ...both, direction: 'forward' }, member)],
+    [false, make(neighbors('urn:row', 'urn:row'), { source: true, direction: 'forward' }, member)],
+    [
+      false,
+      make(neighbors('urn:row', 'urn:row'), { destination: true, direction: 'backward' }, member),
+    ],
+    // Entering needs the destination, leaving needs the source.
+    [true, make(transition('urn:list', 'urn:row'), { destination: true })],
+    [false, make(transition('urn:list', 'urn:row'), { source: true })],
+    [true, make(transition('urn:row', 'urn:list'), { source: true })],
+    [false, make(transition('urn:row', 'urn:list'), { destination: true })],
+    // Direction decides which vertex is the source.
+    [true, make(neighbors('urn:row', 'urn:list'), { destination: true, direction: 'backward' })],
+    [false, make(neighbors('urn:row', 'urn:list'), { source: true, direction: 'backward' })],
+    // Movement inside a composite member depends on the member.
+    [true, make(transition('urn:closed', 'urn:open'), both, { nested: true })],
+    [false, make(transition('urn:closed', 'urn:open'), {}, { nested: true })],
+    // Entry transitions start at the listing State, or at the named source State.
+    [true, make(invoke, { source: true })],
+    [false, make(invoke)],
+    [false, make(invoke, {}, { listedByList: true })],
+    [true, make(invoke, { sourceState: 'urn:list' }, { listedByList: true })],
+  ];
+  const outcomes = await validateShapesBatch(
+    await Promise.all(cases.map(([, input]) => processClosure(input, { source })))
+  );
+  assert.deepEqual(
+    outcomes.map((result) => result.conforms),
+    cases.map(([expected]) => expected),
+    outcomes.map((result, index) => `${index}: ${result.report}`).join('\n')
+  );
 });
 
 test('reference-only roots, index metadata, and opaque JSON never create membership', async () => {

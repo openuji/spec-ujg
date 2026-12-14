@@ -5,8 +5,9 @@ modality.
 
 Take two States with a Transition between them: "Home selected" and "Drafts selected", connected by
 "Select Drafts". With a keyboard, the user moves focus over a few buttons, reaches the Drafts tab,
-and activates it. That is the transition's [=TransitionMaterialization=]. A pointer click or a
-shortcut can be described by a [=FallbackTransitionMaterialization=]. Each move past a button is one of its
+and activates it. If that is how the transition is meant to be taken, it is the canonical
+[=TransitionMaterialization=]. A pointer click or a shortcut can be described by a
+[=FallbackTransitionMaterialization=]. Each move past a button is one of its
 [=Materialization step|steps=], and so is the final activation.
 
 Operability depends on [[UJG Graph]] for the transitions it describes, on [[UJG Surface]] for the
@@ -15,7 +16,7 @@ the locators that name the objects a step reaches. Observability is a second-lev
 Operability is a third-level module. Graph does not depend on Operability: a transition without a
 materialization is complete.
 
-Surface gives Graph nodes a visible materialization. A primary or fallback materialization describes how a
+Surface gives Graph nodes a visible materialization. A canonical or fallback materialization describes how a
 transition is performed. Operability references Graph transitions directly because no lower-level
 module covers them: a [=Surface=] never references a transition, and Observability attaches only to
 Surfaces.
@@ -30,8 +31,9 @@ text, or changing a value, as part of a transition is outside this version.
 
 ## Terminology
 
-- <dfn>TransitionMaterialization</dfn>: The primary described way to perform one Graph transition through one input modality.
-- <dfn>FallbackTransitionMaterialization</dfn>: An alternative described way to perform the same Graph transition.
+- <dfn>TransitionMaterialization</dfn>: The canonical materialization: the intended interaction for taking one
+  Graph transition, through one input modality.
+- <dfn>FallbackTransitionMaterialization</dfn>: An alternative interaction for taking the same Graph transition.
 - <dfn>Materialization step</dfn>: One action of the user within a [=TransitionMaterialization=] or [=FallbackTransitionMaterialization=]: a
   [=MoveStep=], an [=ActivationStep=], or a [=ShortcutStep=].
 - <dfn>MoveStep</dfn>: A materialization step in which the user moves to another object, such as the
@@ -45,29 +47,43 @@ text, or changing a value, as part of a transition is outside this version.
 - <dfn>MoveKind</dfn>: A platform-neutral kind of move that does not move focus, such as moving the
   pointer onto an object or moving the view by a page.
 - <dfn>MaterializationDirection</dfn>: Which of the two movements of an [=AdjacentTransition=] a
-  primary or fallback materialization performs.
+  canonical or fallback materialization performs.
 - <dfn>Platform adapter</dfn>: The part of a consumer, such as a [=Synthetic Runner=], that turns
   materialization steps into the gestures of one platform and input modality, for example key
   presses in a browser.
-- <dfn>Performable materialization</dfn>: A primary or fallback materialization whose every step can be
+- <dfn>Performable materialization</dfn>: A canonical or fallback materialization whose every step can be
   performed without guessing a detail it leaves out.
 
 ## TransitionMaterialization {data-cop-concept="transition-materialization"}
 
-The primary [=TransitionMaterialization=] references the transition it performs with
-`materializationTransition`, the input modality it uses with `materializationModality`, and its
-steps with `materializationSteps`. The transition can be a [=Transition=], an
-[=AdjacentTransition=], an [=OutgoingTransition=], an [=InvokingTransition=], or a
-[=CompositionTransition=]. At most one primary
-materialization may reference a Graph transition, except that an AdjacentTransition may have one
-primary for each direction. Zero or more [=FallbackTransitionMaterialization|fallback materializations=]
-may reference the same transition and direction, and each requires a primary there. They use the same properties and
-step rules, and may use a different input modality. The model does not prescribe when tooling uses
-the primary or a fallback.
+A [=TransitionMaterialization=] is a canonical materialization: the interaction that is intended for
+taking its transition. A [=FallbackTransitionMaterialization=] describes an alternative
+interaction. For "Select Drafts", the canonical materialization can be the keyboard path, with the
+pointer click and the shortcut as fallbacks. The canonical materialization states intent, so it stays
+canonical when the actual product does not behave that way. Performing it then shows the failure.
+
+Both reference the transition with `materializationTransition`, the input modality with
+`materializationModality`, and the steps with `materializationSteps`. The transition can be a
+[=Transition=], an [=AdjacentTransition=], an [=OutgoingTransition=], an [=InvokingTransition=], or a
+[=CompositionTransition=]. Both follow the same step rules, and a fallback may use a different input
+modality or starting object. The model does not prescribe when tooling uses a fallback. A
+materialization means the same whether a person wrote it or a tool generated it. Materialization
+generation, storage, policy configuration, selection strategies, and compatibility checking are
+left to consumers.
 
 Where the user starts matters for the steps. `materializationStartLocator` can name the object
 the user is at before the first step, such as the Inbox tab right after Inbox was selected. When it
 is omitted, the start is not described.
+
+The States of a [=StateCollection=] describe many members at once, so a State alone does not say
+which member a movement starts from or reaches. `materializationSourceLocator` names the
+representation the movement starts from, and `materializationDestinationLocator` the one it reaches,
+each including the [=Collection member|collection member=] around it. In a carousel, getting from the
+first slide to the second is therefore one materialization, and getting from the second to the third
+is another, which can take different steps. Where no member is involved, the Graph endpoint
+identifies the experience, and the locator can be left out. The start locator says where the user's
+interaction begins, while the endpoint locators say which concrete movement the materialization is
+for.
 
 A [=Transition=] starts at its `from` vertex, so its steps happen there. An
 [=Entry transition|entry transition=] has no `from`: every [=State=]
@@ -86,7 +102,19 @@ parent `fromExit` reactions to those outcomes.
 <spec-statement>
 1. A [=TransitionMaterialization=] or [=FallbackTransitionMaterialization=] describes one way to take its transition through its input
    modality: the user performs its steps one after another, and the last step takes the transition.
-2. A Graph transition **MAY** have at most one [=TransitionMaterialization=], except an [=AdjacentTransition=] **MAY** have at most one for each direction. Each [=FallbackTransitionMaterialization=] **MUST** reference a Graph transition with a primary TransitionMaterialization, in the same direction for an AdjacentTransition; any number of fallbacks **MAY** reference it.
+2. A movement context is identified by `materializationTransition`, `materializationDirection`
+   where applicable, `materializationSourceState`, `materializationSourceLocator`, and
+   `materializationDestinationLocator`. For each materialized movement context, there **MUST** be
+   exactly one canonical [=TransitionMaterialization=] per represented combination of
+   `materializationModality` and `materializationStartLocator`. A
+   [=FallbackTransitionMaterialization=] **MUST** correspond to a canonical materialization of the
+   same movement context. Its modality and start locator **MAY** differ without requiring a separate
+   canonical materialization with those references. A movement context **MAY** have any number of
+   fallback materializations. Uniqueness and correspondence compare property references; an omitted
+   reference compares equal only to another omitted reference. These comparisons do not change
+   applicability semantics. The canonical materialization describes intended interaction behavior
+   independently of whether that behavior works in the actual environment. Consumers **MUST NOT**
+   silently choose between multiple applicable canonical materializations.
 3. A materialization does not change its transition. Graph meaning never depends on
    Operability, and a transition without a materialization is complete.
 4. Materialization steps stay below Graph. The steps before the last one take no Graph edge.
@@ -94,9 +122,13 @@ parent `fromExit` reactions to those outcomes.
    own transition with its own materialization, not as steps of one materialization. In a tab list
    whose selection follows focus, for example, moving from the Home tab to the Drafts tab passes
    through the Inbox tab and so takes two transitions.
-6. One materialization of a [=Member transition|member transition=] serves every
-   [=Collection member|member=] of its [=StateCollection=]. Its locators name the kind of object, and
-   the concrete object is known only when the step happens.
+6. A materialization **MAY** be general, or restricted to concrete source and destination
+   representations. Endpoint locators **MUST** be provided wherever the source or destination depends
+   on a concrete [=Collection member|collection member=]: every movement from a member, or from inside
+   one, names its source, and every movement to a member, or into one, names its destination.
+   Otherwise, the Graph endpoint is sufficient to identify the experience. Endpoint locators
+   **MUST NOT** establish Graph relationships, membership, adjacency, ownership, or destination
+   selection.
 7. When the materialized transition has a `command`, the object that its last step reaches or
    acts on **SHOULD** be one that an [=ObservationBinding=] recognizes for a [=Surface=] of that
    [=Command=]. A transition without a Command can still be materialized.
@@ -128,6 +160,8 @@ classDiagram
     materializationStartLocator
     materializationSourceState
     materializationDirection
+    materializationSourceLocator
+    materializationDestinationLocator
   }
   class FallbackTransitionMaterialization {
     id
@@ -137,6 +171,8 @@ classDiagram
     materializationStartLocator
     materializationSourceState
     materializationDirection
+    materializationSourceLocator
+    materializationDestinationLocator
   }
   TransitionMaterialization --> Transition : materializationTransition
   TransitionMaterialization --> AdjacentTransition : materializationTransition
@@ -151,6 +187,10 @@ classDiagram
   TransitionMaterialization --> CustomLocator : materializationStartLocator
   TransitionMaterialization --> State : materializationSourceState
   TransitionMaterialization --> MaterializationDirection : materializationDirection
+  TransitionMaterialization --> AccessibleLocator : materializationSourceLocator
+  TransitionMaterialization --> CustomLocator : materializationSourceLocator
+  TransitionMaterialization --> AccessibleLocator : materializationDestinationLocator
+  TransitionMaterialization --> CustomLocator : materializationDestinationLocator
   FallbackTransitionMaterialization --> Transition : materializationTransition
   FallbackTransitionMaterialization --> AdjacentTransition : materializationTransition
   FallbackTransitionMaterialization --> OutgoingTransition : materializationTransition
@@ -164,6 +204,10 @@ classDiagram
   FallbackTransitionMaterialization --> CustomLocator : materializationStartLocator
   FallbackTransitionMaterialization --> State : materializationSourceState
   FallbackTransitionMaterialization --> MaterializationDirection : materializationDirection
+  FallbackTransitionMaterialization --> AccessibleLocator : materializationSourceLocator
+  FallbackTransitionMaterialization --> CustomLocator : materializationSourceLocator
+  FallbackTransitionMaterialization --> AccessibleLocator : materializationDestinationLocator
+  FallbackTransitionMaterialization --> CustomLocator : materializationDestinationLocator
 ```
 
 Example node:
@@ -338,7 +382,13 @@ AdjacentTransition has exactly two movements, so there are exactly two
    [=Member transition|member=] AdjacentTransition, it moves to the neighboring member after the
    border.
 2. `ujgoperability:backward` moves the other way.
-3. Each direction can have one primary materialization and any number of fallbacks for that direction.
+3. `materializationSourceLocator` and `materializationDestinationLocator` follow the movement, not
+   `from` and `to`. For `ujgoperability:backward`, the source is therefore on the `to` side.
+4. Each direction has its own movement contexts, distinguished by `materializationSourceState` and
+   the endpoint locator references. Within each context, canonical materializations are unique by
+   `materializationModality` and `materializationStartLocator`. A fallback **MUST** correspond to a
+   canonical of the same context and direction, but its modality and start locator **MAY** differ
+   without requiring a separate canonical with those references.
 </spec-statement>
 
 ```mermaid
@@ -353,8 +403,8 @@ classDiagram
 A [=Synthetic Runner=] can perform a materialization to check that a transition works through an
 input modality. It performs each step with its [=Platform adapter=] and checks along the way that
 the user is where the steps say. This section says what such a runner must do. Which
-materializations a runner performs, and how it reports results, is up to the runner; it can name a
-materialization by its IRI.
+materializations a runner performs, and how it reports results within the rules below, is up to the
+runner; it can name a materialization by its IRI.
 
 A materialization can leave details out and still describe a way of acting, which is enough to
 document it. To perform it, a runner needs every step to be determined. A materialization is
@@ -373,21 +423,23 @@ An [=ActivationStep=] acts on the object the user is at, so it needs nothing mor
 <spec-statement>
 1. Before the first step, a [=Synthetic Runner=] that performs a materialization **MUST** check that
    the user is at the object `materializationStartLocator` names, when it names one.
-2. Before a [=MoveStep=] with `ujgoperability:pointAt`, the runner **MUST** check that the step's
+2. Before performing a materialization, the runner **MUST** verify the concrete source that
+   `materializationSourceLocator` names, when it names one.
+3. Before a [=MoveStep=] with `ujgoperability:pointAt`, the runner **MUST** check that the step's
    locator matches exactly one object. When it matches several, the runner **MUST NOT** choose one,
    and the materialization cannot be performed there.
-3. After each MoveStep, the runner **MUST** check that the move happened: focus or the pointer is at
+4. After each MoveStep, the runner **MUST** check that the move happened: focus or the pointer is at
    a different object, or the view shows a different page. When the step names an object, the
    runner **MUST** also check that what the step reached matches the step's locator. With a
    keyboard, the user is at the object that has focus.
-4. Before each [=ActivationStep=] that names an object, the runner **MUST** check that the user is at
+5. Before each [=ActivationStep=] that names an object, the runner **MUST** check that the user is at
    an object that matches the step's locator.
-5. When a check fails, the materialization has failed, even if the transition happens afterwards.
-6. The runner **MUST NOT** place focus on an object programmatically. The steps describe what the
+6. When a check fails, the materialization has failed, even if the transition happens afterwards.
+7. The runner **MUST NOT** place focus on an object programmatically. The steps describe what the
    user does, and placing focus for them would hide a defect that the steps are meant to reveal.
-7. The runner **MUST NOT** fill in a detail that a step leaves out. It does not perform a
+8. The runner **MUST NOT** fill in a detail that a step leaves out. It does not perform a
    materialization that is not [=Performable materialization|performable=].
-8. After the last step, the runner **MUST** check that the materialized transition was taken: that
+9. After the last step, the runner **MUST** check that the materialized transition was taken: that
    the user reached its destination. How the runner recognizes the destination is up to the runner,
    for example through an [=ObservationBinding=] for a [=Surface=] of the destination State.
    When the transition reaches a [=JourneyExit=] of a Journey entered through an
@@ -397,16 +449,22 @@ An [=ActivationStep=] acts on the object the user is at, so it needs nothing mor
    remain current. For a keyboard materialization of an invocation return, the runner **MUST** then
    check that focus is inside an object that a binding for the retained source State's Surface
    recognizes.
-9. Every activation gesture of the platform performs an ActivationStep, so choosing one is not
-   filling in a detail. Performing the step with one gesture shows nothing about the others; to
-   check several, the runner performs the step once with each.
-10. A materialization works when every check passes, including the check that the transition was
+10. After performing a materialization, the runner **MUST** verify the concrete destination that
+    `materializationDestinationLocator` names, when it names one.
+11. Missing or ambiguous endpoint recognition **MUST NOT** establish successful verification. The
+    endpoint checks add to the step, destination, and lifecycle checks; they replace none of them.
+12. Every activation gesture of the platform performs an ActivationStep, so choosing one is not
+    filling in a detail. Performing the step with one gesture shows nothing about the others; to
+    check several, the runner performs the step once with each.
+13. A materialization works when every check passes, including the check that the transition was
     taken. Each materialization is its own claim: one that works shows nothing about the others,
     even those through the same modality.
+14. Canonical and fallback materializations **MUST** be evaluated independently. Successful fallback
+    execution **MUST NOT** replace or conceal a canonical failure.
 </spec-statement>
 
-A runner can report the result for each materialization it performs. How tooling uses those results
-is outside Operability.
+A runner can report the result for each materialization it performs. How else tooling uses those
+results is outside Operability.
 
 ## Normative Artifacts
 
@@ -472,7 +530,7 @@ names the Drafts tab, and the shortcut step names the tab that exposes the short
 ./examples/example-03.yamlld
 ```
 
-The keyboard path is the primary materialization. The pointer and shortcut paths are fallbacks.
+The keyboard path is the canonical materialization. The pointer and shortcut paths are fallbacks.
 
 ### Selection Follows Focus Example
 
@@ -482,7 +540,7 @@ Drafts then passes through Inbox, which is a State of its own. The Graph has two
 whose last step is a MoveStep. The second one starts at the Inbox tab.
 
 The Home → Drafts transition keeps its pointer and shortcut paths from the previous
-example, with the pointer path as its primary materialization and the shortcut as a fallback.
+example, with the pointer path as its canonical materialization and the shortcut as a fallback.
 It has no keyboard focus path in this tab list: a keyboard user cannot reach Drafts
 from Home without passing Inbox, so those steps would pass through another State.
 
@@ -490,7 +548,7 @@ To turn the previous example into this one:
 
 - remove `urn:materialization:select-drafts:keyboard` and its five steps;
 - change `urn:materialization:select-drafts:pointer` from a FallbackTransitionMaterialization to
-  the primary TransitionMaterialization;
+  the canonical TransitionMaterialization;
 - replace the `urn:journey:mail` node with the one below, which lists the new State and Transitions;
 - add the other nodes below.
 
@@ -503,17 +561,30 @@ To turn the previous example into this one:
 A carousel shows one slide at a time, and a tab list lets the user pick a slide. Each slide is a
 [=Collection member|member=] of a [=StateCollection=], and a member [=AdjacentTransition=] connects
 neighboring slides. By keyboard, the user moves focus onto the slide tab list and then to the next
-or previous tab, which shows the neighboring slide. The adjacency gets one materialization for each
-direction.
+or previous tab, which shows the neighboring slide.
+
+The Graph has one "Slide" State and one adjacency, so it does not say which slides a crossing
+connects. Each materialization therefore names the slide it starts from and the slide it reaches. The
+example describes the two crossings between the first two slides, "Summer sale" and "New arrivals".
 
 ```ujg-example
 ./examples/example-01.yamlld
 ```
 
-One pair of materializations serves every slide. The slide tab locator names any tab in the slide
-tab list, and which tab the user reaches is known only when the step happens.
+A pointer fallback for the crossing from "Summer sale" to "New arrivals" would point at the "New
+arrivals" tab with `ujgoperability:pointAt` and then activate it. Its step locator has to name that
+one tab: a locator that matches every tab leaves a runner with no way to choose, so the
+materialization would document the interaction without being performable. A pointer user can also
+swipe: a pointer fallback with one MoveStep using `ujgoperability:nextPage` is performable.
 
-A pointer materialization of the same adjacency would point at a slide tab with
-`ujgoperability:pointAt`. The slide tab locator matches every tab, so a runner could not choose one,
-and such a materialization documents the interaction without being performable. A pointer user can
-also swipe: a pointer materialization with one MoveStep using `ujgoperability:nextPage` is performable.
+#### Different Crossings
+
+A third slide, "Gift cards", is reached from "New arrivals" by a button on that slide. This crossing
+is meant to be taken differently: its canonical materialization activates the "See gift cards" button,
+and the path through the slide tab list is a fallback. If the button does nothing, the crossing fails
+its canonical materialization, even though the fallback works. Add these nodes to the previous
+example; the crossing back from "Gift cards" is left undescribed.
+
+```ujg-example
+./examples/example-06.yamlld
+```
