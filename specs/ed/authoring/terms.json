@@ -58,6 +58,12 @@
     },
     {
       "module": "graph",
+      "term": "emptyState",
+      "iri": "https://ujg.specs.openuji.org/ed/ns/graph#emptyState",
+      "coercion": "@id"
+    },
+    {
+      "module": "graph",
       "term": "entries",
       "iri": "https://ujg.specs.openuji.org/ed/ns/graph#entries",
       "coercion": "@id",
@@ -101,7 +107,10 @@
       "module": "graph",
       "term": "memberState",
       "iri": "https://ujg.specs.openuji.org/ed/ns/graph#memberState",
-      "coercion": "@id"
+      "coercion": "@id",
+      "container": [
+        "@set"
+      ]
     },
     {
       "module": "graph",

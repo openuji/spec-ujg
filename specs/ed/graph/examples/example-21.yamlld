@@ -1,0 +1,47 @@
+- type: Journey
+  id: urn:ujg:journey:folder-contents
+  label: Folder contents
+  defaultEntry: urn:ujg:entry:folder-contents
+  entries:
+    - urn:ujg:entry:folder-contents
+  states:
+    - urn:ujg:state:file-row
+    - urn:ujg:state:folder-row
+- type: JourneyEntry
+  id: urn:ujg:entry:folder-contents
+  state: urn:ujg:collection:folder-contents
+- type: State
+  id: urn:ujg:state:file-row
+  label: File row
+  toEntryTransitions:
+    - urn:ujg:ot:open-file
+- type: State
+  id: urn:ujg:state:folder-row
+  label: Folder row
+  toEntryTransitions:
+    - urn:ujg:ot:open-folder
+- type: StateCollection
+  id: urn:ujg:collection:folder-contents
+  label: Folder contents
+  memberState:
+    - urn:ujg:state:file-row
+    - urn:ujg:state:folder-row
+  memberTransitions:
+    - urn:ujg:adjacent:adjacent-rows
+- type: AdjacentTransition
+  id: urn:ujg:adjacent:adjacent-rows
+  from: urn:ujg:collection:folder-contents
+  to: urn:ujg:collection:folder-contents
+- type: OutgoingTransition
+  id: urn:ujg:ot:open-file
+  label: Open file
+  toEntry: urn:ujg:entry:file-preview
+  command: urn:ujg:command:open
+- type: OutgoingTransition
+  id: urn:ujg:ot:open-folder
+  label: Open folder
+  toEntry: urn:ujg:entry:folder-contents
+  command: urn:ujg:command:open
+- type: Command
+  id: urn:ujg:command:open
+  label: Open

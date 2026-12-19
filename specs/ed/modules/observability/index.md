@@ -372,7 +372,7 @@ recognize a qualifying member.
 
 `locators` is the same Observability property used by `ObservationBinding`. For a given member of
 `collection`, every locator must match within that member's recognized representation in the current
-occurrence of the Journey containing the collection's `memberState`. Different locators may match
+occurrence of the Journey that owns the collection's member States. Different locators may match
 different objects within that one member's representation. A match for another member or another
 Journey occurrence does not satisfy the condition for this member. The applicable observation
 adapter evaluates locators; this specification defines no platform-specific matching operation.
@@ -526,7 +526,7 @@ the SHACL shape.
    possible.
 16. **Member-specific predicate:** A consumer MUST NOT treat a member as satisfying an
     ObservableCondition unless all of its locators match within that member's recognized
-    representation in the current occurrence of the Journey containing `collection.memberState`. The
+    representation in the current occurrence of the Journey that owns the member States of `collection`. The
     locators MAY match different objects within that representation. A match for another member or
     Journey occurrence MUST NOT establish satisfaction for the current member.
 17. **Unknown satisfaction:** When no current member of `collection` is identified, or required

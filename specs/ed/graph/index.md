@@ -16,6 +16,7 @@ This specification defines the semantics of the Graph vocabulary. Structural con
 - <dfn>Co-present</dfn>: Parts of an experience that the user can perceive and interact with together within the same experience frame.
 - <dfn>Collection member</dfn>: An individual part of an experience represented by a [=StateCollection=], such as a row in a list.
 - <dfn>Member transition</dfn>: A transition describing movement between [=Collection member|members=] of the same [=StateCollection=].
+- <dfn>Empty State</dfn>: The [=State=] or [=CompositeState=] that a [=StateCollection=] names through `emptyState` to represent the experience of the collection having no members.
 
 ---
 
@@ -23,7 +24,7 @@ This specification defines the semantics of the Graph vocabulary. Structural con
 
 States describe the points a user can encounter within a [=Journey=].
 
-A [=State=] describes an individual point in an experience. A [=CompositeState=] describes a point containing child Journeys. A [=StateCollection=] allows the same state model to represent repeated parts of an experience.
+A [=State=] describes an individual point in an experience. A [=CompositeState=] describes a point containing child Journeys. A [=StateCollection=] allows one or more state models to represent repeated parts of an experience.
 
 ```mermaid
 classDiagram
@@ -46,6 +47,7 @@ classDiagram
     id
     label
     memberState
+    emptyState
     memberTransitions
   }
   class Transition
@@ -54,8 +56,8 @@ classDiagram
   Journey --> State : states
   Journey --> CompositeState : states
   CompositeState --> Journey : subjourneys
-  StateCollection --> State : memberState
-  StateCollection --> CompositeState : memberState
+  StateCollection --> State : memberState / emptyState
+  StateCollection --> CompositeState : memberState / emptyState
   StateCollection --> Transition : memberTransitions
   StateCollection --> AdjacentTransition : memberTransitions
 ```
@@ -124,25 +126,72 @@ A modal child Journey exporting separate saved and dismissed exits, with parent 
 
 ### StateCollection {data-cop-concept="state-collection"}
 
-A <dfn>StateCollection</dfn> describes repeated parts of an experience that share the same state model, such as list rows, feed cards, or carousel slides.
+A <dfn>StateCollection</dfn> describes repeated parts of an experience that are related through shared relationships, such as list rows, feed cards, or carousel slides.
 
-The `memberState` describes what each [=Collection member|member=] offers. The `memberTransitions` describe movement between members.
+The `memberState` values describe what each [=Collection member|member=] offers. Each member is represented by exactly one of the declared member States. The `memberTransitions` describe movement between members.
+
+A collection groups parts through shared relationships, not necessarily identical behavior. A folder listing can contain file rows and folder rows that are adjacent to one another while each offers its own Open transition.
 
 Members behave independently. A transition taken at one member does not affect another unless an effect explicitly describes that change.
 
+#### Member States
+
+A collection **MAY** declare several `memberState` values, each a [=State=] or [=CompositeState=]. A collection declaring one `memberState` describes a homogeneous collection.
+
+All member States **MUST** belong to the same [=Journey=], which owns the collection. A State **MUST NOT** be a member State of more than one collection.
+
+The local transitions and [=Entry transition|entry transitions=] of each member State remain independent of the other member States.
+
 #### Movement within a collection
 
-A [=Journey=]'s [=Transition=] from the member State to itself leaves and re-enters the current member.
+A [=Journey=]'s [=Transition=] from a member State to itself leaves and re-enters the current member.
 
 A [=Member transition|member transition=] instead leaves the current member and enters another member of the same collection. The particular members involved are determined when the movement occurs.
 
-Entering a collection from another [=Local vertex|local vertex=] enters one of its members. Leaving it for another vertex leaves the collection. An [=InvokingTransition=] activated at a member retains that member and resumes it on completion.
+A member transition declared for several member States names the collection itself as both `from` and `to`. It applies across all member States without enumerating each combination of source and destination type, and it **MUST NOT** be reinterpreted per member State. A collection with exactly one member State **MAY** instead name that State as both `from` and `to`.
+
+A transition naming a collection as `from` or `to` **MUST** be declared in that collection's `memberTransitions` and **MUST NOT** be listed in a Journey's `transitions`. Any `toEntry` or `fromExit` of a shared member transition **MUST** be structurally valid for every member State, which therefore **MUST** each be a [=CompositeState=].
 
 Membership alone **MUST NOT** imply order, adjacency, progression, synchronization, or priority.
 
+```ujg-example
+./examples/example-21.yamlld
+```
+
+#### Entering a collection
+
+A [=JourneyEntry=] **MAY** name a [=StateCollection=] as its `state`. A [=Transition=] listed in a Journey's `transitions` **MUST NOT** name a collection as its `to`; a collection is entered as a whole only through such an entry, for example selected by an [=OutgoingTransition=] or [=InvokingTransition=].
+
+Entering a collection as a whole establishes either:
+
+- A concrete member, represented by one of its declared member States.
+- Its [=Empty state|empty State=], when one is declared and the collection is empty.
+
+If neither can be established, the entry remains unresolved. The collection itself never becomes an active [=State occurrence|State occurrence=].
+
+Explicitly targeting a member State through `state` or `toEntry` **MUST NOT** silently resolve to another member State or to the empty State.
+
+The entry's selecting transition determines whether a new occurrence is created or an existing one is retained, as for any [=JourneyEntry=]. Leaving a member State for another vertex leaves the collection. An [=InvokingTransition=] activated at a member retains that member and resumes it on completion.
+
+#### Empty State
+
+A collection **MAY** declare an `emptyState`: a [=State=] or [=CompositeState=] of the owning Journey that represents the experience of an empty collection.
+
+The empty State **MUST NOT** be a member State of any collection and **MUST NOT** be the empty State of another collection. It takes part in no member transition. It **MAY** expose its own commands and transitions.
+
+An empty State can only be established when the represented collection is empty. Unknown or unresolved contents **MUST NOT** be interpreted as emptiness.
+
+Emptiness concerns the represented experience, not necessarily the underlying application data. An empty search result can represent an empty collection even when its source contains records.
+
+Graph does not define how collection contents or emptiness are determined.
+
+```ujg-example
+./examples/example-22.yamlld
+```
+
 #### Composite members
 
-When the member State is a [=CompositeState=], each member has its own child Journey occurrences.
+When a member State is a [=CompositeState=], each member has its own child Journey occurrences.
 
 Movement between members follows the ordinary entry and exit semantics of [=CompositeState=]. A member [=Transition=] can reference a child exit through `fromExit` and select a child entry through `toEntry`.
 
@@ -150,9 +199,9 @@ Members belong to a particular occurrence of the enclosing [=Journey=]. Movement
 
 #### Modeling repeated experiences
 
-Producers **SHOULD** use a [=StateCollection=] when several parts of an experience offer the same behavior and the user can move between them.
+Producers **SHOULD** use a [=StateCollection=] when several parts of an experience are related through shared movement and the user can move between them.
 
-Parts that behave differently **SHOULD** be modeled separately.
+Parts that share nothing but a name **SHOULD** be modeled separately.
 
 Different destinations do not necessarily imply different behavior. For example, each search result may offer the same Open command while entering a different Journey through an [=EntrySelector=].
 
@@ -368,6 +417,10 @@ When cancellation starts from departure from the retained source, the invoked Jo
 
 Cancellation **MUST NOT** resume the retained source, and Consumers **MUST NOT** infer a return.
 
+Cancellation is a structural term. It describes abandonment of the retained return relationship and does not imply that the user's intended operation was cancelled. An invoked Journey can complete the operation it was started for and still leave through an [=OutgoingTransition=].
+
+When such an [=OutgoingTransition=] selects an entry of a containing Journey, that entry re-establishes the containing composite experience with fresh occurrences of its child Journeys and collections, even when the user remains on the same page. Graph defines no re-entry beyond the one the selected entry establishes, and no sibling synchronization or collection invalidation.
+
 A sibling child Journey reaching an exit does not itself leave the source or cancel the invocation.
 
 Graph does not define invocation identifiers or runtime association mechanisms.
@@ -375,6 +428,14 @@ Graph does not define invocation identifiers or runtime association mechanisms.
 ```ujg-example
 ./examples/example-15.yamlld
 ```
+
+A folder experience whose individual and bulk Move commands invoke the same destination Journey. Dismissing the destination picker through its exit resumes the retained source occurrence, while confirming leaves the invoked Journey through an [=OutgoingTransition=], which is structural cancellation, and re-enters the folder experience:
+
+```ujg-example
+./examples/example-26.yamlld
+```
+
+The application decides which files are affected, which destinations are available, and whether the move is permitted. Graph describes only the commands, States, relationships, and resulting experience topology.
 
 Several States can share both an [=OutgoingTransition=] and an [=InvokingTransition=]:
 
@@ -548,7 +609,7 @@ An entry identifies where traversal begins or continues. An exit identifies an o
 
 A <dfn>JourneyEntry</dfn> provides an addressable point of entry into a [=Journey=].
 
-Its `state` identifies the [=Local vertex|local vertex=] at which traversal starts or continues. The selecting transition determines whether a new Journey occurrence is created or an existing occurrence is retained.
+Its `state` identifies the [=Local vertex|local vertex=] at which traversal starts or continues, or a [=StateCollection=] entered as described under [=StateCollection=]. The selecting transition determines whether a new Journey occurrence is created or an existing occurrence is retained.
 
 A [=JourneyEntry=] is not itself a local vertex.
 

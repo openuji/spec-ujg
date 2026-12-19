@@ -159,7 +159,7 @@ Use `contextLocators` to scope a locator by surrounding accessible objects. Mult
 
 An `ObservableCondition` is a subclass of Conditions `Condition`. It must reference exactly one Graph `StateCollection` with `collection` and one or more `AccessibleLocator` or `CustomLocator` nodes with `locators`. A Scenario Step may reference it through `conditions` without adding a Scenario dependency on Observability.
 
-For a current member of that collection, every locator must match within the recognized representation of the same member in the current occurrence of the Journey containing `collection.memberState`. The locators may match different objects within that representation. A match for another member or Journey occurrence does not establish satisfaction for this member.
+For a current member of that collection, every locator must match within the recognized representation of the same member in the current occurrence of the Journey that owns the member States of `collection`. The locators may match different objects within that representation. A match for another member or Journey occurrence does not establish satisfaction for this member.
 
 If no current member is identified, or required observation information or locator support is missing, satisfaction is not established by the remaining evidence. A conclusive mismatch from an evaluated locator can establish non-satisfaction. An unrecognized `CustomLocator` is not a successful match. Several members may satisfy the predicate; it does not select one uniquely.
 
@@ -175,7 +175,7 @@ Use `SurfaceInstanceResolver` when the same stable `Surface` can appear in repea
 
 A resolver must not point to concrete `SurfaceInstance` nodes and must not require one binding per repeated occurrence.
 
-For the member State of a Graph `StateCollection`, use a resolver key that distinguishes members, so each member gets its own SurfaceInstance and keeps it while it exists. Mapping tells members apart by that SurfaceInstance.
+For a member State of a Graph `StateCollection`, use a resolver key that distinguishes members, so each member gets its own SurfaceInstance and keeps it while it exists. Mapping tells members apart by that SurfaceInstance.
 
 ## Custom locators
 

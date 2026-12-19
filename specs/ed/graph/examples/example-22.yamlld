@@ -1,0 +1,41 @@
+- type: Journey
+  id: urn:ujg:journey:folder-contents
+  label: Folder contents
+  defaultEntry: urn:ujg:entry:folder-contents
+  entries:
+    - urn:ujg:entry:folder-contents
+    - urn:ujg:entry:first-file
+  states:
+    - urn:ujg:state:file-row
+    - urn:ujg:state:folder-row
+    - urn:ujg:state:empty-folder
+- type: JourneyEntry
+  id: urn:ujg:entry:folder-contents
+  label: Folder contents, whichever member or empty
+  state: urn:ujg:collection:folder-contents
+- type: JourneyEntry
+  id: urn:ujg:entry:first-file
+  label: A file row, never a folder row or the empty State
+  state: urn:ujg:state:file-row
+- type: State
+  id: urn:ujg:state:file-row
+  label: File row
+- type: State
+  id: urn:ujg:state:folder-row
+  label: Folder row
+- type: State
+  id: urn:ujg:state:empty-folder
+  label: Empty folder
+- type: StateCollection
+  id: urn:ujg:collection:folder-contents
+  label: Folder contents
+  memberState:
+    - urn:ujg:state:file-row
+    - urn:ujg:state:folder-row
+  emptyState: urn:ujg:state:empty-folder
+  memberTransitions:
+    - urn:ujg:adjacent:adjacent-rows
+- type: AdjacentTransition
+  id: urn:ujg:adjacent:adjacent-rows
+  from: urn:ujg:collection:folder-contents
+  to: urn:ujg:collection:folder-contents
