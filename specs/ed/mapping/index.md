@@ -224,12 +224,15 @@ the SHACL shape.
     interleave without becoming that predecessor. A Transition is relevant when its local `from` and `to` match that predecessor
     and the current mapped state. An AdjacentTransition is relevant when its `from` and `to` match
     them in either order. A [=Member transition|member transition=] of a [=StateCollection=] whose
-    member State is in the local Journey scope is an effective transition of that scope. When the
-    predecessor and the current mapped state are both that member State, the two steps are at the
+    member States are in the local Journey scope is an effective transition of that scope. Where it
+    names the collection as `from` or `to`, any member State of the collection matches; where it
+    names the collection's only member State, that State matches. When the predecessor and the
+    current mapped state are each a member State of the same collection, the two steps are at the
     same [=Collection member|member=] if their events reference the same `surfaceInstance`, and
     at different members otherwise. A member transition is relevant only to steps at different
-    members, and a Transition from the member State to itself in a Journey's `transitions` only
-    to steps at the same member. An [=OutgoingTransition=] is relevant when:
+    members, and a Transition from a member State to itself in a Journey's `transitions` only
+    to steps at the same member. A collection's [=Empty state|empty State=] is not a member State
+    and takes part in no member transition. An [=OutgoingTransition=] is relevant when:
     - it is listed in the `toEntryTransitions` of a current State. The predecessor is current, and
       so is every [=CompositeState=] occurrence that contains it. For each current CompositeState
       occurrence, the mapped state of the latest earlier MappedStep in each of its child Journey
@@ -260,7 +263,7 @@ the SHACL shape.
     scope after it. The occurrence ends when a parent [=Transition=] from the CompositeState, or a
     parent [=AdjacentTransition=] with the CompositeState as one endpoint, explains the movement out
     of it, or when an observation first resolves outside its containment. This includes a member
-    transition whose member State is the CompositeState: it ends the occurrence of the member it
+    transition whose member State is the CompositeState, or that names a collection whose member States are CompositeStates: it ends the occurrence of the member it
     leaves, and rule 12 treats the member it enters as a new occurrence. Steps of
     an invoked Journey (rule 19) whose invocation started inside the occurrence are not outside it:
     the occurrence is retained while the invocation runs and continues when the source resumes. Later
@@ -302,7 +305,7 @@ the SHACL shape.
     the mapped graph. It does not by itself decide whether the movement is legitimate or erroneous.
 
 Mapping binds the members that a member transition connects from the observed SurfaceInstances and
-does not serialize member identity. When the member State is a [=CompositeState=], Mapping sees a
+does not serialize member identity. When a member State is a [=CompositeState=], Mapping sees a
 move between members only when the Runtime chain observes the CompositeState itself; observations of
 its child States alone do not show which member they belong to.
 

@@ -29,8 +29,8 @@ for Graph composition, not as a general folder structure.
 
 Journey-oriented packages can keep one coherent flow per file. Module-oriented packages can keep
 Surface, Runtime, or Design System definitions in separate documents. Import the documents needed
-to resolve references; a reference alone does not load its target document. A StateCollection and
-its member State must both be locally defined in one source document.
+to resolve references; a reference alone does not load its target document. A StateCollection,
+its member States, and its empty State must all be locally defined in one source document.
 
 Optional modules keep their own constraints. For example, a DataSchema points to an external JSON
 Schema; nesting does not permit embedding that schema into the UJG node. Opaque `extensions` and

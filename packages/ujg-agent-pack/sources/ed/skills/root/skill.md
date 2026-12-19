@@ -118,15 +118,16 @@ reading order. It never declares `command`, `toEntry`, `fromExit`, `condition`, 
 `effect`, and never targets a JourneyExit. A movement between the same vertices that has its own
 command, guard, effect, or child-entry selection stays a separate Transition.
 
-Use `StateCollection` when one State or CompositeState, named by `memberState`, defines several
+Use `StateCollection` when one or more States or CompositeStates, named by `memberState`, define several
 distinct parts that the user moves between, such as list rows or cards. List the moves between members in `memberTransitions`: an AdjacentTransition for
 crossing to a neighboring member, or a Transition, typically with `command`, for a move such as
-"Next item". These member transitions have the member State as both `from` and `to` and are never
-in `transitions`; this is the only case where an AdjacentTransition's `from` and `to` are equal.
+"Next item". These member transitions have the collection itself (or its only member State) as both `from` and `to` and are never
+in `transitions`; this is the only case where an AdjacentTransition's `from` and `to` are equal. An optional
+`emptyState` represents an empty collection, and a collection is entered as a whole only through a `JourneyEntry`.
 Like any Transition, a member transition leaves the member it starts from and enters another; the
 Graph never names either member. A self-loop Transition in `transitions` leaves and re-enters the
 member where it is taken. Declare at most
-one collection per member State, in the same source document, and never one State per part. Parts that
+one collection per member State, with its member States and empty State in the same source document, and never one State per part. Parts that
 differ only in which entry one of their entry transitions enters are still members; that transition
 uses an `EntrySelector`.
 
@@ -251,7 +252,7 @@ source from an ended or different composite occurrence.
 Within a segment, ordinary Transition explanations remain local to the owning Journey. Do not infer
 Graph edges from observation order alone.
 
-When consecutive steps in one local scope both resolve to the member State of a `StateCollection`,
+When consecutive steps in one local scope both resolve to member States of the same `StateCollection`,
 the same `surfaceInstance` means the same member, which only a self-loop Transition in
 `transitions` explains; different SurfaceInstances mean a move between members, which only a
 member transition explains. Mapping does not serialize member identity.

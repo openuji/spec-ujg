@@ -12,6 +12,23 @@ ujggraphshape:StateLikeShape a sh:NodeShape ;
     [ sh:class ujggraph:CompositeState ]
   ) .
 
+ujggraphshape:StateOrCollectionLikeShape a sh:NodeShape ;
+  sh:nodeKind sh:IRI ;
+  sh:or (
+    [ sh:class ujggraph:State ]
+    [ sh:class ujggraph:CompositeState ]
+    [ sh:class ujggraph:StateCollection ]
+  ) .
+
+ujggraphshape:LocalVertexOrCollectionLikeShape a sh:NodeShape ;
+  sh:nodeKind sh:IRI ;
+  sh:or (
+    [ sh:class ujggraph:State ]
+    [ sh:class ujggraph:CompositeState ]
+    [ sh:class ujggraph:JourneyExit ]
+    [ sh:class ujggraph:StateCollection ]
+  ) .
+
 ujggraphshape:LocalVertexLikeShape a sh:NodeShape ;
   sh:nodeKind sh:IRI ;
   sh:or (
@@ -148,7 +165,7 @@ ujggraphshape:JourneyShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "A JourneyEntry listed in entries must have a state listed in the same journey's states." ;
+    sh:message "A JourneyEntry listed in entries must have a state listed in the same journey's states, or a StateCollection whose member States and empty State are all listed in the same journey's states." ;
     sh:select """
       SELECT $this ?entry ?state
       WHERE {
@@ -158,6 +175,29 @@ ujggraphshape:JourneyShape a sh:NodeShape ;
         FILTER (NOT EXISTS {
           $this ujggraph:states ?state .
         })
+        FILTER (NOT EXISTS {
+          ?state a ujggraph:StateCollection ;
+                 ujggraph:memberState ?member .
+          FILTER (NOT EXISTS {
+            ?state ujggraph:memberState|ujggraph:emptyState ?other .
+            FILTER (NOT EXISTS { $this ujggraph:states ?other . })
+          })
+        })
+      }
+    """ ;
+  ] ;
+
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:message "A transition in transitions must not use a StateCollection as from or to. Enter a collection through a JourneyEntry, and list collection-wide movement in the collection's memberTransitions." ;
+    sh:select """
+      SELECT $this ?transition ?collection
+      WHERE {
+        $this ujggraph:transitions ?transition .
+        { ?transition ujggraph:from ?collection . }
+        UNION
+        { ?transition ujggraph:to ?collection . }
+        ?collection a ujggraph:StateCollection .
       }
     """ ;
   ] ;
@@ -458,6 +498,12 @@ ujggraphshape:JourneyShape a sh:NodeShape ;
         })
 
         FILTER (NOT EXISTS {
+          $this ujggraph:entries ?entry .
+          ?entry ujggraph:state ?collection .
+          ?collection ujggraph:memberState|ujggraph:emptyState ?state .
+        })
+
+        FILTER (NOT EXISTS {
           $this ujggraph:transitions ?transition .
           ?transition ujggraph:from ?state .
         })
@@ -478,7 +524,7 @@ ujggraphshape:JourneyEntryShape a sh:NodeShape ;
     sh:path ujggraph:state ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:node ujggraphshape:StateLikeShape ;
+    sh:node ujggraphshape:StateOrCollectionLikeShape ;
   ] ;
 
   sh:property [
@@ -726,14 +772,29 @@ ujggraphshape:TransitionShape a sh:NodeShape ;
     sh:path ujggraph:from ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:node ujggraphshape:StateLikeShape ;
+    sh:node ujggraphshape:StateOrCollectionLikeShape ;
   ] ;
 
   sh:property [
     sh:path ujggraph:to ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:node ujggraphshape:LocalVertexLikeShape ;
+    sh:node ujggraphshape:LocalVertexOrCollectionLikeShape ;
+  ] ;
+
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:message "A StateCollection can be the from or to value only of a transition listed in that collection's memberTransitions." ;
+    sh:select """
+      SELECT $this ?collection
+      WHERE {
+        { $this ujggraph:from ?collection . }
+        UNION
+        { $this ujggraph:to ?collection . }
+        ?collection a ujggraph:StateCollection .
+        FILTER NOT EXISTS { ?collection ujggraph:memberTransitions $this . }
+      }
+    """ ;
   ] ;
 
   sh:property [
@@ -783,21 +844,36 @@ ujggraphshape:AdjacentTransitionShape a sh:NodeShape ;
     sh:path ujggraph:from ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:node ujggraphshape:StateLikeShape ;
-    sh:message "An AdjacentTransition must declare exactly one from value that references a State or CompositeState." ;
+    sh:node ujggraphshape:StateOrCollectionLikeShape ;
+    sh:message "An AdjacentTransition must declare exactly one from value that references a State or CompositeState, or a StateCollection when it is a member transition." ;
   ] ;
 
   sh:property [
     sh:path ujggraph:to ;
     sh:minCount 1 ;
     sh:maxCount 1 ;
-    sh:node ujggraphshape:StateLikeShape ;
-    sh:message "An AdjacentTransition must declare exactly one to value that references a State or CompositeState, never a JourneyExit." ;
+    sh:node ujggraphshape:StateOrCollectionLikeShape ;
+    sh:message "An AdjacentTransition must declare exactly one to value that references a State or CompositeState, or a StateCollection when it is a member transition, never a JourneyExit." ;
   ] ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "An AdjacentTransition must connect two different vertices; from and to must differ unless a StateCollection lists it in memberTransitions, where both are the member State." ;
+    sh:message "A StateCollection can be the from or to value only of a transition listed in that collection's memberTransitions." ;
+    sh:select """
+      SELECT $this ?collection
+      WHERE {
+        { $this ujggraph:from ?collection . }
+        UNION
+        { $this ujggraph:to ?collection . }
+        ?collection a ujggraph:StateCollection .
+        FILTER NOT EXISTS { ?collection ujggraph:memberTransitions $this . }
+      }
+    """ ;
+  ] ;
+
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:message "An AdjacentTransition must connect two different vertices; from and to must differ unless a StateCollection lists it in memberTransitions, where both are the collection itself, or its only member State when it declares exactly one." ;
     sh:select """
       SELECT $this ?vertex
       WHERE {
@@ -1185,10 +1261,10 @@ ujggraphshape:StateCollectionShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "A StateCollection and its member State must have effective membership in one source document." ;
+    sh:message "A StateCollection, its member States, and its empty State must have effective membership in one source document." ;
     sh:select """
       SELECT $this WHERE {
-        $this ujggraph:memberState ?state .
+        $this ujggraph:memberState|ujggraph:emptyState ?state .
         FILTER NOT EXISTS {
           GRAPH ?sourceScope {
             ?document ujg:members $this ; ujg:members ?state .
@@ -1201,9 +1277,15 @@ ujggraphshape:StateCollectionShape a sh:NodeShape ;
   sh:property [
     sh:path ujggraph:memberState ;
     sh:minCount 1 ;
+    sh:node ujggraphshape:StateLikeShape ;
+    sh:message "A StateCollection must declare at least one memberState, and each must reference a State or CompositeState." ;
+  ] ;
+
+  sh:property [
+    sh:path ujggraph:emptyState ;
     sh:maxCount 1 ;
     sh:node ujggraphshape:StateLikeShape ;
-    sh:message "A StateCollection must declare exactly one memberState that references a State or CompositeState." ;
+    sh:message "A StateCollection must declare at most one emptyState that references a State or CompositeState." ;
   ] ;
 
   sh:property [
@@ -1339,15 +1421,53 @@ ujggraphshape:StateCollectionShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "The member State of a StateCollection must be listed in the states of a Journey." ;
+    sh:message "Each member State and the empty State of a StateCollection must be listed in the states of a Journey." ;
     sh:select """
       SELECT $this ?state
       WHERE {
-        $this ujggraph:memberState ?state .
+        $this ujggraph:memberState|ujggraph:emptyState ?state .
 
         FILTER (NOT EXISTS {
           ?journey ujggraph:states ?state .
         })
+      }
+    """ ;
+  ] ;
+
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:message "All member States and the empty State of a StateCollection must be listed in the states of the same Journey." ;
+    sh:select """
+      SELECT $this ?stateA ?stateB
+      WHERE {
+        $this ujggraph:memberState|ujggraph:emptyState ?stateA, ?stateB .
+        ?journeyA ujggraph:states ?stateA .
+        FILTER NOT EXISTS { ?journeyA ujggraph:states ?stateB . }
+      }
+    """ ;
+  ] ;
+
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:message "The empty State of a StateCollection must not be a member State of any StateCollection." ;
+    sh:select """
+      SELECT $this ?state
+      WHERE {
+        $this ujggraph:emptyState ?state .
+        ?collection ujggraph:memberState ?state .
+      }
+    """ ;
+  ] ;
+
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:message "A State or CompositeState must not be the empty State of more than one StateCollection." ;
+    sh:select """
+      SELECT $this ?state ?otherCollection
+      WHERE {
+        $this ujggraph:emptyState ?state .
+        ?otherCollection ujggraph:emptyState ?state .
+        FILTER (?otherCollection != $this)
       }
     """ ;
   ] ;
@@ -1368,25 +1488,25 @@ ujggraphshape:StateCollectionShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "Each member transition of a StateCollection must have the member State as both its from and its to value." ;
+    sh:message "Each member transition of a StateCollection must have the collection itself as both its from and its to value. A collection with exactly one member State may instead use that member State as both." ;
     sh:select """
       SELECT $this ?transition
       WHERE {
-        $this ujggraph:memberState ?state ;
-              ujggraph:memberTransitions ?transition .
+        $this ujggraph:memberTransitions ?transition .
 
-        FILTER (
-          NOT EXISTS { ?transition ujggraph:from ?state . }
-          || NOT EXISTS { ?transition ujggraph:to ?state . }
-          || EXISTS {
-            ?transition ujggraph:from ?from .
-            FILTER (?from != ?state)
+        FILTER NOT EXISTS {
+          ?transition ujggraph:from $this ;
+                      ujggraph:to $this .
+        }
+        FILTER NOT EXISTS {
+          $this ujggraph:memberState ?state .
+          ?transition ujggraph:from ?state ;
+                      ujggraph:to ?state .
+          FILTER NOT EXISTS {
+            $this ujggraph:memberState ?other .
+            FILTER (?other != ?state)
           }
-          || EXISTS {
-            ?transition ujggraph:to ?to .
-            FILTER (?to != ?state)
-          }
-        )
+        }
       }
     """ ;
   ] ;
@@ -1492,15 +1612,17 @@ ujggraphshape:StateCollectionShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "A member transition with fromExit must not share its member State and fromExit value with another member transition or with a transition in a Journey's transitions." ;
+    sh:message "A member transition with fromExit must not share a member State and fromExit value with another member transition or with a transition in a Journey's transitions." ;
     sh:select """
       SELECT $this ?transition ?otherTransition ?exit
       WHERE {
         $this ujggraph:memberState ?state ;
               ujggraph:memberTransitions ?transition .
-        ?transition ujggraph:fromExit ?exit .
-        ?otherTransition ujggraph:from ?state ;
+        ?transition ujggraph:fromExit ?exit ;
+                    ujggraph:from ?fromA .
+        ?otherTransition ujggraph:from ?fromB ;
                          ujggraph:fromExit ?exit .
+        FILTER (?fromA IN (?state, $this) && ?fromB IN (?state, $this))
         FILTER (?otherTransition != ?transition)
         FILTER (
           EXISTS { $this ujggraph:memberTransitions ?otherTransition . }
