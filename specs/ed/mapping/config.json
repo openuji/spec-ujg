@@ -1,13 +1,9 @@
 {
     "id": "mapping",
     "title": "Mapping",
-    "maturityLevel": "draft",
+    "maturityLevel": "incubating",
     "baseUrl": "${SPEC_BASE_URL}/ed",
-    "deps": [
-        "runtime",
-        "surface",
-        "graph"
-    ],
+    "deps": [],
     "custom": {
         "family": "spec",
         "order": 60
@@ -33,11 +29,11 @@
             },
             "UJG Graph": {
                 "title": "UJG Graph",
-                "url": "/ed/graph"                
+                "url": "/ed/graph"
             },
             "UJG Runtime": {
                 "title": "UJG Runtime",
-                "url": "/ed/runtime"                
+                "url": "/ed/runtime"
             },
             "UJG Surface": {
                 "title": "UJG Surface",

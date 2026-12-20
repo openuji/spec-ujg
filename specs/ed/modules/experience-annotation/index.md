@@ -2,7 +2,7 @@
 
 This third-level optional module defines qualitative annotations over the intended experience. Its
 first standardized annotation is a [=PainPoint=]. Experience Annotation does not add Graph traversal,
-Runtime ordering, or Mapping behavior.
+observed event ordering, or analytics behavior.
 
 Documents using this module compose the Scenario context with
 `https://ujg.specs.openuji.org/ed/ns/experience-annotation.context.jsonld`.
@@ -22,7 +22,7 @@ A [=PainPoint=] is a named issue or friction hypothesis attached to one or more 
 3. Every `painpointSteps` value **MUST** resolve to a [=Step=].
 4. A [=PainPoint=] **MAY** declare at most one `severity` in the inclusive range `0` through `1`.
 5. A [=PainPoint=] **MAY** declare at most one `description`.
-6. A [=PainPoint=] **MUST NOT** change Graph traversal or assert Runtime occurrence.
+6. A [=PainPoint=] **MUST NOT** change Graph traversal or assert an observed occurrence.
 </spec-statement>
 
 ```mermaid

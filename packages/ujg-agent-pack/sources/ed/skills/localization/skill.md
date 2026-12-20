@@ -190,7 +190,7 @@ Do not create duplicate locale-specific states unless locale changes graph topol
 
 ## Separation rules
 
-Keep runtime locale selection out of Localization unless the user explicitly asks for Runtime traces.
+Keep runtime locale selection out of Localization; it is an application concern.
 
 Do not model clicked language, selected language, URL locale segment, timestamp, cookie value, browser language, request header, payload, or translation-loader behavior as l10n graph metadata.
 

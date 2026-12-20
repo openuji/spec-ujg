@@ -1,7 +1,7 @@
 # Skill Review: ujg-ed-modeling
 
 Target: Editor's Draft
-Skill scope: base UJG document modeling across Core, Graph, Surface, Runtime, Mapping, and Metrics
+Skill scope: base UJG document modeling across Core, Graph, and Surface
 Source: sources/ed/skills/root/skill.md
 Spec URL: https://ujg.specs.openuji.org/ed
 
@@ -12,15 +12,14 @@ Spec URL: https://ujg.specs.openuji.org/ed
 
 ## Review Inputs
 
-- Source hash: sha256:2b7de33ab52c4561b5a7150bcb121015c46276635069ca813a37b1fae3288051
-- Spec hash: sha256:b1f47d6e5195a8555e37c219fd10a163b9c6265cd1c4dd8bbdb5ee36dd8328ba
+- Source hash: sha256:42e1d9ed576b494e26f4271bf7624fd2d349bfd9e8967f45f889de87a02feb8e
+- Spec hash: sha256:f79a805bae9c41fc976b0262a2cab7da50fe81db698097f3a9542da37dd9d58a
 
 ## Source Headings Likely Affected
 
 - UJG ED Base Modeling Skill
 - Graph modeling
 - Surface modeling
-- Runtime modeling
 
 ## Checklist
 

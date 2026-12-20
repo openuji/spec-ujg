@@ -1,9 +1,9 @@
 # UJG ED Base Modeling Skill
 
 Use this skill to generate, review, correct, or reason about Editor's Draft UJG YAML-LD or JSON-LD across the
-base module family: Core, Graph, Surface, Runtime, Mapping, and Metrics.
+base module family: Core, Graph, and Surface.
 
-Do not generate vocabulary outside these six modules. When a task requires another published
+Do not generate vocabulary outside these three modules. When a task requires another published
 vocabulary, use the skill dedicated to that vocabulary instead of expanding this root skill.
 
 ## Source of truth
@@ -22,22 +22,17 @@ Select only the base modules needed by the document:
 - Graph defines intended journeys, entries, states, transitions, commands, exits, outgoing
   navigation, and indexes.
 - Surface connects supported Graph nodes to human-facing surfaces and concrete surface instances.
-- Runtime records observed events and their causal order.
-- Mapping resolves Runtime observations through Surface to Graph.
-- Metrics records measurements derived from mapped executions.
 
-Core is always required. Add Graph for intended topology, Surface for materialized or observed
-interfaces, Runtime for event traces, Mapping for trace interpretation, and Metrics for metric
-observations. Include only the contexts for the selected modules.
+Core is always required. Add Graph for intended topology and Surface for materialized
+interfaces. Include only the contexts for the selected modules.
 
 ## Core document rules
 
 Use `UJGDocument` as the document container. Give every addressable resource an explicit IRI using the canonical `id` and `type` authoring terms. In YAML-LD, always quote fragment IRIs (for example `"#cart"`) because an unquoted `#` begins a YAML comment. Scalar YAML anchors (`id: &cart "#cart"`, `from: *cart`) may be used to reduce repeated IRI strings within a document, while the explicit IRI remains the node identity.
 
-Put root and standalone definitions in `nodes`, and embed locally defined components in node-valued module relationships (`entries`, `states`, `transitions`, `toEntryTransitions`, `exits`, local `subjourneys`, local `command`, and `mappedSteps`). Keep connection endpoints and cross-node links (`from`, `to`, `state`, `toEntry`, `fromExit`, shared `entrySelector` and child Journeys, `graphNode`, `surface`, `surfaceInstance`, `previousEvent`, `mappedEvent`, `mappedState`, `explainedByTransition`, and `metricSubject`) as IRI references. Use `imports` only for referenced UJG documents.
+Put root and standalone definitions in `nodes`, and embed locally defined components in node-valued module relationships (`entries`, `states`, `transitions`, `toEntryTransitions`, `exits`, local `subjourneys`, local `command`). Keep connection endpoints and cross-node links (`from`, `to`, `state`, `toEntry`, `fromExit`, shared `entrySelector` and child Journeys, `graphNode`, and `surface`) as IRI references. Use `imports` only for referenced UJG documents.
 
-Core `extensions` are opaque payloads. Do not place interoperable Graph, Surface, Runtime, Mapping,
-or Metrics semantics in them.
+Core `extensions` are opaque payloads. Do not place interoperable Graph or Surface semantics in them.
 
 Discover local root and embedded definitions recursively. References do not create local membership;
 derived `members` are validation data and must never be authored. Nesting does not add implicit
@@ -196,109 +191,24 @@ Use `Touchpoint.journeys` to associate a system or channel boundary with coheren
 boundaries. Use `Persona.touchpoints` to associate a human perspective with Touchpoints. Neither
 relationship creates Graph edges, traversal, runtime actors, or state inheritance.
 
-## Runtime modeling
-
-Use `JourneyExecution` for one bounded logical trace and `RuntimeEvent` for one observed runtime
-moment.
-
-Every RuntimeEvent has exactly one `execution` and one `surfaceInstance`. Resolve its Graph
-meaning through:
-
-```text
-RuntimeEvent.surfaceInstance
-  -> SurfaceInstance.surface
-  -> Surface.graphNode
-```
-
-Use `previousEvent` for the immediate predecessor in the same execution. Reconstruct order from the
-`previousEvent` chain, not timestamps or document serialization order. A valid execution has one root event, no missing
-predecessor, no cycle, and no branch with multiple direct successors.
-
-Keep observed values, URLs, timestamps, selectors, and payloads in Runtime rather than Graph.
-
-## Mapping semantics
-
-Use `JourneyMapping` for one Journey-local segment of a `JourneyExecution`. It has one
-`mappedRuntime`, one `mappedJourney`, and one or more `mappedSteps` values. One execution may
-have several non-overlapping JourneyMappings.
-
-Use `MappedStep` for a state-observation RuntimeEvent. It has one `mappedEvent`, one
-`mappedState`, and may identify the immediately preceding affordance event and the effective
-Transition, AdjacentTransition, OutgoingTransition, or CompositionTransition that explains the movement. When a commanded
-Transition and an AdjacentTransition connect the same States, the commanded Transition explains the
-movement only when its Command event is observed; otherwise the AdjacentTransition does.
-
-Order mapped steps through their Runtime events' causal chain, never by `mappedSteps` or document
-serialization order. Events resolving to Commands are affordance observations and are not MappedSteps.
-
-Every OutgoingTransition begins a new segment, including same-Journey and same-State re-entry. The
-new segment's `mappedJourney` is the Journey that owns the destination entry, and its first
-`mappedState` equals that entry's `state`. Predecessor lookup crosses the segment boundary
-through Runtime causal order. The OutgoingTransition explains the move when a current State lists it
-in `toEntryTransitions`: the predecessor, or the latest mapped State in each child Journey of a
-CompositeState occurrence that contains it. A CompositeState lists none.
-
-An observed move outside the current containment path without a matching effective OutgoingTransition
-also begins a new segment; its first step is an unexplained movement.
-
-A CompositionTransition continues the segment and enclosing composite occurrence. Resolve its
-current source from the latest earlier mapped State in its source sibling scope within that same
-composite occurrence, even when sibling observations intervene. Its fixed entry must match the
-observed target in another active direct child scope. It can explain that child's first observed
-step or a same-target selection. Apply Command evidence and Condition eligibility. After existing
-preferences, record any one remaining eligible explanation when several fit. Never infer a current
-source from an ended or different composite occurrence.
-
-Within a segment, ordinary Transition explanations remain local to the owning Journey. Do not infer
-Graph edges from observation order alone.
-
-When consecutive steps in one local scope both resolve to member States of the same `StateCollection`,
-the same `surfaceInstance` means the same member, which only a self-loop Transition in
-`transitions` explains; different SurfaceInstances mean a move between members, which only a
-member transition explains. Mapping does not serialize member identity.
-
-## Metrics semantics
-
-Use `MetricObservation` for one metric value and one metric subject. Provide one `metricSubject`,
-one `metricKey`, and one `metricValue`; use the declared metric unit and numerator or denominator
-fields where required by the metric definition.
-
-For Mapping-derived metrics:
-
-- Count each MappedStep once in exactly one JourneyMapping segment.
-- Exclude only the Runtime root step from movement counts.
-- Count the first step of every later segment as a movement, including same-Journey re-entry.
-- Count an explained OutgoingTransition traversal exactly once.
-- Count each recorded CompositionTransition explanation once in transitionTraversalCount, including
-  a same-target selection. It contributes no outgoing traversal or segment boundary.
-- Treat unexplained movement as unresolved topology, not automatically as an error.
-- Aggregate counts only over disjoint segment step sets.
-
 ## Separation rules
 
-Graph defines intended topology. Surface materializes Graph meaning. Runtime records observations.
-Mapping interprets those observations. Metrics measures the interpreted result.
+Graph defines intended topology. Surface materializes Graph meaning.
 
 Do not let one layer silently repair another:
 
-- Runtime order does not create Graph transitions.
 - Surface attachment does not change Journey ownership or traversal.
-- Mapping explanation does not mutate Graph.
-- Metrics does not redefine movement or classify unexplained movement as failure.
 - Screenshots and observed page order are evidence, not topology by themselves.
 
 ## Decision procedure
 
 1. Confirm the requested specification target.
 2. Select only the required base modules and contexts.
-3. Separate intended Graph structure from Surface materialization and Runtime facts.
+3. Separate intended Graph structure from Surface materialization.
 4. Model the shallowest Journey topology that preserves the intended behavior.
 5. Keep Transition endpoints local and route outgoing navigation through JourneyEntry contracts.
 6. Add Surface and SurfaceInstance resources only for addressable materializations and occurrences.
-7. Build Runtime order exclusively from `previousEvent`.
-8. Split Mapping at every OutgoingTransition boundary.
-9. Derive Metrics from non-overlapping mapped segments.
-10. Remove invented fields and vocabulary outside this skill's base-module scope.
+7. Remove invented fields and vocabulary outside this skill's base-module scope.
 
 ## Output workflow
 
@@ -321,9 +231,6 @@ Before returning, check:
   `entrySelector`; none has `to`.
 - Outgoing navigation shared by several States uses a destination entry valid from each of them.
 - Surface references only State, CompositeState, or Command.
-- Runtime events resolve through SurfaceInstance and form one causal chain per execution.
-- JourneyMappings are non-overlapping Journey-local segments.
-- Segment starts and outgoing traversals are counted once in Metrics.
 - No unsupported field or vocabulary has been invented.
 
 ## Simplification and uncertainty

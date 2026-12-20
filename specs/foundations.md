@@ -6,7 +6,9 @@
 >
 > **User Journey Graph (UJG)** is the specification family discussed in this section. Within UJG, **[Graph](/ed/graph)** denotes the layer that represents intended journey topology. The phrase *interaction graph* is used here only as a generic description for a graph representing human-system interaction; it is not an additional UJG term.
 
-UJG models and evaluates human-facing product systems as computable data. Its main specification family separates [Core](/ed/core), [Graph](/ed/graph), [Surface](/ed/surface), [Runtime](/ed/runtime), [Mapping](/ed/mapping), and [Metrics](/ed/metrics), connecting intended interaction with its materialization and observed execution.
+UJG models human-facing product systems as computable data. The current Editor's Draft defines three main layers: [Core](/ed/core), [Graph](/ed/graph), and [Surface](/ed/surface), connecting intended interaction with its materialization.
+
+[Runtime](/ed/runtime), [Mapping](/ed/mapping), and [Metrics](/ed/metrics) are incubating proposals whose vocabularies and processing rules are not defined by the current Editor's Draft. The historical comparisons below that involve observed execution refer to the frozen [UJG 1.0 RC4 snapshot](/tr/1.0-rc4), including its vocabulary and `Ref` property names.
 
 ## A recurring abstraction problem in software engineering
 
@@ -124,7 +126,7 @@ UJG is not a Petri-net formalism, but the larger lesson remains relevant:
 
 > **Execution structure and causal relations can be modeled independently of program control flow.**
 
-[UJG Runtime](/ed/runtime) applies a related principle by recording observed behavior as a causally ordered event chain. Event order is established by explicit predecessor relationships rather than inferred from timestamps.
+In [UJG 1.0 RC4, Runtime](/tr/1.0-rc4/runtime) applies a related principle by recording observed behavior as a causally ordered event chain. In that snapshot, event order is established by explicit predecessor relationships rather than inferred from timestamps.
 
 **Source:** Carl Adam Petri, *Kommunikation mit Automaten*, doctoral dissertation, Technische Hochschule Darmstadt, 1962; published through the Institute for Instrumental Mathematics at the University of Bonn.
 
@@ -289,7 +291,7 @@ flowchart TD
   goal --> methodB --> operatorsB
 ```
 
-This is one of the strongest historical parallels to UJG Runtime and Mapping.
+This is one of the strongest historical parallels to Runtime and Mapping in UJG 1.0 RC4.
 
 GOMS normally reasons from intention toward action:
 
@@ -301,9 +303,9 @@ flowchart TD
   goal --> method --> operators
 ```
 
-UJG permits a complementary interpretation of observed execution.
+UJG 1.0 RC4 describes a complementary interpretation of observed execution.
 
-The canonical UJG resolution chain is:
+The resolution chain in that snapshot is:
 
 ```mermaid
 flowchart TD
@@ -318,11 +320,11 @@ flowchart TD
   graphNode --> context
 ```
 
-[Runtime](/ed/runtime) records the [`SurfaceInstance`](/ed/surface#dfn-surfaceinstance) at which a [`RuntimeEvent`](/ed/runtime#dfn-runtimeevent) was observed. [Mapping](/ed/mapping) resolves that instance through `SurfaceInstance.surfaceRef` to a [`Surface`](/ed/surface#dfn-surface), then through `Surface.graphNodeRef` to the corresponding [Graph](/ed/graph) state-like node.
+[Runtime](/tr/1.0-rc4/runtime) records the [`SurfaceInstance`](/tr/1.0-rc4/surface#dfn-surfaceinstance) at which a [`RuntimeEvent`](/tr/1.0-rc4/runtime#dfn-runtimeevent) was observed. [Mapping](/tr/1.0-rc4/mapping) resolves that instance through `SurfaceInstance.surfaceRef` to a [`Surface`](/tr/1.0-rc4/surface#dfn-surface), then through `Surface.graphNodeRef` to the corresponding [Graph](/tr/1.0-rc4/graph) state-like node.
 
 The analogy should not be mistaken for equivalence.
 
-GOMS is primarily a model of **human task performance and cognition**. UJG Runtime is an **observational semantic model**. UJG does not require assumptions about expertise, optimality, cognitive processing, or expected execution time.
+GOMS is primarily a model of **human task performance and cognition**. Runtime in UJG 1.0 RC4 is an **observational semantic model**. UJG does not require assumptions about expertise, optimality, cognitive processing, or expected execution time.
 
 The methodological relationship is nevertheless important:
 
@@ -473,7 +475,7 @@ This is historically important because the model is no longer only documentation
 
 It becomes an **instrument for reasoning about interaction**.
 
-That produces an interesting parallel with UJG:
+That produces an interesting parallel with the observation architecture in UJG 1.0 RC4:
 
 ```mermaid
 flowchart TD
@@ -486,7 +488,7 @@ flowchart TD
   ujgGraph --> surface --> actual --> runtime --> mapping --> meaning
 ```
 
-USAGE was predictive and cognitive in orientation; UJG Runtime is observational.
+USAGE was predictive and cognitive in orientation; Runtime in that snapshot is observational.
 
 But both participate in a broader historical movement:
 
@@ -834,16 +836,14 @@ JSON-LD therefore provides the practical representation mechanism through which 
 
 
 
-UJG's main specification family currently consists of five logical layers:
+The current Editor's Draft defines three main layers:
 
 ```mermaid
 flowchart TD
   core[Core]
   ujgGraph[Graph]
   surface[Surface]
-  runtime[Runtime]
-  mapping[Mapping]
-  core --> ujgGraph --> surface --> runtime --> mapping
+  core --> ujgGraph --> surface
 ```
 
 [Core](/ed/core) provides the JSON-LD transport envelope.
@@ -851,10 +851,6 @@ flowchart TD
 [Graph](/ed/graph) represents intended interaction topology.
 
 [Surface](/ed/surface) gives supported Graph nodes stable human-facing materialization and distinguishes a stable `Surface` from a concrete runtime-visible `SurfaceInstance`.
-
-[Runtime](/ed/runtime) records actual observed behavior as a causally ordered event chain.
-
-[Mapping](/ed/mapping) resolves Runtime observations through Surface back onto Graph intent.
 
 [Graph](/ed/graph) includes explicit concepts such as:
 
@@ -870,7 +866,11 @@ flowchart TD
 
 A `Journey` owns local traversable topology. A `Transition` represents structural local progression. A `CompositeState` composes a child `Journey`. An `OutgoingTransition` represents an available navigational affordance without making that affordance part of the Journey's structural transition set.
 
-Surface and Runtime then preserve the relation between abstract intent and concrete occurrence:
+#### Observed execution in UJG 1.0 RC4
+
+The frozen [UJG 1.0 RC4 snapshot](/tr/1.0-rc4) also defines an observation architecture. Its [Runtime](/tr/1.0-rc4/runtime) records actual observed behavior as a causally ordered event chain, and [Mapping](/tr/1.0-rc4/mapping) resolves those observations through Surface back onto Graph intent. These semantics remain specific to that snapshot while the corresponding ED proposals incubate.
+
+In RC4, Surface and Runtime preserve the relation between abstract intent and concrete occurrence:
 
 ```mermaid
 flowchart TD
@@ -882,7 +882,7 @@ flowchart TD
   surface --> instance --> event
 ```
 
-For mapping in the observation-to-intent direction, the canonical chain is:
+For Mapping in that snapshot, the observation-to-intent chain is:
 
 ```mermaid
 flowchart TD
@@ -897,7 +897,7 @@ flowchart TD
   graphNode --> context
 ```
 
-[Mapping](/ed/mapping) follows exactly this resolution to interpret observed state events as [`MappedStep`](/ed/mapping#dfn-mappedstep) records in a [`JourneyMapping`](/ed/mapping#dfn-journeymapping) relative to a root Graph [`Journey`](/ed/graph#dfn-journey).
+[Mapping](/tr/1.0-rc4/mapping) follows exactly this resolution to interpret observed state events as [`MappedStep`](/tr/1.0-rc4/mapping#dfn-mappedstep) records in a [`JourneyMapping`](/tr/1.0-rc4/mapping#dfn-journeymapping) relative to a root Graph [`Journey`](/tr/1.0-rc4/graph#dfn-journey).
 
 This creates a semantic loop:
 
@@ -912,9 +912,9 @@ flowchart TD
   mapping -- interpret --> ujgGraph
 ```
 
-The model therefore remains relevant both **before interaction occurs** and **after interaction has been observed**.
+The RC4 model therefore remains relevant both **before interaction occurs** and **after interaction has been observed**.
 
-## The GOMS–Runtime parallel
+## The GOMS–Runtime parallel in UJG 1.0 RC4
 
 GOMS deserves particular emphasis because the relationship between intended activity and concrete action is central to both approaches, although they use that relationship differently.
 
@@ -930,7 +930,7 @@ flowchart TD
 
 It asks how intended human activity decomposes into executable behavior.
 
-[UJG Runtime](/ed/runtime) and [Mapping](/ed/mapping) enable a complementary bottom-up interpretation:
+[Runtime](/tr/1.0-rc4/runtime) and [Mapping](/tr/1.0-rc4/mapping) in UJG 1.0 RC4 enable a complementary bottom-up interpretation:
 
 ```mermaid
 flowchart TD
@@ -1119,7 +1119,7 @@ A more accurate formulation is:
 
 > **Earlier traditions made information relationships, behavior, domain concepts, human tasks, dialogue, presentation, model transformation, interaction analysis, and semantic relationships explicit in different ways. UJG combines several of those ideas around intended human-system interaction as a first-class semantic graph.**
 
-Its distinctive architectural property is the continuity of meaning across:
+The observation architecture captured in UJG 1.0 RC4 connects meaning across:
 
 ```mermaid
 flowchart TD
@@ -1131,7 +1131,7 @@ flowchart TD
   intent --> materialization --> execution --> observation --> interpretation
 ```
 
-or, in UJG terms:
+or, in that snapshot's terms:
 
 ```mermaid
 flowchart TD
@@ -1146,7 +1146,7 @@ flowchart TD
 
 This allows interaction to participate directly in software engineering rather than remaining only an emergent property of implementation.
 
-It also permits the same semantic model to participate in two directions:
+In RC4, the same semantic model can participate in two directions:
 
 ```mermaid
 flowchart TD
@@ -1204,4 +1204,4 @@ Evans, E. — [*Domain-Driven Design: Tackling Complexity in the Heart of Softwa
 
 W3C — [*JSON-LD 1.0*](https://www.w3.org/TR/2014/REC-json-ld-20140116/). W3C Recommendation, 2014.
 
-User Journey Graph — [Editor's Draft index](/ed), [Architecture](/ed/architecture), [Graph](/ed/graph), [Surface](/ed/surface), [Runtime](/ed/runtime), and [Mapping](/ed/mapping) specifications, 2026.
+User Journey Graph — [Editor's Draft index](/ed), [Architecture](/ed/architecture), [Core](/ed/core), [Graph](/ed/graph), and [Surface](/ed/surface) specifications, 2026. Historical observation model: [UJG 1.0 RC4](/tr/1.0-rc4), including [Runtime](/tr/1.0-rc4/runtime), [Mapping](/tr/1.0-rc4/mapping), and [Metrics](/tr/1.0-rc4/metrics).

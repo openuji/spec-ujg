@@ -147,7 +147,7 @@ with `command`, for a move such as "Next item". Each member transition has the c
 use that State instead), is listed only by the collection, and is never in a Journey's
 `transitions`. Like any Transition, it leaves the member it starts from and enters another
 member; the user moves between members only this way. The Graph
-never names either member; Mapping binds them from the observed SurfaceInstances. A self-loop
+never names either member; the particular members are determined when movement occurs. A self-loop
 Transition on the member State in `transitions` leaves and re-enters the member where it is taken. Taking a Transition from the member State to another vertex leaves the collection. When each
 part has its own steps, use a CompositeState member State: each member then has
 its own child Journey occurrences, and a member Transition may use `toEntry` or `fromExit` of
@@ -197,8 +197,8 @@ transition is taken. Decide by where the destination varies:
   transitions, never a selector;
 - a different entry between occurrences of the same State: `entrySelector`.
   List the possible destination Journeys in the selector's `candidateJourneys` whenever they are
-  known; it is optional, and without it any Journey's entry may be selected, but candidates keep
-  Mapping able to report drift. Candidates belong to the selector: when an `InvokingTransition`
+  known; it is optional, and without it any Journey's entry may be selected. With candidates, the
+  selected entry must belong to one of those Journeys. Candidates belong to the selector: when an `InvokingTransition`
   references it, every candidate Journey must declare `exits`, and a selected entry whose Journey
   has no exits cannot be invoked. A selection that resolves to no `JourneyEntry` enters nothing; never
   treat an arbitrary address as an entry. The selector adds no States, Transitions, or entries, carries
@@ -238,8 +238,6 @@ a composite child for a separate reason, such as a consent CompositeState that o
 settings; invoked occurrences are still not its children. Never model the return as a Transition or
 OutgoingTransition back to the source, and never type one node as both classes. Do not list an
 InvokingTransition on States of the Journey it invokes unless nested self-invocation is intended.
-Mapping does not yet explain invocations, so do not add `explainedByTransition` values pointing at
-an InvokingTransition.
 
 ## YAML-LD nesting and reference rules
 

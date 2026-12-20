@@ -14,7 +14,7 @@ specs/ed/modules/design-system/design-system.ttl
 specs/ed/modules/design-system/design-system.context.jsonld
 specs/ed/modules/design-system/design-system.shape.ttl
 ```
-When reasoning depends on Graph, Surface, Conditions, Command, Localization, Data Contract, Runtime, Observability, or another module, consult that module's current ED source or skill.
+When reasoning depends on Graph, Surface, Conditions, Command, Localization, Data Contract, Observability, or another module, consult that module's current ED source or skill.
 Generate only active-ED terms unless the user explicitly requests an extension.
 
 ## Layer ownership
@@ -42,7 +42,7 @@ Responsibilities:
 - Surface identifies stable visible materialization boundaries.
 - Design System materializes Surfaces using reusable presentation artifacts.
 - Localization owns localized copy metadata.
-- Runtime and Observability deal with concrete occurrences and evidence.
+- Surface identifies concrete occurrences through SurfaceInstance; Observability defines recognition contracts.
 Design System MUST NOT define or alter graph topology, command resolution, state activation, transition validity, condition evaluation, effect execution, localization semantics, entry/exit semantics, composite containment, runtime occurrence identity, runtime lifecycle, or domain-data iteration.
 If correct Design System modeling appears to require any of these, report an upstream/module-boundary problem instead of encoding it in Design System.
 

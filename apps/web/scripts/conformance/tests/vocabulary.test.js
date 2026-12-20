@@ -10,11 +10,6 @@ const expected = {
   graph:
     'label tags defaultEntry entries state states transitions exits from to fromExit toEntry command subjourneys toEntryTransitions memberState emptyState memberTransitions entrySelector candidateJourneys',
   surface: 'graphNode surface touchpoints journeys channel',
-  runtime: 'execution previousEvent surfaceInstance payload',
-  mapping:
-    'mappedJourney mappedRuntime mappedSteps mappedEvent observedAffordanceEvent mappedState explainedByTransition',
-  metrics:
-    'metricSubject metricKey metricValue metricUnit numeratorCount denominatorCount aggregationMethod sourceMapping',
   'modules/artifact': 'name sourceTouchpoint targetTouchpoints',
   'modules/condition': 'condition conditionTransitions',
   'modules/data-contract': 'dataSchemaSource dataSurface dataSchema',
@@ -32,18 +27,16 @@ const expected = {
   'modules/scenario': 'scenario subject previous conditions',
 };
 const literalTerms = new Set(
-  'label tags channel payload extensions metricKey metricValue metricUnit numeratorCount denominatorCount aggregationMethod bindingValue severity description localeCode argumentNames rtl messageValue expectedMatchCount role accessibleFeatureName accessibleFeatureValue accessibleRelationType nodes'.split(
+  'label tags channel extensions bindingValue severity description localeCode argumentNames rtl messageValue expectedMatchCount role accessibleFeatureName accessibleFeatureValue accessibleRelationType nodes'.split(
     ' '
   )
 );
 const sets = new Set(
-  'imports nodes members tags entries states transitions exits subjourneys toEntryTransitions memberState memberTransitions candidateJourneys touchpoints journeys mappedSteps targetTouchpoints conditionTransitions tokenSources slotBindings slots producedResources consumedResources painpointSteps argumentNames fallbackLocales requiredInputModalityProfiles inputModalities locators accessibleFeatures accessibleRelations contextLocators materializationSteps'.split(
+  'imports nodes members tags entries states transitions exits subjourneys toEntryTransitions memberState memberTransitions candidateJourneys touchpoints journeys targetTouchpoints conditionTransitions tokenSources slotBindings slots producedResources consumedResources painpointSteps argumentNames fallbackLocales requiredInputModalityProfiles inputModalities locators accessibleFeatures accessibleRelations contextLocators materializationSteps'.split(
     ' '
   )
 );
 const typed = {
-  numeratorCount: 'nonNegativeInteger',
-  denominatorCount: 'nonNegativeInteger',
   expectedMatchCount: 'nonNegativeInteger',
   severity: 'decimal',
   localeCode: 'language',
@@ -74,7 +67,7 @@ test('all canonical property names, IRIs, coercions, and containers match the in
       assert.deepEqual(contract.container || [], sets.has(term) ? ['@set'] : [], term);
       let value = literalTerms.has(term) ? 'a value' : 'urn:target';
       if (term === 'nodes') value = { id: 'urn:target', type: 'Node' };
-      if (['payload', 'extensions'].includes(term))
+      if (term === 'extensions')
         value = { 'com.example': { id: 'opaque', stateRef: 'opaque key' } };
       if (term === 'rtl') value = true;
       if (term in typed) value = term === 'localeCode' ? 'en' : term === 'severity' ? 0.5 : 5;
@@ -90,7 +83,7 @@ test('all canonical property names, IRIs, coercions, and containers match the in
         assert.deepEqual(result['@value'], value, term);
         if (term in typed)
           assert.equal(result['@type'], `http://www.w3.org/2001/XMLSchema#${typed[term]}`);
-        if (['payload', 'extensions'].includes(term)) assert.equal(result['@type'], '@json');
+        if (term === 'extensions') assert.equal(result['@type'], '@json');
       }
     }
   }

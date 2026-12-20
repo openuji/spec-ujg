@@ -41,7 +41,7 @@ The Core module consists of:
 ## Node {data-cop-concept="node"}
 
 [=Node=] is the base Core class for addressable objects that may appear in a [=UJGDocument=]
-`nodes` collection. Most documents use concrete subclasses from Graph, Surface, Runtime, or optional
+`nodes` collection. Most documents use concrete subclasses from Graph, Surface, or optional
 modules rather than plain `Node`.
 
 ```mermaid
@@ -52,8 +52,7 @@ classDiagram
   }
 ```
 
-Plain `Node` is useful for Core-only extension payloads. Interoperable graph, runtime, surface, or
-module semantics should use a defined concrete class.
+Plain `Node` is useful for Core-only extension payloads. Interoperable semantics from Graph, Surface, or optional modules should use a defined concrete class.
 
 Example node:
 
@@ -188,7 +187,7 @@ The normative Core JSON-LD context is defined below and is published at `https:/
 <spec-statement>Specifications or deployments **MAY** publish convenience aggregate contexts that compose the Core context with additional contexts, but such aggregate contexts are outside the scope of Core.</spec-statement>
 
 Context composition uses a JSON-LD `@context` array. The convenience aggregate at
-`https://ujg.specs.openuji.org/ed/ns/context.jsonld` includes Core, Graph, Surface, and Runtime;
+`https://ujg.specs.openuji.org/ed/ns/context.jsonld` includes Core, Graph, and Surface;
 other modules require their own published contexts.
 
 ##### Composed Context Example
@@ -216,7 +215,7 @@ other modules require their own published contexts.
 
 <spec-statement>A [=third-level UJG module=] **MUST NOT** attach specialized domain semantics directly to Core or Graph nodes when an appropriate lower-level optional module exists for that domain.</spec-statement>
 
-<spec-statement>Module references **MUST NOT** create hidden graph traversal, runtime ordering, mapping conformance, or profile requirements unless those semantics are explicitly defined by the module that owns the references.</spec-statement>
+<spec-statement>Module references **MUST NOT** create hidden graph traversal or profile requirements unless those semantics are explicitly defined by the module that owns the references.</spec-statement>
 
 <spec-statement>Consumers that do not implement an [=optional module=] **MAY** ignore that module's terms, provided they preserve JSON-LD identity and unknown extension data according to Core processing rules.</spec-statement>
 

@@ -21,7 +21,7 @@ Use Operability for:
 - Platform-neutral `FocusMoveKind` values such as `ujgoperability:nextStop` and `ujgoperability:nextItem`, and `MoveKind` values for moves that do not move focus, such as `ujgoperability:pointAt` and `ujgoperability:nextPage`.
 - `MaterializationDirection` values for the two movements of an `AdjacentTransition`.
 
-Do not use Operability for Graph topology, recognition contracts, Runtime events, test scripts, key bindings, or timing.
+Do not use Operability for Graph topology, recognition contracts, observed events, test scripts, key bindings, or timing.
 
 This version covers moving between objects, activating them, and shortcuts. Do not model entering or selecting text, or changing a value, as Operability steps.
 

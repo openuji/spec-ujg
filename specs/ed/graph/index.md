@@ -443,8 +443,6 @@ Several States can share both an [=OutgoingTransition=] and an [=InvokingTransit
 ./examples/example-14.yamlld
 ```
 
-> **Note:** Mapping and Metrics do not yet account for [=InvokingTransition=]. Mapping scopes the invoked Journey's steps locally so its exits end no [=CompositeState=] occurrence, and until support is added, both entering the invoked Journey and resuming the source State are treated as unexplained movements (adding two derived jumps to `unexplainedMovementCount` per completed invocation).
-
 #### CompositionTransition {data-cop-concept="composition-transition"}
 
 A <dfn>CompositionTransition</dfn> describes directed movement from a [=State=] in one child Journey to an entry of another child Journey within the same [=CompositeState=].

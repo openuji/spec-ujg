@@ -55,7 +55,7 @@ nodes. Graph nodes therefore never need a Persona in order to be understood.
 3. Every `touchpoints` value **MUST** identify a [=Touchpoint=].
 4. Graph nodes **MUST NOT** reference a [=Persona=] directly.
 5. Persona relationships **MUST NOT** create Graph edges, alter Graph traversal, assert that
-   something occurred, identify a Runtime actor, or imply authentication or authorization.
+   something occurred, identify an observed actor, or imply authentication or authorization.
 </spec-statement>
 
 ```mermaid
@@ -84,7 +84,7 @@ for the kind of boundary, while `journeys` identifies the [=Journey|Journeys=] p
 
 Touchpoints connect to meaningful Journey boundaries rather than individual States or Surfaces.
 This keeps a coherent part of an experience together. A Touchpoint does not identify a Persona,
-account, Runtime observer, or protocol state by itself.
+account, observer, or protocol state by itself.
 
 <spec-statement>
 1. A [=Touchpoint=] **MUST** have an IRI and one `label`.
@@ -93,7 +93,7 @@ account, Runtime observer, or protocol state by itself.
 4. Touchpoint assignment **SHOULD** be made at a Journey boundary when that Journey represents one
    coherent experience on the Touchpoint.
 5. `journeys` **MUST NOT** create hidden Graph edges, change traversal, assert occurrence, or
-   change Runtime event ordering.
+   define event ordering.
 </spec-statement>
 
 ```mermaid
@@ -168,17 +168,12 @@ Example node:
 
 A [=SurfaceInstance=] identifies one concrete occurrence of a [=Surface=]. For example, the same
 shipping form Surface can appear during many executions, and each visible occurrence can have its
-own SurfaceInstance. Runtime events use `surfaceInstance` to say where an observed moment
-occurred.
-
+own SurfaceInstance.
 <spec-statement>
 1. A [=SurfaceInstance=] **MUST** have an IRI and exactly one `surface`.
 2. `surface` **MUST** identify a [=Surface=].
 3. A [=SurfaceInstance=] **MUST NOT** declare Graph-node identity directly; its Graph meaning is
    found through the referenced Surface.
-4. Each [=Collection member|member=] of a [=StateCollection=] **MUST** be observed through its own
-   SurfaceInstance, and every observation of that member **MUST** use the same one. Mapping tells
-   members apart only by their SurfaceInstances.
 </spec-statement>
 
 ```mermaid

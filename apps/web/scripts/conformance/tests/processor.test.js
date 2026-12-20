@@ -1069,33 +1069,3 @@ test('declared Domain Model extensions are schema-checked even under graph wrapp
   assert.equal(result.conforms, false);
   assert.equal(result.diagnostics[0].stage, 'extension');
 });
-
-test('Metrics supports integer counts, decimal rates, and boolean observations without conflating types', async () => {
-  const make = (metricKey, metricValue, metricUnit) =>
-    doc(
-      [
-        {
-          id: 'urn:metric',
-          type: 'MetricObservation',
-          metricSubject: 'urn:subject',
-          metricKey,
-          metricValue,
-          metricUnit,
-        },
-      ],
-      { '@context': [coreContext, ED + 'metrics.context.jsonld'] }
-    );
-  const closures = await Promise.all(
-    [
-      make('movementCount', 4, 'count'),
-      make('unexplainedMovementRate', 0.25, 'ratio'),
-      make('com.example:isRoot', true, 'boolean'),
-      make('movementCount', 0.5, 'count'),
-      make('unexplainedMovementRate', 2, 'ratio'),
-    ].map((input) => processClosure(input, { source }))
-  );
-  assert.deepEqual(
-    (await validateShapesBatch(closures)).map((r) => r.conforms),
-    [true, true, true, false, false]
-  );
-});
