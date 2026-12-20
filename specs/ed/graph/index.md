@@ -457,7 +457,7 @@ The destination is a fixed [=JourneyEntry=].
 
 The transition **MUST** be taken only when its source State is current and unsuspended and both child Journeys are active in the same CompositeState occurrence.
 
-Taking it makes the destination entry's `state` current within the existing destination Journey occurrence.
+Taking it establishes a concrete destination vertex within the existing destination Journey occurrence. When the destination entry's `state` is a [=State=] or [=CompositeState=], that vertex becomes current. When it is a [=StateCollection=], the entry establishes a concrete member State or the empty State as described under [=StateCollection=]; the collection itself never becomes current. The destination vertex below means that established vertex.
 
 The source State, both child Journey occurrences, and their enclosing CompositeState **MUST** be retained. The source is not suspended, and other child Journeys remain unaffected.
 

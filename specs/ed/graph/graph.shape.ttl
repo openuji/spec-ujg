@@ -1637,6 +1637,11 @@ ujggraphshape:MemberStateSubjectShape a sh:NodeShape ;
   sh:class ujggraph:StateCollection ;
   sh:message "Only a StateCollection declares memberState." .
 
+ujggraphshape:EmptyStateSubjectShape a sh:NodeShape ;
+  sh:targetSubjectsOf ujggraph:emptyState ;
+  sh:class ujggraph:StateCollection ;
+  sh:message "Only a StateCollection declares emptyState." .
+
 ujggraphshape:MemberTransitionSubjectShape a sh:NodeShape ;
   sh:targetSubjectsOf ujggraph:memberTransitions ;
   sh:class ujggraph:StateCollection ;

@@ -964,6 +964,36 @@ test('StateCollection membership is checked in one source scope, even with repea
   assert.match(no.report, /effective membership/);
 });
 
+test('only a StateCollection may declare emptyState', async () => {
+  const rows = { id: 'urn:rows', type: 'State', label: 'Rows' };
+  const empty = { id: 'urn:empty', type: 'State', label: 'Empty' };
+  const journey = {
+    id: 'urn:journey',
+    type: 'Journey',
+    states: ['urn:rows', 'urn:empty'],
+    entries: [{ id: 'urn:entry', type: 'JourneyEntry', state: 'urn:collection' }],
+  };
+  const move = { id: 'urn:next', type: 'AdjacentTransition', from: 'urn:collection', to: 'urn:collection' };
+  const collection = {
+    id: 'urn:collection',
+    type: 'StateCollection',
+    memberState: ['urn:rows'],
+    emptyState: 'urn:empty',
+    memberTransitions: ['urn:next'],
+  };
+  const misplaced = { ...rows, emptyState: 'urn:empty' };
+  const valid = doc([rows, empty, journey, move, collection], { '@context': graphContext });
+  const invalid = doc([misplaced, empty, journey, move, collection], { '@context': graphContext });
+  const closures = [
+    await processClosure(valid, { source }),
+    await processClosure(invalid, { source }),
+  ];
+  const [yes, no] = await validateShapesBatch(closures);
+  assert.equal(yes.conforms, true, yes.report);
+  assert.equal(no.conforms, false);
+  assert.match(no.report, /Only a StateCollection declares emptyState/);
+});
+
 test('compatible partial definitions merge, while module cardinality conflicts fail SHACL', async () => {
   const input = nested();
   input.nodes.push({ id: 'urn:cart', label: 'A different label' });

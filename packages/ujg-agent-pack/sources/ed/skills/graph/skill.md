@@ -153,8 +153,9 @@ part has its own steps, use a CompositeState member State: each member then has
 its own child Journey occurrences, and a member Transition may use `toEntry` or `fromExit` of
 those child Journeys. Do not encode order, item keys, data, or presentation in the collection. Enter a collection as a whole with a
 `JourneyEntry` whose `state` is the collection; a Journey `Transition` must never name a collection as `from` or `to`.
-Self-check: use a collection only when one State or CompositeState describes every part; a part
-that needs its own description is its own State or Journey. A part that differs only in which entry
+Self-check: use a collection only when its parts are related through shared movement and each part is
+described by one of its member States or CompositeStates; a part that shares nothing with the others but
+a name is its own State or Journey. A part that differs only in which entry
 one of its entry transitions enters is still a member; give that transition an `EntrySelector`.
 
 Use `AdjacentTransition` between two local vertices of the same journey that sit next to each other
