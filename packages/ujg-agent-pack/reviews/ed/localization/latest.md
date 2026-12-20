@@ -13,7 +13,7 @@ Spec URL: https://ujg.specs.openuji.org/ed/modules/l10n
 ## Review Inputs
 
 - Source hash: sha256:12d846769c971017bec2751d548efc3038e4705eff283f5afde28a2753f65fce
-- Spec hash: sha256:f89394335396522a32da865e86a5da66fcd84698cff4cf0af60d3680403129b1
+- Spec hash: sha256:179ceb83d1465327e86be87c913fdcf2edfb799c6027fda1af71d691732df30b
 
 ## Source Headings Likely Affected
 

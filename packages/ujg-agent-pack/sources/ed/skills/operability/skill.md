@@ -17,13 +17,16 @@ Operability describes how a user performs a Graph transition through an input mo
 Use Operability for:
 
 - `TransitionMaterialization` nodes that describe the canonical way to perform one `Transition`, `AdjacentTransition`, `OutgoingTransition`, `InvokingTransition`, or `CompositionTransition` through one `InputModality`, and `FallbackTransitionMaterialization` nodes that provide alternatives.
-- `MoveStep`, `ActivationStep`, and `ShortcutStep` nodes, linked one after another with `previousStep`.
+- `MoveStep`, `ActivationStep`, `ShortcutStep`, and `MutationStep` nodes, linked one after another with `previousStep`.
 - Platform-neutral `FocusMoveKind` values such as `ujgoperability:nextStop` and `ujgoperability:nextItem`, and `MoveKind` values for moves that do not move focus, such as `ujgoperability:pointAt` and `ujgoperability:nextPage`.
 - `MaterializationDirection` values for the two movements of an `AdjacentTransition`.
 
 Do not use Operability for Graph topology, recognition contracts, observed events, test scripts, key bindings, or timing.
 
-This version covers moving between objects, activating them, and shortcuts. Do not model entering or selecting text, or changing a value, as Operability steps.
+The vocabulary covers a defined subset of interactions: movement, activation, shortcuts, and
+direct manipulation of an object's editable contents, value, or editing state through MutationStep.
+Concrete mutation operations, arguments, input generation, and operation-specific verification are
+external. Do not invent standardized text-editing operations or value-assignment properties.
 
 ## Contexts
 
@@ -47,6 +50,7 @@ FallbackTransitionMaterialization
 MoveStep
 ActivationStep
 ShortcutStep
+MutationStep
 FocusMoveKind
 MoveKind
 MaterializationDirection
@@ -147,18 +151,50 @@ Use `materializationDirection` exactly when the transition is an `AdjacentTransi
 - `MoveStep`: the user moves to another object, or moves the view by a page. Use `stepMoveKind` for its kind: a `FocusMoveKind` for focus moves, or a `MoveKind` (`ujgoperability:pointAt`, `ujgoperability:nextPage`, `ujgoperability:previousPage`) for moves that do not move focus. A pointer materialization uses `ujgoperability:pointAt`, never a focus move; `ujgoperability:pointAt` appears only in pointer materializations. A pointer click is a `pointAt` MoveStep followed by an `ActivationStep`.
 - `ActivationStep`: the user activates the object they are at.
 - `ShortcutStep`: the user performs the shortcut that the `stepLocator` object exposes, without reaching it first.
+- `MutationStep`: the user directly manipulates an addressed object's editable contents, value, or
+  editing state through the declared input modality. Its operation and arguments come from a
+  recognized Core extension or explicit consumer configuration, not standardized mutation terms.
 
 Each step may name the object it reaches or acts on with `stepLocator`, which references an Observability `AccessibleLocator` or `CustomLocator`. This detail is optional.
 
+A MutationStep can precede or follow any other step type, including another MutationStep, and may
+be the final step of a self-transition or another Graph transition. It does not redefine topology
+or lifecycle semantics. Movement and activation retain their existing semantics even when they
+happen to change a value. The four step types are pairwise disjoint; stepMoveKind stays exclusive
+to MoveStep.
+
 Link the steps with `previousStep`. Exactly one step has no `previousStep`; every other step names a step of the same materialization; no two steps name the same previous step; steps form no cycle. Each step belongs to exactly one materialization.
 
-The last step takes the transition. Usually it is an `ActivationStep` or a `ShortcutStep`; it is a `MoveStep` when the move itself takes the transition, as in a tab list whose selection follows focus.
+The last step takes the transition. It may be an `ActivationStep`, a `ShortcutStep`, or a
+`MutationStep`; it is a `MoveStep` when the move itself takes the transition, as in a tab list whose
+selection follows focus.
 
 An `ActivationStep` performs the default action of the object the user is at; every activation gesture of the platform, such as Enter or Space, performs it, so do not say which. A gesture that does something else, such as Enter submitting the form around a focused checkbox, is a `ShortcutStep` on the object it acts on (the submit button), with its gesture from the accessibility API or a private hint in Core `extensions`. A `MoveStep` reaches what its kind designates: the next item for a focus move, the object its locator names for `ujgoperability:pointAt`, or the page that comes into view for a page move. Except with `pointAt`, its locator describes what the step reaches and does not choose it.
 
 ## Performing a materialization
 
-A materialization is performable when every `MoveStep` names its kind, every `pointAt` MoveStep also names its object with `stepLocator`, and every `ShortcutStep` names an object that exposes its shortcut or carries a private hint in Core `extensions`. An `ActivationStep` acts on the object the user is at and needs nothing more. A `pointAt` locator must match exactly one object when the step runs; a locator that names a kind of object, such as any tab of a collection, makes the pointer materialization descriptive only. When the user asks for a materialization that a runner can execute, make it performable. A descriptive materialization may leave these details out.
+A materialization is performable when every `MoveStep` names its kind, every `pointAt` MoveStep also
+names its object with `stepLocator`, every `ShortcutStep` names an object that exposes its shortcut
+or carries a private hint in Core `extensions`, and every `MutationStep` has sufficiently defined
+mutation semantics and an unambiguous target. An `ActivationStep` acts on the object the user is at
+and needs nothing more. A `pointAt` locator must match exactly one object when the step runs; a
+locator that names a kind of object, such as any tab of a collection, makes the pointer
+materialization descriptive only. When the user asks for a materialization that a runner can
+execute, make it performable. A descriptive materialization may leave these details out.
+
+A MutationStep may omit concrete execution semantics or stepLocator and remain a valid description.
+Execution requires sufficiently defined semantics from a recognized extension or explicit consumer
+configuration, and an unambiguous target from the locator or explicit consumer configuration.
+Consumers must not guess unspecified operations or input values. Configuration may complete
+unspecified mutation semantics but must not silently override or replace declared semantics.
+
+A MutationStep operates on the addressed object through the declared input modality. A locator or
+consumer-provided target description must not authorize implicit focus placement, navigation, or
+bypassing preceding materialization steps. A private operation cannot substitute another modality
+or bypass step, source, destination, lifecycle, or canonical/fallback checks. Extension execution
+alone does not establish materialization success. Keep unknown payloads opaque; do not treat their
+presence as executable semantics. Recognizing the same State does not prove a mutation; verify
+observable changes separately through applicable modules or consumer mechanisms.
 
 A synthetic runner that performs a materialization:
 
@@ -173,7 +209,9 @@ A synthetic runner that performs a materialization:
 - evaluates canonical and fallback materializations independently, and never lets a successful fallback replace or conceal a canonical failure;
 - treats a failed check as a failed materialization;
 - may choose any of the platform's activation gestures for an `ActivationStep`, and performs the step once per gesture to check several;
-- never places focus programmatically and never fills in a missing detail.
+- never places focus programmatically or guesses a missing detail; only unspecified MutationStep
+  semantics may be completed through the explicit mechanism above, without filling omitted
+  details of other step types.
 
 Each materialization is its own claim. One that works says nothing about the others. Which materializations a runner performs and how else tooling uses the results are outside Operability; a runner can report each result by materialization IRI.
 
@@ -201,13 +239,20 @@ Put concrete shortcut keys that are not exposed through the accessibility API in
 - Are steps ordered only through `previousStep`, with exactly one first step and no cycle?
 - Does every step belong to exactly one materialization?
 - Is `stepMoveKind` used only on `MoveStep`?
+- Can MutationSteps appear before, after, or as the final step without changing Graph semantics?
+- Are MutationStep targets unambiguous for execution, without implicit focus placement,
+  navigation, or skipped steps?
+- Does explicit configuration complete only unspecified mutation semantics without silently
+  overriding declarations, and does execution respect the declared input modality?
 - Do pointer materializations move with `ujgoperability:pointAt` or page moves instead of `FocusMoveKind` values, and does `ujgoperability:pointAt` appear only in pointer materializations?
 - Is `materializationDirection` present exactly for `AdjacentTransition` materializations, with `ujgoperability:forward` or `ujgoperability:backward` only?
 - Did I avoid materializing a `Transition` that declares `fromExit`, and materialize the child Transition into the exit instead?
 - Is `materializationSourceState` used only for entry transitions or transitions that leave a `CompositeState`?
 - Did I avoid concrete keys, gestures, and ordered arrays?
-- When the materialization is meant to be executed, is it performable: a kind on every `MoveStep`, a locator on every `pointAt` MoveStep that matches exactly one object, and an exposing object or hint for every `ShortcutStep`?
-- Did I avoid modeling activation-gesture variants or text entry as Operability terms?
+- When the materialization is meant to be executed, is it performable: a kind on every `MoveStep`,
+  a locator on every `pointAt` MoveStep that matches exactly one object, an exposing object or hint
+  for every `ShortcutStep`, and sufficiently defined semantics and target for every `MutationStep`?
+- Did I avoid activation-gesture variants and standardized mutation-operation or value properties?
 - Do step locators reference Observability locators, with names through `MessageMeta`?
 
 ## Current ED authoring and source scope

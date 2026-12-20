@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import jsonld from 'jsonld';
-import { ED, loadCatalog } from '../processor.js';
+import { CORE, ED, loadCatalog, localDocumentLoader } from '../processor.js';
 import { checkVocabulary } from '../vocabulary.js';
 
 // This contract is intentionally independent of the context and catalog generators.
@@ -41,6 +41,65 @@ const typed = {
   severity: 'decimal',
   localeCode: 'language',
 };
+
+test('Operability adds only MutationStep and includes it in the existing step contracts', async () => {
+  const catalog = await loadCatalog();
+  const ns = ED + 'operability#';
+  const rdf = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#';
+  const rdfs = 'http://www.w3.org/2000/01/rdf-schema#';
+  const owl = 'http://www.w3.org/2002/07/owl#';
+  const steps = ['MoveStep', 'ActivationStep', 'ShortcutStep', 'MutationStep'];
+  assert.deepEqual(
+    [...catalog.classes].filter((iri) => iri.startsWith(ns)).sort(),
+    [
+      'TransitionMaterialization',
+      'FallbackTransitionMaterialization',
+      ...steps,
+      'FocusMoveKind',
+      'MoveKind',
+      'MaterializationDirection',
+    ]
+      .map((name) => ns + name)
+      .sort()
+  );
+  assert.equal(
+    catalog.vocabulary.countQuads(ns + 'MutationStep', rdfs + 'subClassOf', CORE + 'Node'),
+    1
+  );
+  for (const other of steps.slice(0, -1))
+    assert.equal(
+      catalog.vocabulary.countQuads(ns + 'MutationStep', owl + 'disjointWith', ns + other),
+      1
+    );
+
+  const union = (property, relation) => {
+    const root = catalog.vocabulary.getQuads(ns + property, rdfs + relation, null)[0].object;
+    let list = catalog.vocabulary.getQuads(root, owl + 'unionOf', null)[0].object;
+    const values = [];
+    while (list.value !== rdf + 'nil') {
+      values.push(catalog.vocabulary.getQuads(list, rdf + 'first', null)[0].object.value);
+      list = catalog.vocabulary.getQuads(list, rdf + 'rest', null)[0].object;
+    }
+    return values.sort();
+  };
+  for (const [property, relation] of [
+    ['materializationSteps', 'range'],
+    ['previousStep', 'domain'],
+    ['previousStep', 'range'],
+    ['stepLocator', 'domain'],
+  ])
+    assert.deepEqual(union(property, relation), steps.map((name) => ns + name).sort());
+
+  const [expanded] = await jsonld.expand(
+    {
+      '@context': [ED + 'core.context.jsonld', ED + 'operability.context.jsonld'],
+      id: 'urn:mutation',
+      type: 'MutationStep',
+    },
+    { documentLoader: localDocumentLoader }
+  );
+  assert.deepEqual(expanded['@type'], [ns + 'MutationStep']);
+});
 
 test('all canonical property names, IRIs, coercions, and containers match the independent contract', async () => {
   const catalog = await loadCatalog();

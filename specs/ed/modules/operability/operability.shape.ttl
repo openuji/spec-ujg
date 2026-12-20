@@ -27,6 +27,7 @@ ujgoperabilityshape:MaterializationStepShape a sh:NodeShape ;
     [ sh:class ujgoperability:MoveStep ]
     [ sh:class ujgoperability:ActivationStep ]
     [ sh:class ujgoperability:ShortcutStep ]
+    [ sh:class ujgoperability:MutationStep ]
   ) .
 
 ujgoperabilityshape:MaterializationLikeShape a sh:NodeShape ;
@@ -212,7 +213,7 @@ ujgoperabilityshape:TransitionMaterializationShape a sh:NodeShape ;
     sh:path ujgoperability:materializationSteps ;
     sh:minCount 1 ;
     sh:node ujgoperabilityshape:MaterializationStepShape ;
-    sh:message "A materialization must declare at least one materializationSteps value, and each must reference a MoveStep, ActivationStep, or ShortcutStep." ;
+    sh:message "A materialization must declare at least one materializationSteps value, and each must reference a MoveStep, ActivationStep, ShortcutStep, or MutationStep." ;
   ] ;
 
   sh:property [
@@ -529,7 +530,8 @@ ujgoperabilityshape:MoveStepShape a sh:NodeShape ;
   sh:nodeKind sh:IRI ;
   sh:not [ sh:class ujgoperability:ActivationStep ] ;
   sh:not [ sh:class ujgoperability:ShortcutStep ] ;
-  sh:message "A MoveStep must be identified by an IRI and must not also be an ActivationStep or ShortcutStep." ;
+  sh:not [ sh:class ujgoperability:MutationStep ] ;
+  sh:message "A MoveStep must be identified by an IRI and must not also be an ActivationStep, ShortcutStep, or MutationStep." ;
 
   sh:property [
     sh:path ujgoperability:stepMoveKind ;
@@ -546,10 +548,19 @@ ujgoperabilityshape:ActivationStepShape a sh:NodeShape ;
   sh:targetClass ujgoperability:ActivationStep ;
   sh:nodeKind sh:IRI ;
   sh:not [ sh:class ujgoperability:ShortcutStep ] ;
-  sh:message "An ActivationStep must be identified by an IRI and must not also be a ShortcutStep." .
+  sh:not [ sh:class ujgoperability:MutationStep ] ;
+  sh:message "An ActivationStep must be identified by an IRI and must not also be a ShortcutStep or MutationStep." .
+
+ujgoperabilityshape:MutationStepShape a sh:NodeShape ;
+  sh:targetClass ujgoperability:MutationStep ;
+  sh:nodeKind sh:IRI ;
+  sh:not [ sh:class ujgoperability:MoveStep ] ;
+  sh:not [ sh:class ujgoperability:ActivationStep ] ;
+  sh:not [ sh:class ujgoperability:ShortcutStep ] ;
+  sh:message "A MutationStep must be identified by an IRI and must not also be a MoveStep, ActivationStep, or ShortcutStep." .
 
 ujgoperabilityshape:MaterializationStepPropertiesShape a sh:NodeShape ;
-  sh:targetClass ujgoperability:MoveStep, ujgoperability:ActivationStep, ujgoperability:ShortcutStep ;
+  sh:targetClass ujgoperability:MoveStep, ujgoperability:ActivationStep, ujgoperability:ShortcutStep, ujgoperability:MutationStep ;
 
   sh:property [
     sh:path ujgoperability:stepLocator ;
@@ -562,7 +573,7 @@ ujgoperabilityshape:MaterializationStepPropertiesShape a sh:NodeShape ;
     sh:path ujgoperability:previousStep ;
     sh:maxCount 1 ;
     sh:node ujgoperabilityshape:MaterializationStepShape ;
-    sh:message "A materialization step may declare at most one previousStep, and it must reference a MoveStep, ActivationStep, or ShortcutStep." ;
+    sh:message "A materialization step may declare at most one previousStep, and it must reference a MoveStep, ActivationStep, ShortcutStep, or MutationStep." ;
   ] ;
 
   sh:sparql [
@@ -661,12 +672,12 @@ ujgoperabilityshape:MaterializationDirectionSubjectShape a sh:NodeShape ;
 ujgoperabilityshape:StepPreviousSubjectShape a sh:NodeShape ;
   sh:targetSubjectsOf ujgoperability:previousStep ;
   sh:node ujgoperabilityshape:MaterializationStepShape ;
-  sh:message "Only a MoveStep, ActivationStep, or ShortcutStep declares previousStep." .
+  sh:message "Only a MoveStep, ActivationStep, ShortcutStep, or MutationStep declares previousStep." .
 
 ujgoperabilityshape:StepLocatorSubjectShape a sh:NodeShape ;
   sh:targetSubjectsOf ujgoperability:stepLocator ;
   sh:node ujgoperabilityshape:MaterializationStepShape ;
-  sh:message "Only a MoveStep, ActivationStep, or ShortcutStep declares stepLocator." .
+  sh:message "Only a MoveStep, ActivationStep, ShortcutStep, or MutationStep declares stepLocator." .
 
 ujgoperabilityshape:StepMoveKindSubjectShape a sh:NodeShape ;
   sh:targetSubjectsOf ujgoperability:stepMoveKind ;

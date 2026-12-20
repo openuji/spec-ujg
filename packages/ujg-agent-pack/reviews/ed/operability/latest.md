@@ -1,7 +1,7 @@
 # Skill Review: ujg-ed-operability-modeling
 
 Target: Editor's Draft
-Skill scope: Operability module semantics for TransitionMaterialization options that describe how a Graph transition is performed through an input modality, linked MoveStep, ActivationStep, and ShortcutStep chains, platform-neutral FocusMoveKind and MoveKind values, and AdjacentTransition materialization direction
+Skill scope: Operability module semantics for transition materializations through an input modality, linked MoveStep, ActivationStep, ShortcutStep, and MutationStep chains, externally supplied mutation semantics, platform-neutral move kinds, and adjacency direction
 Source: sources/ed/skills/operability/skill.md
 Spec URL: https://ujg.specs.openuji.org/ed/modules/operability
 
@@ -12,8 +12,8 @@ Spec URL: https://ujg.specs.openuji.org/ed/modules/operability
 
 ## Review Inputs
 
-- Source hash: sha256:312666f18580a0c51a2540d5447668af7b33745c369e37d43e527b2cc3ad86cc
-- Spec hash: sha256:77185731d7c5d320c768cb2b39187b9727e26217cabe218067fb8e50396c6c26
+- Source hash: sha256:9c3ebd5d0897918dcbdf69ac6a9388d918b626cf58076cda33f623f043407707
+- Spec hash: sha256:f2a1b7a6d36ea5c33ed5a6676d821cdfa4fa282c6973441b419089f49aaec56a
 
 ## Source Headings Likely Affected
 

@@ -1,0 +1,68 @@
+"@context":
+  - https://ujg.specs.openuji.org/ed/ns/core.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/graph.context.jsonld
+id: urn:document:temporary-picker
+type: UJGDocument
+nodes:
+  - id: urn:journey:form
+    type: Journey
+    label: Form
+    entries:
+      - id: urn:entry:form
+        type: JourneyEntry
+        state: urn:state:form
+    defaultEntry: urn:entry:form
+    states:
+      - id: urn:state:form
+        type: State
+        label: Form
+        toEntryTransitions:
+          - id: urn:invoke:options
+            type: InvokingTransition
+            toEntry: urn:entry:options
+            command:
+              id: urn:command:open-options
+              type: Command
+              label: Open options
+  - id: urn:journey:picker
+    type: Journey
+    label: Temporary option picker
+    entries:
+      - id: urn:entry:options
+        type: JourneyEntry
+        state: urn:collection:options
+    defaultEntry: urn:entry:options
+    states:
+      - id: urn:state:option
+        type: State
+        label: Option
+    transitions:
+      - id: urn:transition:favorite-option
+        type: Transition
+        from: urn:state:option
+        to: urn:state:option
+        command:
+          id: urn:command:favorite-option
+          type: Command
+          label: Toggle favorite on the current option
+      - id: urn:transition:select-option
+        type: Transition
+        from: urn:state:option
+        to: urn:exit:selected
+        command:
+          id: urn:command:select-option
+          type: Command
+          label: Select the current option
+    exits:
+      - id: urn:exit:selected
+        type: JourneyExit
+        label: Option selected
+  - id: urn:collection:options
+    type: StateCollection
+    label: Options
+    memberState: urn:state:option
+    memberTransitions:
+      - id: urn:adjacent:options
+        type: AdjacentTransition
+        from: urn:collection:options
+        to: urn:collection:options

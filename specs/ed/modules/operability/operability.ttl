@@ -26,21 +26,27 @@ ujgoperability:FallbackTransitionMaterialization a owl:Class ;
 
 ujgoperability:MoveStep a owl:Class ;
   rdfs:subClassOf ujg:Node ;
-  owl:disjointWith ujgoperability:ActivationStep, ujgoperability:ShortcutStep ;
+  owl:disjointWith ujgoperability:ActivationStep, ujgoperability:ShortcutStep, ujgoperability:MutationStep ;
   rdfs:label "Move Step" ;
   rdfs:comment "A materialization step in which the user moves to another object, such as the next button. Only the last step of a materialization takes the materialized transition." .
 
 ujgoperability:ActivationStep a owl:Class ;
   rdfs:subClassOf ujg:Node ;
-  owl:disjointWith ujgoperability:MoveStep, ujgoperability:ShortcutStep ;
+  owl:disjointWith ujgoperability:MoveStep, ujgoperability:ShortcutStep, ujgoperability:MutationStep ;
   rdfs:label "Activation Step" ;
   rdfs:comment "A materialization step in which the user performs the default action of the object they are at: the focused object, or the object pointed at. Any of the platform's activation gestures performs it." .
 
 ujgoperability:ShortcutStep a owl:Class ;
   rdfs:subClassOf ujg:Node ;
-  owl:disjointWith ujgoperability:MoveStep, ujgoperability:ActivationStep ;
+  owl:disjointWith ujgoperability:MoveStep, ujgoperability:ActivationStep, ujgoperability:MutationStep ;
   rdfs:label "Shortcut Step" ;
   rdfs:comment "A materialization step in which the user performs the shortcut that an object exposes. It acts on that object without the user reaching it first." .
+
+ujgoperability:MutationStep a owl:Class ;
+  rdfs:subClassOf ujg:Node ;
+  owl:disjointWith ujgoperability:MoveStep, ujgoperability:ActivationStep, ujgoperability:ShortcutStep ;
+  rdfs:label "Mutation Step" ;
+  rdfs:comment "A user interaction intended to directly modify the editable contents, value, or editing state of an addressed object through the materialization's declared input modality. Concrete mutation semantics come from a recognized Core extension or explicit consumer configuration; configuration may complete unspecified semantics but must not silently override declared semantics. A target description authorizes no implicit focus placement, navigation, or skipped steps. The step follows ordinary materialization ordering and may take a self-transition or another Graph transition when last; it does not change Graph topology or lifecycle semantics." .
 
 ujgoperability:FocusMoveKind a owl:Class ;
   rdfs:subClassOf ujg:Node ;
@@ -140,6 +146,7 @@ ujgoperability:materializationSteps a owl:ObjectProperty ;
       ujgoperability:MoveStep
       ujgoperability:ActivationStep
       ujgoperability:ShortcutStep
+      ujgoperability:MutationStep
     )
   ] ;
   rdfs:label "materializationSteps" ;
@@ -200,6 +207,7 @@ ujgoperability:previousStep a owl:ObjectProperty ;
       ujgoperability:MoveStep
       ujgoperability:ActivationStep
       ujgoperability:ShortcutStep
+      ujgoperability:MutationStep
     )
   ] ;
   rdfs:range [
@@ -208,6 +216,7 @@ ujgoperability:previousStep a owl:ObjectProperty ;
       ujgoperability:MoveStep
       ujgoperability:ActivationStep
       ujgoperability:ShortcutStep
+      ujgoperability:MutationStep
     )
   ] ;
   rdfs:label "previousStep" ;
@@ -220,6 +229,7 @@ ujgoperability:stepLocator a owl:ObjectProperty ;
       ujgoperability:MoveStep
       ujgoperability:ActivationStep
       ujgoperability:ShortcutStep
+      ujgoperability:MutationStep
     )
   ] ;
   rdfs:range [

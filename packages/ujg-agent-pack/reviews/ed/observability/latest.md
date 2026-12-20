@@ -13,7 +13,7 @@ Spec URL: https://ujg.specs.openuji.org/ed/modules/observability
 ## Review Inputs
 
 - Source hash: sha256:f773829e0da276c0dd5a5cd11a3f2bfcc02c64a17daeac4b7581573179408207
-- Spec hash: sha256:be441fe15bd76f4a25ac46382d0d148b5986106efa2d2246e8880039716cebfd
+- Spec hash: sha256:77386e57457e89cc2fe0e03c42aa5405cf1246e1872cc1f7dd0b81f8b021aa30
 
 ## Source Headings Likely Affected
 
