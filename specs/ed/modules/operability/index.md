@@ -125,8 +125,7 @@ parent `fromExit` reactions to those outcomes.
 6. A materialization **MAY** be general, or restricted to concrete source and destination
    representations. Endpoint locators **MUST** be provided wherever the source or destination depends
    on a concrete [=Collection member|collection member=]: every movement from a member, or from inside
-   one, names its source, and every movement to a member, or into one, names its destination. This includes a member transition
-   whose endpoint is the [=StateCollection=] itself and an entry that selects a collection.
+   one, names its source, and every movement to a member, or into one, names its destination.
    Otherwise, the Graph endpoint is sufficient to identify the experience. Endpoint locators
    **MUST NOT** establish Graph relationships, membership, adjacency, ownership, or destination
    selection.
@@ -140,6 +139,8 @@ section.
 
 ```mermaid
 classDiagram
+  direction LR
+  
   class Transition
   class AdjacentTransition
   class OutgoingTransition
