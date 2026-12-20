@@ -4,10 +4,7 @@
     "maturityLevel": "draft",
     "deps": [
         "core",
-        "runtime",
         "graph",
-        "mapping",
-        "metrics",
         "surface",
         "modules/data-contract",
         "modules/l10n",
@@ -36,12 +33,6 @@
                 "w3cid": "169225"
             }
         ],
-        "license": "W3C-Software-and-Document",
-        "localBiblio": {
-            "UJG Metrics": {
-                "title": "UJG Metrics",
-                "url": "/ed/metrics"
-            }
-        }
+        "license": "W3C-Software-and-Document"
     }
 }

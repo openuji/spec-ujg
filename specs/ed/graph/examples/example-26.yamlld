@@ -1,0 +1,113 @@
+"@context":
+  - https://ujg.specs.openuji.org/ed/ns/core.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/graph.context.jsonld
+id: urn:document:move-files
+type: UJGDocument
+nodes:
+  - type: Journey
+    id: urn:journey:folder
+    label: Folder
+    defaultEntry: urn:entry:folder
+    entries:
+      - type: JourneyEntry
+        id: urn:entry:folder
+        state: urn:state:folder-view
+    states:
+      - type: CompositeState
+        id: urn:state:folder-view
+        label: Folder view
+        subjourneys:
+          - urn:journey:folder-controls
+          - urn:journey:file-collection
+  - type: Journey
+    id: urn:journey:folder-controls
+    label: Folder controls
+    defaultEntry: urn:entry:controls
+    entries:
+      - type: JourneyEntry
+        id: urn:entry:controls
+        state: urn:state:controls
+    states:
+      - type: State
+        id: urn:state:controls
+        label: Folder controls
+        toEntryTransitions:
+          - type: InvokingTransition
+            id: urn:it:move-selected
+            label: Move selected
+            toEntry: urn:entry:choose-destination
+            command: urn:command:move-selected
+  - type: Journey
+    id: urn:journey:file-collection
+    label: File collection
+    defaultEntry: urn:entry:files
+    entries:
+      - type: JourneyEntry
+        id: urn:entry:files
+        state: urn:collection:files
+    states:
+      - type: State
+        id: urn:state:file-row
+        label: File row
+        toEntryTransitions:
+          - type: InvokingTransition
+            id: urn:it:move-file
+            label: Move
+            toEntry: urn:entry:choose-destination
+            command: urn:command:move
+      - type: State
+        id: urn:state:folder-row
+        label: Folder row
+      - type: State
+        id: urn:state:empty-folder
+        label: Empty folder
+  - type: StateCollection
+    id: urn:collection:files
+    label: Files
+    memberState:
+      - urn:state:file-row
+      - urn:state:folder-row
+    emptyState: urn:state:empty-folder
+    memberTransitions:
+      - type: AdjacentTransition
+        id: urn:adjacent:adjacent-rows
+        from: urn:collection:files
+        to: urn:collection:files
+  - type: Journey
+    id: urn:journey:choose-destination
+    label: Choose destination
+    defaultEntry: urn:entry:choose-destination
+    entries:
+      - type: JourneyEntry
+        id: urn:entry:choose-destination
+        state: urn:state:destination-picker
+    states:
+      - type: State
+        id: urn:state:destination-picker
+        label: Destination picker
+        toEntryTransitions:
+          - type: OutgoingTransition
+            id: urn:confirm-move
+            label: Confirm move
+            command: urn:command:move
+            toEntry: urn:entry:folder
+    transitions:
+      - type: Transition
+        id: urn:transition:cancel-move
+        label: Cancel
+        from: urn:state:destination-picker
+        to: urn:exit:move-cancelled
+        command: urn:command:cancel-move
+    exits:
+      - type: JourneyExit
+        id: urn:exit:move-cancelled
+        label: Move cancelled
+  - type: Command
+    id: urn:command:move
+    label: Move
+  - type: Command
+    id: urn:command:move-selected
+    label: Move selected
+  - type: Command
+    id: urn:command:cancel-move
+    label: Cancel move

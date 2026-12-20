@@ -58,6 +58,12 @@
     },
     {
       "module": "graph",
+      "term": "emptyState",
+      "iri": "https://ujg.specs.openuji.org/ed/ns/graph#emptyState",
+      "coercion": "@id"
+    },
+    {
+      "module": "graph",
       "term": "entries",
       "iri": "https://ujg.specs.openuji.org/ed/ns/graph#entries",
       "coercion": "@id",
@@ -101,7 +107,10 @@
       "module": "graph",
       "term": "memberState",
       "iri": "https://ujg.specs.openuji.org/ed/ns/graph#memberState",
-      "coercion": "@id"
+      "coercion": "@id",
+      "container": [
+        "@set"
+      ]
     },
     {
       "module": "graph",
@@ -173,95 +182,6 @@
       "container": [
         "@set"
       ]
-    },
-    {
-      "module": "mapping",
-      "term": "explainedByTransition",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/mapping#explainedByTransition",
-      "coercion": "@id"
-    },
-    {
-      "module": "mapping",
-      "term": "mappedEvent",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/mapping#mappedEvent",
-      "coercion": "@id"
-    },
-    {
-      "module": "mapping",
-      "term": "mappedJourney",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/mapping#mappedJourney",
-      "coercion": "@id"
-    },
-    {
-      "module": "mapping",
-      "term": "mappedRuntime",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/mapping#mappedRuntime",
-      "coercion": "@id"
-    },
-    {
-      "module": "mapping",
-      "term": "mappedState",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/mapping#mappedState",
-      "coercion": "@id"
-    },
-    {
-      "module": "mapping",
-      "term": "mappedSteps",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/mapping#mappedSteps",
-      "coercion": "@id",
-      "container": [
-        "@set"
-      ]
-    },
-    {
-      "module": "mapping",
-      "term": "observedAffordanceEvent",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/mapping#observedAffordanceEvent",
-      "coercion": "@id"
-    },
-    {
-      "module": "metrics",
-      "term": "aggregationMethod",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/metrics#aggregationMethod"
-    },
-    {
-      "module": "metrics",
-      "term": "denominatorCount",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/metrics#denominatorCount",
-      "coercion": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger"
-    },
-    {
-      "module": "metrics",
-      "term": "metricKey",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/metrics#metricKey"
-    },
-    {
-      "module": "metrics",
-      "term": "metricSubject",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/metrics#metricSubject",
-      "coercion": "@id"
-    },
-    {
-      "module": "metrics",
-      "term": "metricUnit",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/metrics#metricUnit"
-    },
-    {
-      "module": "metrics",
-      "term": "metricValue",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/metrics#metricValue"
-    },
-    {
-      "module": "metrics",
-      "term": "numeratorCount",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/metrics#numeratorCount",
-      "coercion": "http://www.w3.org/2001/XMLSchema#nonNegativeInteger"
-    },
-    {
-      "module": "metrics",
-      "term": "sourceMapping",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/metrics#sourceMapping",
-      "coercion": "@id"
     },
     {
       "module": "modules/artifact",
@@ -717,30 +637,6 @@
       "module": "modules/scenario",
       "term": "subject",
       "iri": "https://ujg.specs.openuji.org/ed/ns/scenario#subject",
-      "coercion": "@id"
-    },
-    {
-      "module": "runtime",
-      "term": "execution",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/runtime#execution",
-      "coercion": "@id"
-    },
-    {
-      "module": "runtime",
-      "term": "payload",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/runtime#payload",
-      "coercion": "@json"
-    },
-    {
-      "module": "runtime",
-      "term": "previousEvent",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/runtime#previousEvent",
-      "coercion": "@id"
-    },
-    {
-      "module": "runtime",
-      "term": "surfaceInstance",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/runtime#surfaceInstance",
       "coercion": "@id"
     },
     {

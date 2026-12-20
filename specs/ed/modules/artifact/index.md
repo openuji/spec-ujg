@@ -41,7 +41,7 @@ rendering, security, or lifecycle semantics.
 6. An [=Artifact=] **MAY** declare one or more `targetTouchpoints`.
 7. Every `targetTouchpoints` value **MUST** reference a [=Touchpoint=].
 8. `name`, `sourceTouchpoint`, and `targetTouchpoints` **MUST NOT** create hidden Graph edges, change
-   traversal behavior, assert delivery, or change Runtime event ordering.
+   traversal behavior, assert delivery, or define event ordering.
 </spec-statement>
 
 ```mermaid

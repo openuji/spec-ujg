@@ -1,11 +1,9 @@
 {
     "id": "runtime",
     "title": "Runtime",
-    "maturityLevel": "draft",
+    "maturityLevel": "incubating",
     "baseUrl": "${SPEC_BASE_URL}/ed",
-    "deps": [
-        "surface"
-    ],
+    "deps": [],
     "custom": {
         "family": "spec",
         "order": 50
@@ -22,6 +20,7 @@
                 "w3cid": "169225"
             }
         ],
-        "license": "W3C-Software-and-Document"
+        "license": "W3C-Software-and-Document",
+        "noConformance": true
     }
 }

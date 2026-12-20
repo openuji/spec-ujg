@@ -85,7 +85,7 @@ Example node:
 6. Each Step is intended to follow completion of its predecessor.
 7. Scenario sequencing **MUST NOT** create Graph traversal, alter transition semantics or select child
    journey entries.
-8. Scenario sequencing describes intended progression, not Runtime event order.
+8. Scenario sequencing describes intended progression, not observed event order.
 </spec-statement>
 
 Consumers reconstruct the sequence from `previous` links rather than serialized node order. Separate

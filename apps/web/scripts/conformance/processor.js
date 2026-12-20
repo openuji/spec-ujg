@@ -128,7 +128,7 @@ export function loadCatalog() {
       contexts.set(`${ED}${path.split('/').at(-1)}`, JSON.parse(await readFile(path, 'utf8')));
     }
     contexts.set(`${ED}context.jsonld`, {
-      '@context': ['core', 'graph', 'surface', 'runtime'].map((n) => `${ED}${n}.context.jsonld`),
+      '@context': ['core', 'graph', 'surface'].map((n) => `${ED}${n}.context.jsonld`),
     });
     const vocabulary = new Store();
     for (const module of modules.values())

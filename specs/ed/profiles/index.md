@@ -70,8 +70,6 @@ versions can publish additional profile identifiers without changing the module 
 | --- | --- | --- |
 | `#core` | Core | UJG document containers and addressable nodes. |
 | `#graph` | Core, Graph | Intended journey topology. |
-| `#surface-runtime` | Core, Graph, Surface, Runtime | Surface-aware runtime traces. |
-| `#mapping-metrics` | Core, Graph, Surface, Runtime, Mapping, Metrics | Resolved mappings and aggregate metrics. |
 | `#localized-observability` | Core, Graph, Surface, Localization, Conditions, Observability | Accessible recognition contracts with localized names and descriptions. |
 | `#design-system` | Core, Graph, Surface, Design System | Design-system materialization of graph-facing surfaces. |
 | `#automation-resources` | Core, Graph, Surface, Conditions, Scenario, Observability, Entry Binding, Effect, Artifact | Automation-oriented entry selection, observable resources, declared effects, and portable artifacts. |
@@ -85,18 +83,6 @@ containers, imports, root and embedded node definitions, and opaque node extensi
 
 The `#graph` profile requires [UJG Core](/ed/core) and [UJG Graph](/ed/graph). It is suitable for tools that exchange
 intended journey topology, entries, states, transitions, exits, outgoing navigation, and indexes.
-
-### Surface Runtime {data-cop-concept="surface-runtime"}
-
-The `#surface-runtime` profile requires [UJG Core](/ed/core), [UJG Graph](/ed/graph), [UJG Surface](/ed/surface),
-and [UJG Runtime](/ed/runtime). It is suitable for tools that connect runtime observations to
-graph-facing surfaces.
-
-### Mapping Metrics {data-cop-concept="mapping-metrics"}
-
-The `#mapping-metrics` profile requires [UJG Core](/ed/core), [UJG Graph](/ed/graph), [UJG Surface](/ed/surface),
-[UJG Runtime](/ed/runtime), [UJG Mapping](/ed/mapping), and [UJG Metrics](/ed/metrics). It is suitable for
-tools that compute mapping-derived measurements over observed journeys.
 
 ### Localized Observability {data-cop-concept="localized-observability"}
 

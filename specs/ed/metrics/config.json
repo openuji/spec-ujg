@@ -1,10 +1,8 @@
 {
     "id": "metrics",
     "title": "Metrics",
-    "maturityLevel": "draft",
-    "deps": [
-        "mapping"
-    ],
+    "maturityLevel": "incubating",
+    "deps": [],
     "custom": {
         "family": "spec",
         "order": 70

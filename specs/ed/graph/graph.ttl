@@ -75,7 +75,7 @@ ujggraph:StateCollection a owl:Class ;
   rdfs:subClassOf ujg:Node ;
   owl:disjointWith ujggraph:Journey, ujggraph:JourneyEntry, ujggraph:JourneyEntryIndex, ujggraph:State, ujggraph:CompositeState, ujggraph:Transition, ujggraph:AdjacentTransition, ujggraph:OutgoingTransition, ujggraph:InvokingTransition, ujggraph:Command, ujggraph:JourneyExit ;
   rdfs:label "State Collection" ;
-  rdfs:comment "Lets one State or CompositeState, its member State, stand for several similar parts of an experience, its members. It lists the member transitions that move the user from one member to another. It is not a local vertex and names no member." .
+  rdfs:comment "Lets one or more State or CompositeState models, its member States, stand for several related parts of an experience, its members. It lists the member transitions that move the user from one member to another and can name an empty State. It is not a local vertex, never becomes an active occurrence, and names no member." .
 
 ujggraph:EntrySelector a owl:Class ;
   rdfs:subClassOf ujg:Node ;
@@ -111,10 +111,11 @@ ujggraph:state a owl:ObjectProperty ;
     owl:unionOf (
       ujggraph:State
       ujggraph:CompositeState
+      ujggraph:StateCollection
     )
   ] ;
   rdfs:label "state" ;
-  rdfs:comment "References the local State or CompositeState selected by a JourneyEntry. The selecting transition determines occurrence semantics." .
+  rdfs:comment "References the local State or CompositeState selected by a JourneyEntry, or a StateCollection whose concrete member State, or empty State, is established when the entry is taken. The selecting transition determines occurrence semantics." .
 
 ujggraph:states a owl:ObjectProperty ;
   rdfs:range [
@@ -156,9 +157,10 @@ ujggraph:from a owl:ObjectProperty ;
     owl:unionOf (
       ujggraph:State
       ujggraph:CompositeState
+      ujggraph:StateCollection
     )
   ] ;
-  rdfs:comment "References the source local vertex of a Transition or the vertex before the shared border of an AdjacentTransition. On a member transition of a StateCollection, it is the member State." .
+  rdfs:comment "References the source local vertex of a Transition or the vertex before the shared border of an AdjacentTransition. A member transition of a StateCollection has the StateCollection itself as its from value, or its only member State when the collection declares exactly one. A StateCollection is never the from value of a transition listed in a Journey's transitions." .
 
 ujggraph:to a owl:ObjectProperty ;
   rdfs:domain [
@@ -174,9 +176,10 @@ ujggraph:to a owl:ObjectProperty ;
       ujggraph:State
       ujggraph:CompositeState
       ujggraph:JourneyExit
+      ujggraph:StateCollection
     )
   ] ;
-  rdfs:comment "References the destination local vertex of a Transition, or the vertex after the shared border of an AdjacentTransition. An AdjacentTransition's to value is never a JourneyExit. On a member transition of a StateCollection, it is the member State." .
+  rdfs:comment "References the destination local vertex of a Transition, or the vertex after the shared border of an AdjacentTransition. An AdjacentTransition's to value is never a JourneyExit. A member transition of a StateCollection has the StateCollection itself as its to value, or its only member State when the collection declares exactly one. A StateCollection is never the to value of a transition listed in a Journey's transitions; enter a collection through a JourneyEntry instead." .
 
 ujggraph:fromExit a owl:ObjectProperty ;
   rdfs:domain ujggraph:Transition ;
@@ -232,7 +235,19 @@ ujggraph:memberState a owl:ObjectProperty ;
     )
   ] ;
   rdfs:label "memberState" ;
-  rdfs:comment "References the State or CompositeState that every member of a StateCollection is an occurrence of." .
+  rdfs:comment "References one or more State or CompositeState models. Every member of a StateCollection is an occurrence of exactly one of them. All of them belong to the same Journey." .
+
+ujggraph:emptyState a owl:ObjectProperty ;
+  rdfs:domain ujggraph:StateCollection ;
+  rdfs:range [
+    a owl:Class ;
+    owl:unionOf (
+      ujggraph:State
+      ujggraph:CompositeState
+    )
+  ] ;
+  rdfs:label "emptyState" ;
+  rdfs:comment "References the State or CompositeState of the owning Journey that represents the experience of an empty StateCollection. It is not a member State and takes part in no member transition. Unknown or unresolved contents are not emptiness." .
 
 ujggraph:memberTransitions a owl:ObjectProperty ;
   rdfs:domain ujggraph:StateCollection ;
@@ -244,7 +259,7 @@ ujggraph:memberTransitions a owl:ObjectProperty ;
     )
   ] ;
   rdfs:label "memberTransitions" ;
-  rdfs:comment "References the Transition and AdjacentTransition nodes that move from one member of a StateCollection to another member. Their from and to values are the member State. A member transition leaves the member it starts from and enters another member; neither member is named in the Graph. They are not listed in any Journey's transitions." .
+  rdfs:comment "References the Transition and AdjacentTransition nodes that move from one member of a StateCollection to another member. Their from and to values are the StateCollection itself, or its only member State when the collection declares exactly one. A member transition leaves the member it starts from and enters another member; neither member is named in the Graph. They are not listed in any Journey's transitions." .
 
 ujggraph:entrySelector a owl:ObjectProperty ;
   rdfs:domain [

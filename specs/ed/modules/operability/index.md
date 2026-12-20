@@ -139,6 +139,8 @@ section.
 
 ```mermaid
 classDiagram
+  direction LR
+  
   class Transition
   class AdjacentTransition
   class OutgoingTransition

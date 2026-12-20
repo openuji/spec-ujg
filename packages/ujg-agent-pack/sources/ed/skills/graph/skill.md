@@ -135,21 +135,27 @@ stable transition from a concrete occurrence of that state. Do not add transitio
 
 Use `StateCollection` when one `State` or `CompositeState` stands for many similar parts that the
 user moves between, such as rows, cards, or slides. Every member offers what the member State offers.
-Do not declare one State per part. `memberState` names that State or CompositeState, the member State; it must be in a
-Journey's `states`, and it has at most one collection, declared in the same source document.
+Do not declare one State per part. `memberState` names one or more States or CompositeStates, the member States, each of which must be in the same
+Journey's `states`; a member State has at most one collection, declared in the same source document. Several member
+States (for example file rows and folder rows) describe parts that are related but behave differently, and each
+member is represented by exactly one of them. An optional `emptyState` names a State or CompositeState of that Journey, not
+a member State and not the empty State of another collection, that represents the empty collection; never use it for
+unknown contents.
 `memberTransitions` lists one or more member transitions that move from one member to another:
 an `AdjacentTransition` for crossing the border to a neighboring member, or a `Transition`, typically
-with `command`, for a move such as "Next item". Each member transition has the member State as
-both `from` and `to`, is listed only by the collection, and is never in a Journey's
+with `command`, for a move such as "Next item". Each member transition has the collection itself as both `from` and `to` (a collection with exactly one member State may
+use that State instead), is listed only by the collection, and is never in a Journey's
 `transitions`. Like any Transition, it leaves the member it starts from and enters another
 member; the user moves between members only this way. The Graph
-never names either member; Mapping binds them from the observed SurfaceInstances. A self-loop
+never names either member; the particular members are determined when movement occurs. A self-loop
 Transition on the member State in `transitions` leaves and re-enters the member where it is taken. Taking a Transition from the member State to another vertex leaves the collection. When each
 part has its own steps, use a CompositeState member State: each member then has
 its own child Journey occurrences, and a member Transition may use `toEntry` or `fromExit` of
-those child Journeys. Do not encode order, item keys, data, or presentation in the collection.
-Self-check: use a collection only when one State or CompositeState describes every part; a part
-that needs its own description is its own State or Journey. A part that differs only in which entry
+those child Journeys. Do not encode order, item keys, data, or presentation in the collection. Enter a collection as a whole with a
+`JourneyEntry` whose `state` is the collection; a Journey `Transition` must never name a collection as `from` or `to`.
+Self-check: use a collection only when its parts are related through shared movement and each part is
+described by one of its member States or CompositeStates; a part that shares nothing with the others but
+a name is its own State or Journey. A part that differs only in which entry
 one of its entry transitions enters is still a member; give that transition an `EntrySelector`.
 
 Use `AdjacentTransition` between two local vertices of the same journey that sit next to each other
@@ -158,7 +164,7 @@ both directions. Name the vertex before the border `from` and the vertex after i
 order, and list it in the journey's `transitions`. Both endpoints must be a `State` or
 `CompositeState` in that journey's `states`, never a `JourneyExit`, and they must differ. The one
 exception is a member AdjacentTransition between neighboring members of a `StateCollection`: the
-collection lists it in `memberTransitions`, and both endpoints are its member State. It never
+collection lists it in `memberTransitions`, and both endpoints are the collection (or its only member State). It never
 declares `command`, `toEntry`, `fromExit`, `condition`, or `effect`. Model a movement
 that has its own command, guard, effect, or child-entry selection as a separate `Transition`, even
 between the same vertices; do not add a plain `Transition` that repeats one direction of the
@@ -191,8 +197,8 @@ transition is taken. Decide by where the destination varies:
   transitions, never a selector;
 - a different entry between occurrences of the same State: `entrySelector`.
   List the possible destination Journeys in the selector's `candidateJourneys` whenever they are
-  known; it is optional, and without it any Journey's entry may be selected, but candidates keep
-  Mapping able to report drift. Candidates belong to the selector: when an `InvokingTransition`
+  known; it is optional, and without it any Journey's entry may be selected. With candidates, the
+  selected entry must belong to one of those Journeys. Candidates belong to the selector: when an `InvokingTransition`
   references it, every candidate Journey must declare `exits`, and a selected entry whose Journey
   has no exits cannot be invoked. A selection that resolves to no `JourneyEntry` enters nothing; never
   treat an arbitrary address as an entry. The selector adds no States, Transitions, or entries, carries
@@ -232,8 +238,6 @@ a composite child for a separate reason, such as a consent CompositeState that o
 settings; invoked occurrences are still not its children. Never model the return as a Transition or
 OutgoingTransition back to the source, and never type one node as both classes. Do not list an
 InvokingTransition on States of the Journey it invokes unless nested self-invocation is intended.
-Mapping does not yet explain invocations, so do not add `explainedByTransition` values pointing at
-an InvokingTransition.
 
 ## YAML-LD nesting and reference rules
 

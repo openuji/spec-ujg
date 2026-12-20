@@ -24,7 +24,7 @@ Use Observability for:
 - `SurfaceInstanceResolver` rules that identify repeated surface instances from accessible features.
 - `CustomLocator` escape hatches with Core `extensions`.
 
-Do not use Observability for Graph traversal, Runtime ordering, raw analytics payloads, test scripts, selector-only automation, authorization, server truth, queue state, or protocol state.
+Do not use Observability for Graph traversal, event ordering, raw analytics payloads, test scripts, selector-only automation, authorization, server truth, queue state, or protocol state.
 
 ## Contexts
 
@@ -51,8 +51,6 @@ For `ObservableCondition` with Scenario Steps, include Core, Graph, Localization
 ```
 
 A document that uses both combines the two lists. The Observability module depends on Surface, Localization, and Conditions, with Graph in their dependency closure; Conditions and Scenario do not depend on Observability. Validation of a document using ObservableCondition needs the Observability ontology to recognize its `Condition` subclass relationship.
-
-Include Runtime context only when serializing actual `RuntimeEvent` or `JourneyExecution` nodes. Runtime correlation is derived through `RuntimeEvent.surfaceInstance -> SurfaceInstance.surface -> ObservationBinding.observeSurface`.
 
 ## Vocabulary
 
@@ -159,7 +157,7 @@ Use `contextLocators` to scope a locator by surrounding accessible objects. Mult
 
 An `ObservableCondition` is a subclass of Conditions `Condition`. It must reference exactly one Graph `StateCollection` with `collection` and one or more `AccessibleLocator` or `CustomLocator` nodes with `locators`. A Scenario Step may reference it through `conditions` without adding a Scenario dependency on Observability.
 
-For a current member of that collection, every locator must match within the recognized representation of the same member in the current occurrence of the Journey containing `collection.memberState`. The locators may match different objects within that representation. A match for another member or Journey occurrence does not establish satisfaction for this member.
+For a current member of that collection, every locator must match within the recognized representation of the same member in the current occurrence of the Journey that owns the member States of `collection`. The locators may match different objects within that representation. A match for another member or Journey occurrence does not establish satisfaction for this member.
 
 If no current member is identified, or required observation information or locator support is missing, satisfaction is not established by the remaining evidence. A conclusive mismatch from an evaluated locator can establish non-satisfaction. An unrecognized `CustomLocator` is not a successful match. Several members may satisfy the predicate; it does not select one uniquely.
 
@@ -175,7 +173,7 @@ Use `SurfaceInstanceResolver` when the same stable `Surface` can appear in repea
 
 A resolver must not point to concrete `SurfaceInstance` nodes and must not require one binding per repeated occurrence.
 
-For the member State of a Graph `StateCollection`, use a resolver key that distinguishes members, so each member gets its own SurfaceInstance and keeps it while it exists. Mapping tells members apart by that SurfaceInstance.
+For a member State of a Graph `StateCollection`, use a resolver key that distinguishes members, so each member gets its own SurfaceInstance and keeps it while it exists.
 
 ## Custom locators
 
@@ -187,11 +185,9 @@ Do not promote project-specific selectors or Playwright expressions into Observa
 
 ## Separation rules
 
-Observability does not define `graphNode`, `surface`, `surfaceInstance`, or touchpoint boundary assignment such as `journeys`. Those are Surface and Runtime terms.
+Observability does not define `graphNode`, `surface`, or touchpoint boundary assignment such as `journeys`. Those are Surface terms.
 
-Observability has no direct dependency on Runtime. Runtime events do not need to reference `ObservationBinding`.
-
-Do not model automation commands, screenshots, API probes, timestamps, execution order, payloads, or click facts as Observability terms. Use Runtime for observed events and private extensions for adapter details.
+Do not model automation commands, screenshots, API probes, timestamps, execution order, payloads, or click facts as Observability terms. Keep observed events outside Observability and use private extensions for adapter details.
 
 For invocation modality profile references, model the Graph topology with Graph, attach
 `command` from the relevant `Transition`, `CompositionTransition`, `OutgoingTransition`, or `InvokingTransition` to a `Command`, attach a
@@ -215,7 +211,6 @@ profile references on the referenced `ObservationEvent`.
 * Do accessible names and descriptions point to `MessageMeta` nodes?
 * Are role, feature, and relation names accessibility-model oriented?
 * Does each `SurfaceInstanceResolver` point to one `AccessibleFeature`, not a `SurfaceInstance`?
-* Did I keep Runtime correlation derived rather than adding an Observability-to-Runtime reference?
 * Do invocation affordance bindings observe Surfaces attached to Commands?
 * Did Observability avoid changing Graph traversal or Surface identity?
 

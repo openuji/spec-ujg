@@ -28,13 +28,13 @@ or other shared definition in `nodes` once and refer to it from its users. Use `
 for Graph composition, not as a general folder structure.
 
 Journey-oriented packages can keep one coherent flow per file. Module-oriented packages can keep
-Surface, Runtime, or Design System definitions in separate documents. Import the documents needed
-to resolve references; a reference alone does not load its target document. A StateCollection and
-its member State must both be locally defined in one source document.
+Surface or Design System definitions in separate documents. Import the documents needed
+to resolve references; a reference alone does not load its target document. A StateCollection,
+its member States, and its empty State must all be locally defined in one source document.
 
 Optional modules keep their own constraints. For example, a DataSchema points to an external JSON
-Schema; nesting does not permit embedding that schema into the UJG node. Opaque `extensions` and
-Runtime `payload` stay JSON values and do not contribute modeled node definitions.
+Schema; nesting does not permit embedding that schema into the UJG node. Opaque `extensions`
+stay JSON values and do not contribute modeled node definitions.
 
 ## Nesting Across Modules
 
@@ -44,7 +44,6 @@ identity and may remain standalone even when an example embeds a local definitio
 | Module | Embed locally defined components | Usually keep as references |
 | --- | --- | --- |
 | Graph | `entries`, `states`, `transitions`, `toEntryTransitions`, `exits`, local `subjourneys`; local `command`, `condition`, `effect` | `from`, `to`, `toEntry`, `fromExit`, shared entry selectors and child Journeys |
-| Mapping | `mappedSteps` | Runtime events, mapped Journey and States, explaining transitions |
 | Observability | `locators`, `accessibleFeatures`, `accessibleRelations`, local required modality profiles | Shared locators, relation targets, localized copy, Surface bindings |
 | Operability | `materializationSteps` | `previousStep`, locator targets, source State, modality and movement-kind individuals |
 | Design System | `slots`, `slotBindings`, local token sources | Shared Components and Templates, `materializedSurface`, slot targets |
@@ -52,7 +51,7 @@ identity and may remain standalone even when an example embeds a local definitio
 | Effect and Artifact | Local effect declarations and unshared produced/consumed resource definitions | Shared resources, Touchpoints, localized names |
 | Localization | Local copy metadata when it has one clear home | Shared MessageMeta and Locale; standalone Messages |
 | Scenario | Standalone Scenarios and Steps in `nodes` | `scenario`, `subject`, `previous`, and `conditions` links |
-| Surface and Runtime | Local definitions where an existing node-valued relationship permits them | Cross-layer Graph/Surface links and causal predecessors |
+| Surface | Local definitions where an existing node-valued relationship permits them | Cross-layer Graph/Surface links |
 
 ## Anchors and Aliases
 
@@ -88,7 +87,7 @@ matches its authoring term: for example, `states` maps to `graph#states`. Remove
 ED contexts are not supported by the current ED.
 
 Compose Core with the contexts needed for the modules used. The base convenience aggregate includes
-Core, Graph, Surface, and Runtime; it does not silently enable every optional module. The complete
+Core, Graph, and Surface; it does not silently enable every optional module. The complete
 machine-readable authoring term catalog is published at
 `https://ujg.specs.openuji.org/ed/ns/authoring-terms.json`.
 

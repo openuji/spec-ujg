@@ -3,22 +3,17 @@
 This second-level optional module defines recognition contracts for [=Surface=] nodes and predicates
 that distinguish concrete members of a Graph [=StateCollection=]. It lets producers declare how
 visible objects can be recognized by synthetic checks, browser collectors, native collectors, or
-other observation adapters without changing Graph traversal or Runtime ordering.
+other observation adapters without changing Graph traversal.
 
 Observability depends on [[UJG Surface]], [[UJG Localization]], and [[UJG Conditions]]. A binding
 points to a `Surface`; an ObservableCondition extends `Condition` and references a StateCollection.
 Both can use localized message bundles when accessible names or descriptions are part of recognition.
-Concrete runtime occurrence identity is derived by the collector when Runtime data is emitted. When a
-binding has a `SurfaceInstanceResolver`, the resolver identifies the accessibility-exposed feature
-used to derive the concrete instance key.
+When a binding has a `SurfaceInstanceResolver`, the resolver identifies the
+accessibility-exposed feature used to derive a concrete instance key.
 
 The Conditions and Scenario modules do not depend on Observability. A Scenario Step can reference an
 ObservableCondition through its `conditions` relationship to `Condition`. Validation of a document
 that uses this subclass needs the Observability ontology to establish that subclass relationship.
-
-Observability has no direct dependency on Runtime. When Runtime data is present, a consumer can
-correlate events to bindings by resolving `RuntimeEvent.surfaceInstance` to a `SurfaceInstance`
-and matching that instance's `surface` to `ObservationBinding.observeSurface`.
 
 Observation events can also reference input-modality profiles. This lets a producer describe
 affordance recognition across independently evaluated input strategies while keeping the Graph
@@ -46,13 +41,12 @@ other modality identifiers remain producer-defined.
 - <dfn>SurfaceInstanceResolver</dfn>: A reusable resolver that identifies how an adapter derives a
   concrete `SurfaceInstance` key for repeated occurrences of the same stable `Surface`.
 - <dfn>Collector</dfn>: A runtime observation component that evaluates `ObservationBinding` nodes
-  against an observed environment, resolves or creates the applicable `SurfaceInstance` when Runtime
-  data is emitted, and records observed events without changing Graph, Surface, or Observability
-  definitions.
+  against an observed environment and resolves or creates the applicable `SurfaceInstance`
+  without changing Graph, Surface, or Observability definitions.
 - <dfn>Synthetic Runner</dfn>: A collector that drives or inspects a journey through automated
   execution, such as a Playwright-based browser test. A synthetic runner may activate accessible
-  objects, match locators, and emit Runtime events, but its automation commands are not modeled as
-  Graph traversal rules or Observability vocabulary.
+  objects and match locators, but its automation commands are not modeled as Graph traversal
+  rules or Observability vocabulary.
 
 ## ObservationEvent {data-cop-concept="observation-event"}
 
@@ -313,9 +307,8 @@ Input-modality profile references belong to the referenced `ObservationEvent`, n
 uses those event-level profile references without changing its own surface, locator, or instance
 resolver contract.
 
-Observability does not define `graphNode`, `surface`, `surfaceInstance`, or touchpoint
-boundary assignment such as `journeys`. Those are Surface and Runtime terms.
-Observability does not define Runtime properties.
+Observability does not define `graphNode`, `surface`, or touchpoint
+boundary assignment such as `journeys`. Those are Surface terms.
 
 ## Locator Model
 
@@ -372,7 +365,7 @@ recognize a qualifying member.
 
 `locators` is the same Observability property used by `ObservationBinding`. For a given member of
 `collection`, every locator must match within that member's recognized representation in the current
-occurrence of the Journey containing the collection's `memberState`. Different locators may match
+occurrence of the Journey that owns the collection's member States. Different locators may match
 different objects within that one member's representation. A match for another member or another
 Journey occurrence does not satisfy the condition for this member. The applicable observation
 adapter evaluates locators; this specification defines no platform-specific matching operation.
@@ -421,31 +414,6 @@ Example node:
 ./examples/example-15.yamlld
 ```
 
-## Runtime Correlation
-
-Runtime correlation is derived, not modeled as an Observability-to-Runtime reference.
-
-```text
-RuntimeEvent.surfaceInstance -> SurfaceInstance.surface = ObservationBinding.observeSurface
-```
-
-An observation adapter that emits Runtime data SHOULD:
-
-1. match the binding's `locators`;
-2. when `expectedMatchCount` is present, compare the match count to that exact value;
-3. when `surfaceInstanceResolver` is present, read the resolver's `instanceKeyFeature` from the
-   matched accessible object or contextual accessible object;
-4. resolve or create the matching `SurfaceInstance`;
-5. emit the required Runtime `surfaceInstance`.
-
-For `expectedMatchCount: 0`, a satisfied absence contract does not provide a matched accessible
-object for instance resolution. Observability still does not require Runtime events to reference an
-`ObservationBinding`.
-
-If an instance key is not exposed through the accessibility API, adapters MUST use `CustomLocator` or
-Core `extensions` for private resolver semantics. Runtime events MUST NOT be required to reference
-an `ObservationBinding`.
-
 ## Normative Artifacts
 
 This module is published through the following artifacts:
@@ -455,8 +423,7 @@ This module is published through the following artifacts:
 - `observability.shape.ttl`: SHACL validation rules, published at `https://ujg.specs.openuji.org/ed/ns/observability.shape`
 
 Examples in this page compose the contexts for their vocabulary. The member-specific Scenario
-example uses Graph, Localization, Conditions, Scenario, and Observability contexts. Runtime appears
-only in the informative correlation example.
+example uses Graph, Localization, Conditions, Scenario, and Observability contexts.
 
 ### Ontology {data-cop-concept="ontology"}
 
@@ -486,54 +453,49 @@ the SHACL shape.
    `observeSurface`.
 2. **No graph traversal:** Observability properties MUST NOT change Graph validity, graph traversal
    behavior, import resolution, or core node identity.
-3. **No Runtime dependency:** Observability MUST NOT require Runtime data and MUST NOT define a
-   Runtime property.
-4. **Derived Runtime correlation:** Consumers MAY correlate Runtime events to bindings by matching
-   `RuntimeEvent.surfaceInstance -> SurfaceInstance.surface` to
-   `ObservationBinding.observeSurface`.
-5. **Conjunctive locators:** `locators` inside one `ObservationBinding` or
+3. **Conjunctive locators:** `locators` inside one `ObservationBinding` or
    `ObservableCondition` are conjunctive.
-6. **Exact match counts:** When `expectedMatchCount` is present on an `ObservationBinding`,
+4. **Exact match counts:** When `expectedMatchCount` is present on an `ObservationBinding`,
    consumers that evaluate the binding MUST compare the number of objects matching the full
    conjunctive locator contract in the current recognition scope to that exact non-negative integer.
    `expectedMatchCount: 0` means the locator contract is expected to find no matching objects. When
    `expectedMatchCount` is omitted, consumers MUST NOT infer exact cardinality from the binding.
-7. **Event-level modality profiles:** Input-modality profile references MUST be declared on
+5. **Event-level modality profiles:** Input-modality profile references MUST be declared on
    `ObservationEvent` with `requiredInputModalityProfiles`, not on `ObservationBinding` or Graph
    `Transition` nodes.
-8. **Profile modality references:** `InputModalityProfile.inputModalities` values identify
+6. **Profile modality references:** `InputModalityProfile.inputModalities` values identify
    `InputModality` nodes. Consumers MUST NOT infer interaction order from the order of values.
-9. **Standard and owner-defined modality IRIs:** Event identifiers remain producer-defined.
+7. **Standard and owner-defined modality IRIs:** Event identifiers remain producer-defined.
    Observability reserves `ujgobservability:keyboard` and `ujgobservability:pointer` as standard
    `InputModality` identifiers; producers define other concrete modality identifiers.
-10. **Instance resolver:** `SurfaceInstanceResolver.instanceKeyFeature` MUST identify one
+8. **Instance resolver:** `SurfaceInstanceResolver.instanceKeyFeature` MUST identify one
    `AccessibleFeature` that supplies the instance key source. A resolver MUST NOT reference concrete
    `SurfaceInstance` nodes.
-11. **Accessible-object semantics:** `AccessibleLocator` identifies an accessible object, not an
+9. **Accessible-object semantics:** `AccessibleLocator` identifies an accessible object, not an
    implementation node or selector expression.
-12. **Localized name and description matching:** `accessibleName` and
+10. **Localized name and description matching:** `accessibleName` and
    `accessibleDescription` MUST resolve to `MessageMeta` nodes. In web DOM environments,
    adapters SHOULD compute accessible names and descriptions according to [[ACCNAME-1.2]], then
    match the computed values against locale-appropriate `Message` values for those message metas.
-13. **Accessibility API orientation:** Role, feature, and relation names SHOULD describe
+11. **Accessibility API orientation:** Role, feature, and relation names SHOULD describe
    accessibility API concepts rather than DOM or tool-specific implementation details
    [[WAI-ARIA-1.2]].
-14. **Opaque custom locators:** `CustomLocator` semantics live in Core `extensions`; consumers that
+12. **Opaque custom locators:** `CustomLocator` semantics live in Core `extensions`; consumers that
    do not understand the extension MAY ignore the locator semantics. Ignoring a locator in an
    ObservableCondition MUST NOT count it as matched.
-15. **Graceful degradation:** Consumers that do not implement Observability semantics MAY ignore
+13. **Graceful degradation:** Consumers that do not implement Observability semantics MAY ignore
    Observability data, but SHOULD preserve recognized JSON-LD data during read-transform-write when
    possible.
-16. **Member-specific predicate:** A consumer MUST NOT treat a member as satisfying an
+14. **Member-specific predicate:** A consumer MUST NOT treat a member as satisfying an
     ObservableCondition unless all of its locators match within that member's recognized
-    representation in the current occurrence of the Journey containing `collection.memberState`. The
+    representation in the current occurrence of the Journey that owns the member States of `collection`. The
     locators MAY match different objects within that representation. A match for another member or
     Journey occurrence MUST NOT establish satisfaction for the current member.
-17. **Unknown satisfaction:** When no current member of `collection` is identified, or required
+15. **Unknown satisfaction:** When no current member of `collection` is identified, or required
     observation information or locator support is missing, a consumer MUST NOT infer satisfaction
     or non-satisfaction from that absence alone. An evaluated locator's conclusive mismatch MAY
     establish non-satisfaction.
-18. **No implicit selection:** Multiple members MAY satisfy one ObservableCondition. Its declaration
+16. **No implicit selection:** Multiple members MAY satisfy one ObservableCondition. Its declaration
     MUST NOT select a unique member, establish runtime satisfaction, create Graph edges, or alter
     Graph movement and lifecycle semantics.
 
@@ -565,12 +527,10 @@ identifiers.
 ./examples/example-02.yamlld
 ```
 
-### Runtime Correlation Example
+### Surface Instance Resolution Example
+
+This example shows a binding and the concrete SurfaceInstance identified by its resolver.
 
 ```ujg-example
 ./examples/example-01.yamlld
 ```
-
-The runtime event can be correlated to `urn:binding:bob-pending-share-present` because its referenced
-surface instance points back to `urn:ujgsurface:bob-pending-share`. The event does not reference the
-binding.

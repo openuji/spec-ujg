@@ -4,7 +4,7 @@ This optional module defines a minimal vocabulary for structured data associated
 surfaces.
 
 A data contract gives stable UJG identity to an external JSON Schema document and binds that schema
-to one [=Surface=]. The binding does not change Graph topology, Surface attachment, Runtime event
+to one [=Surface=]. The binding does not change Graph topology, Surface attachment, event
 shape, Domain Model meaning, or implementation architecture. Consumers derive the contract's role
 from the referenced surface's existing `graphNode`.
 
@@ -110,7 +110,7 @@ does not define where those values come from, how they are queried, whether they
 they map to domain properties.
 
 For a [=State=] or [=CompositeState=], the [=DataBinding=] describes one concrete surface occurrence
-regardless of how many concrete occurrences exist. For the member State of a [=StateCollection=],
+regardless of how many concrete occurrences exist. For a member State of a [=StateCollection=],
 that surface occurrence is one [=Collection member|member=]. This module does not define collection sources,
 queries, iteration, pagination, occurrence counts, entity enumeration, loading behavior, or rendering
 behavior.
@@ -175,7 +175,7 @@ Data Contract does not define:
 - caching, authentication, authorization, sessions, or identity resolution
 - schema generation, data fetching, collection iteration, pagination, filtering, or sorting
 - mapping between JSON Schema fields and Domain Model properties
-- Runtime observed payload shape or Mapping interpretation rules
+- Observed payload shapes or interpretation rules
 - command-response or transition-result payloads
 
 ## Normative Artifacts

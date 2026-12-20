@@ -81,6 +81,11 @@
     },
     "memberState": {
       "@id": "ujggraph:memberState",
+      "@type": "@id",
+      "@container": "@set"
+    },
+    "emptyState": {
+      "@id": "ujggraph:emptyState",
       "@type": "@id"
     },
     "memberTransitions": {

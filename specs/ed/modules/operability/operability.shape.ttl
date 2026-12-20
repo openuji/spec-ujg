@@ -298,8 +298,14 @@ ujgoperabilityshape:TransitionMaterializationShape a sh:NodeShape ;
           FILTER (NOT EXISTS { $this ujgoperability:materializationSourceState ?state . })
         }
 
-        ?collection ujggraph:memberState ?member .
-        ?member (ujggraph:subjourneys/ujggraph:states)* ?vertex .
+        {
+          ?collection ujggraph:memberState ?member .
+          ?member (ujggraph:subjourneys/ujggraph:states)* ?vertex .
+        }
+        UNION
+        {
+          ?vertex a ujggraph:StateCollection .
+        }
 
         FILTER (NOT EXISTS { $this ujgoperability:materializationSourceLocator ?locator . })
       }
@@ -336,8 +342,14 @@ ujgoperabilityshape:TransitionMaterializationShape a sh:NodeShape ;
           ?entry ujggraph:state ?vertex .
         }
 
-        ?collection ujggraph:memberState ?member .
-        ?member (ujggraph:subjourneys/ujggraph:states)* ?vertex .
+        {
+          ?collection ujggraph:memberState ?member .
+          ?member (ujggraph:subjourneys/ujggraph:states)* ?vertex .
+        }
+        UNION
+        {
+          ?vertex a ujggraph:StateCollection .
+        }
 
         FILTER (NOT EXISTS { $this ujgoperability:materializationDestinationLocator ?locator . })
       }
