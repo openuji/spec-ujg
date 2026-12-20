@@ -53,6 +53,19 @@ identity and may remain standalone even when an example embeds a local definitio
 | Scenario | Standalone Scenarios and Steps in `nodes` | `scenario`, `subject`, `previous`, and `conditions` links |
 | Surface | Local definitions where an existing node-valued relationship permits them | Cross-layer Graph/Surface links |
 
+An Operability `MutationStep` is embedded under `materializationSteps` like the other step types.
+Keep `previousStep` and any `stepLocator` as IRI references. A namespaced Core `extensions` entry
+can describe a private mutation operation and arguments; it stays opaque JSON, not a set of UJG
+properties or node definitions. A description can omit concrete mutation semantics and a locator.
+Execution then needs sufficiently defined semantics and an unambiguous target from a recognized
+extension or explicit consumer configuration, as specified by
+[Operability mutation semantics](/ed/modules/operability#mutation-semantics).
+
+Consumer configuration can complete unspecified mutation semantics without silently replacing
+declared semantics. Neither a locator nor a consumer target description permits implicit focus
+placement, navigation, or skipping the preceding steps. MutationStep does not require a
+self-transition: editing a query can precede activation of Search in a transition to results.
+
 ## Anchors and Aliases
 
 YAML anchors can reduce repeated IRI strings. Prefer scalar anchors such as `id: &cart "#cart"`

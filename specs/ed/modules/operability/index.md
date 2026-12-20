@@ -26,8 +26,10 @@ each step with the gestures of its platform and input modality, for example Arro
 list or the right button of a TV remote [[WAI-ARIA-APG]].
 
 This version covers moving focus or the pointer between objects, moving the view by a page,
-activating objects, and shortcuts. Entering or selecting
-text, or changing a value, as part of a transition is outside this version.
+activating objects, shortcuts, and direct manipulation of editable contents, values, or editing
+state through [=MutationStep=]. This is a defined subset of possible user interactions, not an
+exhaustive interaction language. Concrete mutation operations and their arguments are not
+standardized.
 
 ## Terminology
 
@@ -35,13 +37,15 @@ text, or changing a value, as part of a transition is outside this version.
   Graph transition, through one input modality.
 - <dfn>FallbackTransitionMaterialization</dfn>: An alternative interaction for taking the same Graph transition.
 - <dfn>Materialization step</dfn>: One action of the user within a [=TransitionMaterialization=] or [=FallbackTransitionMaterialization=]: a
-  [=MoveStep=], an [=ActivationStep=], or a [=ShortcutStep=].
+  [=MoveStep=], an [=ActivationStep=], a [=ShortcutStep=], or a [=MutationStep=].
 - <dfn>MoveStep</dfn>: A materialization step in which the user moves to another object, such as the
   next button, or moves the view by a page.
 - <dfn>ActivationStep</dfn>: A materialization step in which the user performs the default action of
   the object they are at.
 - <dfn>ShortcutStep</dfn>: A materialization step in which the user performs the shortcut that an
   object exposes.
+- <dfn>MutationStep</dfn>: A materialization step describing a user interaction intended to directly
+  modify the editable contents, value, or editing state of an addressed object.
 - <dfn>FocusMoveKind</dfn>: A platform-neutral kind of focus move, such as moving to the next item of
   a tab list.
 - <dfn>MoveKind</dfn>: A platform-neutral kind of move that does not move focus, such as moving the
@@ -154,6 +158,7 @@ classDiagram
   class MoveStep
   class ActivationStep
   class ShortcutStep
+  class MutationStep
   class TransitionMaterialization {
     id
     materializationTransition
@@ -185,6 +190,7 @@ classDiagram
   TransitionMaterialization --> "0..*" MoveStep : materializationSteps
   TransitionMaterialization --> "0..*" ActivationStep : materializationSteps
   TransitionMaterialization --> "0..*" ShortcutStep : materializationSteps
+  TransitionMaterialization --> "0..*" MutationStep : materializationSteps
   TransitionMaterialization --> AccessibleLocator : materializationStartLocator
   TransitionMaterialization --> CustomLocator : materializationStartLocator
   TransitionMaterialization --> State : materializationSourceState
@@ -202,6 +208,7 @@ classDiagram
   FallbackTransitionMaterialization --> "0..*" MoveStep : materializationSteps
   FallbackTransitionMaterialization --> "0..*" ActivationStep : materializationSteps
   FallbackTransitionMaterialization --> "0..*" ShortcutStep : materializationSteps
+  FallbackTransitionMaterialization --> "0..*" MutationStep : materializationSteps
   FallbackTransitionMaterialization --> AccessibleLocator : materializationStartLocator
   FallbackTransitionMaterialization --> CustomLocator : materializationStartLocator
   FallbackTransitionMaterialization --> State : materializationSourceState
@@ -220,10 +227,12 @@ Example node:
 
 ## Materialization steps {data-cop-concept="materialization-steps"}
 
-A materialization has three kinds of steps. A [=MoveStep=] covers each button or other object the
+A materialization has four kinds of steps. A [=MoveStep=] covers each button or other object the
 user passes or points at on the way, and each page the view moves by. An [=ActivationStep=]
 activates the object the user is at. A [=ShortcutStep=] performs the shortcut that an object
-exposes.
+exposes. A [=MutationStep=] directly manipulates an object's editable contents, value, or editing
+state. Activation and movement retain their existing semantics even when they happen to change an
+application value; they do not become MutationSteps for that reason.
 
 Each step can name the object it reaches or acts on with `stepLocator`. This detail is optional: a
 step without a locator still counts as one step of the path. The number of steps describes how much
@@ -259,6 +268,13 @@ how the steps are ordered; the order of the `materializationSteps` values means 
     its `stepLocator` names, such as `aria-keyshortcuts` on the web [[WAI-ARIA-1.2]]. When the
     shortcut is not exposed there, Producers **MAY** describe it as a private adapter hint in Core
     `extensions`.
+11. A [=MutationStep=] **MAY** appear before or after any other step type, including another
+    MutationStep. It **MAY** be the final step taking a self-transition or another Graph transition,
+    subject to the existing Graph semantics. It **MUST NOT** independently redefine topology or
+    lifecycle semantics.
+12. A MutationStep operates on the addressed object through the declared input modality. A locator
+    or consumer-provided target description **MUST NOT** authorize implicit focus placement,
+    navigation, or bypassing preceding materialization steps.
 </spec-statement>
 
 ```mermaid
@@ -283,14 +299,22 @@ classDiagram
     stepLocator
     previousStep
   }
+  class MutationStep {
+    id
+    stepLocator
+    previousStep
+    extensions
+  }
   MoveStep --> FocusMoveKind : stepMoveKind
   MoveStep --> MoveKind : stepMoveKind
   MoveStep --> AccessibleLocator : stepLocator
   ActivationStep --> AccessibleLocator : stepLocator
   ShortcutStep --> AccessibleLocator : stepLocator
+  MutationStep --> AccessibleLocator : stepLocator
   MoveStep --> CustomLocator : stepLocator
   ActivationStep --> CustomLocator : stepLocator
   ShortcutStep --> CustomLocator : stepLocator
+  MutationStep --> CustomLocator : stepLocator
 ```
 
 Any step can follow any step:
@@ -300,6 +324,7 @@ classDiagram
   class MoveStep
   class ActivationStep
   class ShortcutStep
+  class MutationStep
   MoveStep --> MoveStep : previousStep
   MoveStep --> ActivationStep : previousStep
   MoveStep --> ShortcutStep : previousStep
@@ -309,6 +334,13 @@ classDiagram
   ShortcutStep --> MoveStep : previousStep
   ShortcutStep --> ActivationStep : previousStep
   ShortcutStep --> ShortcutStep : previousStep
+  MoveStep --> MutationStep : previousStep
+  ActivationStep --> MutationStep : previousStep
+  ShortcutStep --> MutationStep : previousStep
+  MutationStep --> MoveStep : previousStep
+  MutationStep --> ActivationStep : previousStep
+  MutationStep --> ShortcutStep : previousStep
+  MutationStep --> MutationStep : previousStep
 ```
 
 Example nodes:
@@ -316,6 +348,35 @@ Example nodes:
 ```ujg-example
 ./examples/example-04.yamlld
 ```
+
+### Mutation semantics {data-cop-concept="mutation-step"}
+
+A [=MutationStep=] describes an intended interaction, without defining the particular mutation
+operation, its arguments, or its application-specific meaning. `stepLocator` can identify the object
+acted on through an [=AccessibleLocator=] or [=CustomLocator=]; it remains optional for descriptive
+steps. Core `extensions` can carry a namespaced mutation description. Such payloads remain opaque
+to consumers that do not recognize them and introduce no standardized operation vocabulary.
+
+<spec-statement>
+1. A MutationStep **MAY** omit concrete execution semantics and remain a valid description.
+2. To perform a MutationStep, a consumer **MUST** obtain sufficiently defined mutation semantics
+   through a recognized extension or explicit consumer-provided configuration, including an
+   unambiguous target from the locator or explicit consumer configuration.
+3. Consumer-provided configuration **MAY** complete unspecified mutation semantics but **MUST NOT**
+   silently override or replace declared mutation semantics.
+4. Consumers **MUST NOT** guess unspecified operations or input values.
+5. Extension-specific execution semantics **MUST** remain outside standardized Graph semantics.
+   Mutation interpretation, input generation, and operation-specific verification remain outside
+   standardized Operability semantics.
+6. Recognizing an extension or successfully executing its operation **MUST NOT** bypass the
+   materialization's modality, step, source, destination, lifecycle, or canonical/fallback
+   verification requirements. Extension execution alone does not establish materialization
+   conformance or success.
+</spec-statement>
+
+The application owns its data and behavior. Graph and standardized Operability define no
+application variables, value-assignment operations, business logic, or parameter-propagation
+language. Existing optional-module and Document Extension contracts remain applicable.
 
 ## FocusMoveKind and MoveKind {data-cop-concept="move-kind"}
 
@@ -417,7 +478,10 @@ document it. To perform it, a runner needs every step to be determined. A materi
 - every MoveStep with `ujgoperability:pointAt` also names its object with `stepLocator`, because the
   pointer moves straight to that object;
 - every [=ShortcutStep=] names an object that exposes its shortcut through the accessibility API, or
-  carries a private adapter hint in Core `extensions`.
+  carries a private adapter hint in Core `extensions`;
+- every [=MutationStep=] has sufficiently defined mutation semantics and an unambiguous target
+  through a recognized extension or explicit consumer configuration, as defined under
+  [=MutationStep=] above. Structural validity does not establish performability.
 
 An [=ActivationStep=] acts on the object the user is at, so it needs nothing more. Without
 `materializationStartLocator`, the steps start wherever the user is when the runner begins them.
@@ -439,7 +503,10 @@ An [=ActivationStep=] acts on the object the user is at, so it needs nothing mor
 6. When a check fails, the materialization has failed, even if the transition happens afterwards.
 7. The runner **MUST NOT** place focus on an object programmatically. The steps describe what the
    user does, and placing focus for them would hide a defect that the steps are meant to reveal.
-8. The runner **MUST NOT** fill in a detail that a step leaves out. It does not perform a
+8. The runner **MUST NOT** guess a detail that a step leaves out. Unspecified MutationStep semantics
+   **MAY** be completed only through the recognized-extension or explicit-configuration mechanism
+   defined above for [=MutationStep=]; this does not authorize filling omitted details of other
+   step types. The runner does not perform a
    materialization that is not [=Performable materialization|performable=].
 9. After the last step, the runner **MUST** check that the materialized transition was taken: that
    the user reached its destination. How the runner recognizes the destination is up to the runner,
@@ -467,6 +534,11 @@ An [=ActivationStep=] acts on the object the user is at, so it needs nothing mor
 
 A runner can report the result for each materialization it performs. How else tooling uses those
 results is outside Operability.
+
+Recognizing the same [=State=] after a self-transition does not establish that the intended
+application mutation occurred. Verification of observable changes and effects remains separate
+from Graph traversal and uses applicable existing modules or consumer-specific mechanisms. A
+MutationStep adds no application-state or verification model.
 
 ## Normative Artifacts
 
@@ -512,6 +584,52 @@ The remaining module semantics beyond the structural SHACL constraints are:
    possible.
 
 ## Examples
+
+### Editing without navigation
+
+Editing a filename leaves the modeled experience at the same State. The keyboard materialization
+moves to the filename and ends with a MutationStep. Its `org.example.operability` payload
+illustrates private `replaceText` semantics; neither `operation` nor `value` is an Operability
+property. A consumer that recognizes that namespace can interpret it, while still applying all
+materialization checks.
+
+```ujg-example
+./examples/example-07.yamlld
+```
+
+### Entering a query before activation
+
+A MutationStep can also precede other steps of a transition to a different State. Here the user
+reaches a query field, edits it, reaches Search, and activates it. Only the final activation takes
+the transition to results. The mutation has no authored operation or value: the document is valid,
+but execution requires explicit consumer configuration to supply sufficient semantics. That
+configuration can supply input generation without requiring query values in the authored document.
+
+```ujg-example
+./examples/example-08.yamlld
+```
+
+If entering the query itself establishes a different meaningful results experience, the MutationStep
+can instead be the final step of that transition. The final-mutation path below is descriptive
+until a consumer supplies sufficient semantics.
+
+```ujg-example
+./examples/example-09.yamlld
+```
+
+### Consumer execution scenarios
+
+These informative scenarios illustrate requirements beyond document and SHACL validation:
+
+| Situation | Required interpretation |
+| --- | --- |
+| An authored mutation omits its operation or input | Explicit consumer configuration can complete the omissions; the runner cannot guess. |
+| A private payload declares replacing text with `Report.pdf`, while configuration supplies different semantics | Configuration must not silently override or replace the declaration. |
+| A locator or configuration names a field that the keyboard path has not reached | The target description does not authorize placing focus, navigating there, or skipping preceding steps. |
+| A consumer knows the mutation only through a different input modality | It cannot silently substitute that modality for the declared one. |
+| An unknown extension is present without sufficient consumer semantics | The payload stays opaque; its presence does not make the mutation performable. |
+| The operation succeeds, but a destination check fails | The materialization fails; a successful fallback cannot conceal a canonical failure. |
+| The same State is recognized after an edit | Recognition alone does not establish that the intended application value changed. |
 
 ### Mail Tabs Example
 

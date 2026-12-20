@@ -75,11 +75,11 @@
         {
           "key": "operability",
           "title": "Operability Modeling",
-          "scope": "Operability module semantics for TransitionMaterialization options that describe how a Graph transition is performed through an input modality, linked MoveStep, ActivationStep, and ShortcutStep chains, platform-neutral FocusMoveKind and MoveKind values, and AdjacentTransition materialization direction",
+          "scope": "Operability module semantics for transition materializations through an input modality, linked MoveStep, ActivationStep, ShortcutStep, and MutationStep chains, externally supplied mutation semantics, platform-neutral move kinds, and adjacency direction",
           "nameSuffix": "operability-modeling",
           "moduleId": "modules/operability",
-          "description": "Generate, review, correct, and reason about Operability Modeling in User Journey Graph YAML-LD and JSON-LD for the Editor's Draft. Use when the task is scoped to Operability module semantics for TransitionMaterialization options that describe how a Graph transition is performed through an input modality, linked MoveStep, ActivationStep, and ShortcutStep chains, platform-neutral FocusMoveKind and MoveKind values, and AdjacentTransition materialization direction or crosses this module boundary.",
-          "defaultPrompt": "Use $ujg-ed-operability-modeling to generate or review current Editor's Draft UJG YAML-LD or JSON-LD for Operability module semantics for TransitionMaterialization options that describe how a Graph transition is performed through an input modality, linked MoveStep, ActivationStep, and ShortcutStep chains, platform-neutral FocusMoveKind and MoveKind values, and AdjacentTransition materialization direction. Default new models to nested YAML-LD; preserve existing serialization and layout unless conversion is requested or necessary."
+          "description": "Generate, review, correct, and reason about Operability Modeling in User Journey Graph YAML-LD and JSON-LD for the Editor's Draft. Use for transition materializations, MoveStep, ActivationStep, ShortcutStep, MutationStep, external mutation semantics, input modalities, move kinds, and adjacency direction, or when work crosses this module boundary.",
+          "defaultPrompt": "Use $ujg-ed-operability-modeling to generate or review current Editor's Draft UJG YAML-LD or JSON-LD for transition materializations, movement, activation, shortcuts, MutationStep with external mutation semantics, input modalities, move kinds, and adjacency direction. Default new models to nested YAML-LD; preserve existing serialization and layout unless conversion is requested or necessary."
         },
         {
           "key": "domain-model-evaluation",

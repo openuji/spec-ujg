@@ -122,6 +122,14 @@ The `fromExit` value must belong to exactly one child journey referenced by the 
 composite's `subjourneys` and remains singular.
 
 Use `Transition` between local vertices. `from` must be in the enclosing journey's `states`; `to` must be in the enclosing journey's `states` or `exits`. Never use `JourneyExit` as `from`.
+`from` and `to` may name the same State for a meaningful edit, value adjustment, formatting change,
+toggle, or action on the current member. A self-transition follows ordinary source-departure and
+destination-entry lifecycle semantics without implying physical navigation, reload, or focus
+movement. Application values, mutation operations, input generation, parameter propagation, and
+business logic remain outside Graph; preserve existing optional-module contracts. Do not enumerate
+values as States. Intermediate interactions that are not independently meaningful may remain below
+Graph. A local self-transition stays on the current collection member; a member transition moves
+between members. Recognizing the same State does not verify the intended application mutation.
 Keep ordinary Transition and AdjacentTransition endpoints within their owning Journey. Use a
 `CompositionTransition` (listed in the source State's `toEntryTransitions`) for explicit progression between direct sibling Journeys within the enclosing `CompositeState`. Parent transitions may enter a `CompositeState` or continue after a matching child
 exit, but they must not target child states directly.

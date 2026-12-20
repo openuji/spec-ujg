@@ -1,0 +1,62 @@
+"@context":
+  - https://ujg.specs.openuji.org/ed/ns/core.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/graph.context.jsonld
+id: urn:document:editing
+type: UJGDocument
+nodes:
+  - id: urn:journey:editor
+    type: Journey
+    label: Editor
+    defaultEntry: urn:entry:editor
+    entries:
+      - id: urn:entry:editor
+        type: JourneyEntry
+        state: urn:state:editor
+    states:
+      - id: urn:state:editor
+        type: State
+        label: Editor
+      - id: urn:state:advanced-editor
+        type: State
+        label: Advanced editing options visible
+    transitions:
+      - id: urn:transition:edit-text
+        type: Transition
+        from: urn:state:editor
+        to: urn:state:editor
+        command:
+          id: urn:command:edit-text
+          type: Command
+          label: Edit text
+      - id: urn:transition:change-quantity
+        type: Transition
+        from: urn:state:editor
+        to: urn:state:editor
+        command:
+          id: urn:command:change-quantity
+          type: Command
+          label: Adjust quantity
+      - id: urn:transition:change-formatting
+        type: Transition
+        from: urn:state:editor
+        to: urn:state:editor
+        command:
+          id: urn:command:change-formatting
+          type: Command
+          label: Change formatting
+      - id: urn:transition:toggle-option
+        type: Transition
+        from: urn:state:editor
+        to: urn:state:editor
+        command:
+          id: urn:command:toggle-option
+          type: Command
+          label: Toggle an option
+      - id: urn:transition:enable-advanced-mode
+        type: Transition
+        from: urn:state:editor
+        to: urn:state:advanced-editor
+        command:
+          id: urn:command:enable-advanced-mode
+          type: Command
+          label: Enable advanced mode

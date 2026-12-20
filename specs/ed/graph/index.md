@@ -68,6 +68,10 @@ A <dfn>State</dfn> represents a distinct point in an experience, such as a scree
 
 A [=State=] does not contain child Journeys. Experiences containing child Journeys are represented by a [=CompositeState=].
 
+A State is an experience model, not an inventory of application values. Producers are not required
+to model each possible text, number, or formatting value as a distinct State. Application data and
+its mutation remain outside Graph.
+
 The same [=State=] **MAY** have multiple [=State occurrence|occurrences=] within an active [=Journey=]. Graph does not define their identity, number, or materialization.
 
 A [=State=] exposes its navigation, invocation, and composition affordances through `toEntryTransitions`, as defined in [=Entry transition|Entry transitions=].
@@ -145,6 +149,7 @@ The local transitions and [=Entry transition|entry transitions=] of each member 
 #### Movement within a collection
 
 A [=Journey=]'s [=Transition=] from a member State to itself leaves and re-enters the current member.
+It can describe an action on that member, such as editing its name, without moving to another member.
 
 A [=Member transition|member transition=] instead leaves the current member and enters another member of the same collection. The particular members involved are determined when the movement occurs.
 
@@ -275,6 +280,51 @@ When a [=Transition=] enters or leaves a [=CompositeState=], `toEntry` and `from
 
 ```ujg-example
 ./examples/example-19.yamlld
+```
+
+#### Self-transitions
+
+A directed [=Transition=] **MAY** reference the same [=State=] through `from` and `to`. Such a
+self-transition can represent a meaningful interaction whose resulting experience is represented
+by the same State.
+
+A self-transition follows ordinary Transition lifecycle semantics: it leaves its source and enters
+its destination. Re-entering the State does not imply physical navigation, a page reload, or focus
+movement. In a collection, a self-transition listed in the Journey's `transitions` acts on the
+current member; a [=Member transition|member transition=] instead moves between members.
+
+| Experience | Representation |
+| --- | --- |
+| Editing a text field | Self-transition with a Command |
+| Adjusting a quantity or slider | Self-transition with a Command |
+| Changing a formatting property | Self-transition with a Command |
+| Toggling an option | Self-transition with a Command when the modeled experience remains the same |
+| Selecting an option from a temporary picker | Existing invocation and collection semantics |
+| Changing a value that leads to a different meaningful experience | Transition between distinct States |
+
+The following editor has several self-transitions and a mode change that reveals a different
+experience. Commands identify the intentions; they do not assign values or execute mutations.
+
+```ujg-example
+./examples/example-27.yamlld
+```
+
+Intermediate interactions that are not independently meaningful **MAY** remain below Graph. When
+an interaction changes the modeled topology, the appropriate existing transition semantics apply.
+Graph does not define application variables, assignment or mutation operations, editing-operation
+categories, input generation, parameter propagation, or business logic. These remain application
+responsibilities. Existing optional-module and Document Extension contracts remain applicable.
+
+Recognizing the same State after a self-transition does not establish that the intended application
+mutation occurred. Verification of observable changes and effects is separate from Graph traversal
+and uses applicable existing modules or consumer-specific mechanisms.
+
+In this temporary picker, an [=InvokingTransition=] opens a collection of options. Choosing the
+current option reaches the picker's own exit and resumes the retained source occurrence. Graph
+does not define how the application applies the chosen value.
+
+```ujg-example
+./examples/example-28.yamlld
 ```
 
 ### AdjacentTransition {data-cop-concept="adjacent-transition"}

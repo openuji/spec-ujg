@@ -61,6 +61,13 @@ A JourneyEntry is an entry contract, not a local transition vertex.
 
 Use `State` for a stable observable condition.
 
+Application values are not Graph States. A local Transition may leave and re-enter the same State
+for a meaningful edit, adjustment, formatting change, toggle, or current-member action. This follows
+ordinary Transition lifecycle rules without implying navigation, reload, or focus movement. Do not
+enumerate application values as States or require every intermediate interaction to be modeled.
+Use the Operability skill when describing the steps of an interaction; a MutationStep can also be
+part of a transition to a different State. Recognition of the same State does not prove a mutation.
+
 Use `CompositeState` to nest Journeys: a step of the parent Journey that is itself a Journey,
 exposed through `subjourneys`.
 Child states stay in their child Journey and never appear in the parent's `states`.
