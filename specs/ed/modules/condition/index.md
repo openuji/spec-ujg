@@ -188,7 +188,9 @@ the SHACL shape.
 3. **Branch semantics:** A `ConditionalTransitionSet` groups guarded transitions with the same source
    State. At each concrete occurrence of that State, its branch alternatives are the referenced
    transitions available there under Graph semantics. One such transition is intended to be taken
-   when its condition holds.
+   when its condition holds. An `ApplicationTransition` can be one of the alternatives, such as a
+   pending search leading to results or to an error. Its condition says when it is eligible; neither
+   the condition nor the set makes the application take it or says when it does.
 4. **No expression language:** The meaning and evaluation of a condition are intentionally outside
    this module unless another optional module defines expression semantics.
 5. **Graceful degradation:** Consumers that do not understand this module **MAY** render the

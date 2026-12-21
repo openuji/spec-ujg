@@ -20,6 +20,7 @@ Focus on intended topology:
 - `State`
 - `CompositeState`
 - `Transition`
+- `ApplicationTransition`
 - `CompositionTransition`
 - `AdjacentTransition`
 - `Command`
@@ -166,6 +167,24 @@ described by one of its member States or CompositeStates; a part that shares not
 a name is its own State or Journey. A part that differs only in which entry
 one of its entry transitions enters is still a member; give that transition an `EntrySelector`.
 
+Use `ApplicationTransition` for a local, directed movement that the application takes without further
+user interaction, such as a pending search becoming results or an error, an upload completing or
+failing, an assistant finishing its response, an Undo notification expiring, a session expiring, or a
+payment completing. It is a `Transition`: declare `type: ApplicationTransition` alone, give it `from`
+and `to`, and list it in the journey's `transitions` or a collection's `memberTransitions`, never in
+`toEntryTransitions`. Its `to` can be a `CompositeState`, which is entered through its ordinary entry
+rules. It never declares `command`, because the application takes it and it is not an intentional
+invocation, and it never declares `fromExit`; continue after a child exit with a `Transition` that
+declares `fromExit`. A `Transition` without a `command` is not an ApplicationTransition for that
+reason, so declare the type explicitly. A State may offer both application-driven and user-driven
+transitions. Declaring one does not say that the movement happens, when it happens, or that it is
+unconditional; the application owns that behavior. Model Pending as an ordinary `State` with an
+ApplicationTransition to each possible outcome, and do not invent a temporary-State type, timer or delay
+properties, application events, or scheduling. A guard or effect from an optional module attaches as on
+any `Transition`; a guard restricts when the application can take it and does not make it happen.
+Self-check: use an ApplicationTransition only when no user action takes the movement; a movement the
+user performs, even without a stable command, stays a `Transition`.
+
 Use `AdjacentTransition` between two local vertices of the same journey that sit next to each other
 in one experience frame and share a border. One AdjacentTransition describes crossing that border in
 both directions. Name the vertex before the border `from` and the vertex after it `to`, in reading
@@ -176,7 +195,7 @@ collection lists it in `memberTransitions`, and both endpoints are the collectio
 declares `command`, `toEntry`, `fromExit`, `condition`, or `effect`. Model a movement
 that has its own command, guard, effect, or child-entry selection as a separate `Transition`, even
 between the same vertices; do not add a plain `Transition` that repeats one direction of the
-adjacency. Adjacent vertices are not co-present: only one of them is current at a time.
+adjacency. An `ApplicationTransition` between the same vertices is not such a repeat. Adjacent vertices are not co-present: only one of them is current at a time.
 Self-check: use an AdjacentTransition only when both vertices belong to one frame, share a border,
 and the user can move between them in either direction without a command, guard, or effect.
 

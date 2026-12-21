@@ -254,12 +254,24 @@ ujgoperabilityshape:TransitionMaterializationShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "A Transition with fromExit is taken when the child exit is reached, not by a user action, so it has no materialization. Materialize the child Transition into that exit instead." ;
+    sh:message "A Transition with fromExit is taken when the child exit is reached, not by a user action, so it has no materialization. Materialize the child Transition into that exit instead, unless it is an ApplicationTransition." ;
     sh:select """
       SELECT $this ?transition
       WHERE {
         $this ujgoperability:materializationTransition ?transition .
         ?transition ujggraph:fromExit ?exit .
+      }
+    """ ;
+  ] ;
+
+  sh:sparql [
+    a sh:SPARQLConstraint ;
+    sh:message "An ApplicationTransition is taken by the application, not by a user action, so a materialization cannot target it. Materialize the user's transition that precedes it instead." ;
+    sh:select """
+      SELECT $this ?transition
+      WHERE {
+        $this ujgoperability:materializationTransition ?transition .
+        ?transition a ujggraph:ApplicationTransition .
       }
     """ ;
   ] ;

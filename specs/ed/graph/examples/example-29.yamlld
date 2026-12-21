@@ -1,0 +1,93 @@
+"@context":
+  - https://ujg.specs.openuji.org/ed/ns/core.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/graph.context.jsonld
+id: urn:document:search
+type: UJGDocument
+nodes:
+  - type: Journey
+    id: urn:journey:search
+    label: Search
+    defaultEntry: urn:entry:search
+    entries:
+      - type: JourneyEntry
+        id: urn:entry:search
+        state: urn:state:search-form
+    states:
+      - type: State
+        id: urn:state:search-form
+        label: Search form
+      - type: State
+        id: urn:state:pending
+        label: Search pending
+      - type: CompositeState
+        id: urn:state:results
+        label: Search results
+        subjourneys:
+          - urn:journey:result-controls
+          - urn:journey:result-list
+      - type: State
+        id: urn:state:error
+        label: Search failed
+    transitions:
+      - type: Transition
+        id: urn:transition:search
+        label: Submit search
+        from: urn:state:search-form
+        to: urn:state:pending
+        command:
+          type: Command
+          id: urn:command:search
+          label: Search
+      - type: ApplicationTransition
+        id: urn:transition:search-completed
+        label: Search completes
+        from: urn:state:pending
+        to: urn:state:results
+      - type: ApplicationTransition
+        id: urn:transition:search-failed
+        label: Search fails
+        from: urn:state:pending
+        to: urn:state:error
+      - type: Transition
+        id: urn:transition:retry
+        label: Retry search
+        from: urn:state:error
+        to: urn:state:pending
+        command:
+          type: Command
+          id: urn:command:retry
+          label: Retry
+  - type: Journey
+    id: urn:journey:result-controls
+    label: Result controls
+    defaultEntry: urn:entry:result-controls
+    entries:
+      - type: JourneyEntry
+        id: urn:entry:result-controls
+        state: urn:state:result-controls
+    states:
+      - type: State
+        id: urn:state:result-controls
+        label: Sorting and filters
+  - type: Journey
+    id: urn:journey:result-list
+    label: Result list
+    defaultEntry: urn:entry:result-list
+    entries:
+      - type: JourneyEntry
+        id: urn:entry:result-list
+        state: urn:collection:results
+    states:
+      - type: State
+        id: urn:state:result-row
+        label: Result row
+  - type: StateCollection
+    id: urn:collection:results
+    label: Search results
+    memberState:
+      - urn:state:result-row
+    memberTransitions:
+      - type: AdjacentTransition
+        id: urn:adjacent:result-rows
+        from: urn:collection:results
+        to: urn:collection:results

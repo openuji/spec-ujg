@@ -113,6 +113,12 @@ Use `Transition` for local progression. Its `from` must be in the owner Journey'
 `to` must be in that Journey's `states` or `exits`. Never use a JourneyEntry or JourneyExit as
 `from`.
 
+Use `ApplicationTransition`, a `Transition` the application takes without further user interaction
+(such as pending search becoming results or an error), for movement no user action takes. Declare
+`type: ApplicationTransition` alone, list it in `transitions` like a Transition, and never give it
+`command` or `fromExit`. A Transition without a command is not application-driven for that reason.
+The application owns when and whether it happens; add no timers, events, or temporary-State types.
+
 Use `AdjacentTransition` when two States or CompositeStates of the same Journey sit next to each
 other in one experience frame and share a border. It is listed in `transitions` and describes
 movement across the border in both directions, with `from` before the border and `to` after it in
@@ -184,8 +190,8 @@ for completion and cancellation rules.
 ## Surface modeling
 
 Use `Surface` for a human-facing materialization of exactly one Graph `State`, `CompositeState`, or
-`Command` through `graphNode`. Do not point `graphNode` at Transition, AdjacentTransition,
-CompositionTransition, OutgoingTransition, or InvokingTransition.
+`Command` through `graphNode`. Do not point `graphNode` at Transition, ApplicationTransition,
+AdjacentTransition, CompositionTransition, OutgoingTransition, or InvokingTransition.
 
 Use `SurfaceInstance` for one concrete occurrence of a Surface. Each SurfaceInstance has exactly
 one `surface` and derives Graph meaning through:
@@ -231,6 +237,7 @@ Before returning, check:
 - Contexts match the modules actually used; every local root or embedded definition has an explicit IRI.
 - Journey entries and states have unique, valid ownership.
 - Transition endpoints remain local.
+- Every ApplicationTransition declares neither `command` nor `fromExit`.
 - Parent-to-child entry and exit references preserve CompositeState boundaries.
 - Each CompositeState nests a Journey step; multiple child Journeys are co-present and retain
   their local topology. Explicit sibling connections belong to that composite.

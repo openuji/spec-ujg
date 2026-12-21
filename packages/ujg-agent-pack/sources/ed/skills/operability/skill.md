@@ -16,7 +16,7 @@ Operability describes how a user performs a Graph transition through an input mo
 
 Use Operability for:
 
-- `TransitionMaterialization` nodes that describe the canonical way to perform one `Transition`, `AdjacentTransition`, `OutgoingTransition`, `InvokingTransition`, or `CompositionTransition` through one `InputModality`, and `FallbackTransitionMaterialization` nodes that provide alternatives.
+- `TransitionMaterialization` nodes that describe the canonical way to perform one `Transition`, `AdjacentTransition`, `OutgoingTransition`, `InvokingTransition`, or `CompositionTransition` through one `InputModality`, and `FallbackTransitionMaterialization` nodes that provide alternatives. Neither can reference an `ApplicationTransition`.
 - `MoveStep`, `ActivationStep`, `ShortcutStep`, and `MutationStep` nodes, linked one after another with `previousStep`.
 - Platform-neutral `FocusMoveKind` values such as `ujgoperability:nextStop` and `ujgoperability:nextItem`, and `MoveKind` values for moves that do not move focus, such as `ujgoperability:pointAt` and `ujgoperability:nextPage`.
 - `MaterializationDirection` values for the two movements of an `AdjacentTransition`.
@@ -134,7 +134,9 @@ States and the steps apply at one State. After the last step, verify the selecte
 existing sibling Journey occurrence and retention of the source State and enclosing composite.
 Same-target selection retains the target and nested scopes.
 
-Do not materialize a `Transition` that declares `fromExit`. Reaching the child exit takes it, not a user action. Materialize the child Journey's `Transition` into that exit instead; a modal dismissal can have its own child Transition to a JourneyExit and a parent `fromExit` reaction.
+Do not materialize a `Transition` that declares `fromExit`. Reaching the child exit takes it, not a user action. Materialize the child Journey's `Transition` into that exit instead; a modal dismissal can have its own child Transition to a JourneyExit and a parent `fromExit` reaction. When the child reaches the exit through an `ApplicationTransition`, such as a payment completing, materialize neither; materialize the user's `Transition` that started it.
+
+An `ApplicationTransition` is taken by the application, so no materialization can reference it, although it can lie on the path that materialized interactions follow. Materialize the user's `Transition` into the preceding State instead, such as the one that reaches Pending. After the last step, recognize the application-driven destination like any other destination; do not add a step, a waiting step, or a modality to cause it. A short-lived destination such as Pending can be recognized from the moment the last step begins, so start evaluating its `ObservationBinding` before that step. Recognizing a subsequent State, such as the results, does not verify an intermediate State that was not recognized and does not override a failed check. How to report a State that was not recognized is up to the consumer.
 
 Fallback materializations are alternatives to a canonical materialization for the same transition, applicable direction, source State reference, and endpoint locator references. Their modality and start locator need not match a canonical's.
 
@@ -217,7 +219,7 @@ Each materialization is its own claim. One that works says nothing about the oth
 
 ## Separation rules
 
-Buttons passed on the way are steps, not Graph States or transitions. When the user passes through another Graph State on the way, model each part as its own transition with its own materialization.
+Buttons passed on the way are steps, not Graph States or transitions. When the user passes through another Graph State on the way, model each part as its own transition, and give each part that the user performs its own materialization. A part that the application takes has none.
 
 Operability does not change Graph traversal, Graph validity, Observability recognition, or `requiredInputModalityProfiles`.
 
@@ -235,7 +237,7 @@ Put concrete shortcut keys that are not exposed through the accessibility API in
 - Is each canonical materialization the intended interaction, and does the consumer avoid silently choosing between multiple applicable canonicals?
 - Are `materializationSourceLocator` and `materializationDestinationLocator` provided wherever an endpoint depends on a concrete collection member, and never used to express membership, adjacency, or Graph movement?
 - Did I keep the Graph transition unchanged and add no States for buttons passed on the way?
-- Does a path through another Graph State use separate transitions with their own materializations?
+- Does a path through another Graph State use separate transitions, with a materialization for each part the user performs?
 - Are steps ordered only through `previousStep`, with exactly one first step and no cycle?
 - Does every step belong to exactly one materialization?
 - Is `stepMoveKind` used only on `MoveStep`?
@@ -246,7 +248,8 @@ Put concrete shortcut keys that are not exposed through the accessibility API in
   overriding declarations, and does execution respect the declared input modality?
 - Do pointer materializations move with `ujgoperability:pointAt` or page moves instead of `FocusMoveKind` values, and does `ujgoperability:pointAt` appear only in pointer materializations?
 - Is `materializationDirection` present exactly for `AdjacentTransition` materializations, with `ujgoperability:forward` or `ujgoperability:backward` only?
-- Did I avoid materializing a `Transition` that declares `fromExit`, and materialize the child Transition into the exit instead?
+- Did I avoid materializing a `Transition` that declares `fromExit`, and materialize the child Transition into the exit instead, unless it is an `ApplicationTransition`?
+- Does no materialization reference an `ApplicationTransition`, with the user's `Transition` into the preceding State materialized instead?
 - Is `materializationSourceState` used only for entry transitions or transitions that leave a `CompositeState`?
 - Did I avoid concrete keys, gestures, and ordered arrays?
 - When the materialization is meant to be executed, is it performable: a kind on every `MoveStep`,

@@ -81,6 +81,9 @@ A different target CompositeState initializes its children through ordinary entr
 explicit connection and attached Condition or Effect may support cross-child correlation while
 preserving each child's local evidence scope. Composition alone supplies no such connection.
 
+An ApplicationTransition is evidence of movement the application takes, not of a user-invocable action.
+Do not require a user control for it, and do not infer its timing or trigger from the Graph.
+
 For each reachable `State`, classify its realization need:
 
 - domain-backed;

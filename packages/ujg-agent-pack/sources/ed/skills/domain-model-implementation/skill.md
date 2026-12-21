@@ -93,6 +93,9 @@ and do not attach a domain-changing operation, validation, or effect to crossing
 command-driven movement between the same States is a separate `Transition` and follows its own
 rules.
 
+An `ApplicationTransition` adds no behavioral obligation beyond a `Transition`: the application decides
+whether and when it is taken. Realize it as application behavior, not as an action the user invokes.
+
 For a `StateCollection`, realize an action at one member for that member only. Do not fan a member
 action out to other members unless a declared Effect requires it. A member transition's target member
 is bound at runtime, not fixed by the UJG; implement it as moving to some other member of the same

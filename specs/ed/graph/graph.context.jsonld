@@ -9,6 +9,7 @@
     "State": "ujggraph:State",
     "CompositeState": "ujggraph:CompositeState",
     "Transition": "ujggraph:Transition",
+    "ApplicationTransition": "ujggraph:ApplicationTransition",
     "AdjacentTransition": "ujggraph:AdjacentTransition",
     "Command": "ujggraph:Command",
     "JourneyExit": "ujggraph:JourneyExit",

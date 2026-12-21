@@ -1069,3 +1069,290 @@ test('declared Domain Model extensions are schema-checked even under graph wrapp
   assert.equal(result.conforms, false);
   assert.equal(result.diagnostics[0].stage, 'extension');
 });
+
+// ApplicationTransition: an application-driven specialization of Transition.
+const GRAPH = 'https://ujg.specs.openuji.org/ed/ns/graph#';
+const appStates = ['urn:form', 'urn:pending', 'urn:results', 'urn:error'];
+const appDoc = (transitions, { nodes = [], context = graphContext, journey = {}, states } = {}) => {
+  // List only the States the Journey uses, so its unused-State warning stays quiet.
+  const used = new Set(['urn:form']);
+  for (const t of transitions) for (const v of [t.from, t.to]) if (appStates.includes(v)) used.add(v);
+  return doc(
+    [
+      {
+        id: 'urn:journey',
+        type: 'Journey',
+        label: 'Search',
+        entries: [{ id: 'urn:entry', type: 'JourneyEntry', state: 'urn:form' }],
+        defaultEntry: 'urn:entry',
+        states: states ?? appStates.filter((id) => used.has(id)),
+        transitions: transitions.map((t) => t.id),
+        ...journey,
+      },
+      ...appStates.map((id) => ({ id, type: 'State', label: id.slice(4) })),
+      ...transitions,
+      ...nodes,
+    ],
+    { '@context': context }
+  );
+};
+const appStep = (id, from, to, rest = {}) => ({
+  id,
+  type: 'ApplicationTransition',
+  from,
+  to,
+  ...rest,
+});
+const userStep = (id, from, to) => ({
+  id,
+  type: 'Transition',
+  from,
+  to,
+  command: { id: `${id}:command`, type: 'Command', label: id },
+});
+const appOutcomes = async (inputs) =>
+  validateShapesBatch(await Promise.all(inputs.map((input) => processClosure(input, { source }))));
+
+test('ApplicationTransition validates as a directed Transition without a redundant Transition type', async () => {
+  const search = [
+    userStep('urn:search', 'urn:form', 'urn:pending'),
+    appStep('urn:completed', 'urn:pending', 'urn:results'),
+    appStep('urn:failed', 'urn:pending', 'urn:error'),
+    userStep('urn:retry', 'urn:error', 'urn:pending'),
+  ];
+  const expiring = appDoc(
+    [
+      appStep('urn:expires', 'urn:pending', 'urn:form'),
+      userStep('urn:undo', 'urn:pending', 'urn:results'),
+    ]
+  );
+  const outcomes = await appOutcomes([
+    appDoc([appStep('urn:completed', 'urn:pending', 'urn:results')]),
+    appDoc(search),
+    expiring,
+  ]);
+  outcomes.forEach((result) => assert.equal(result.conforms, true, result.report));
+  // The document types the node only as ApplicationTransition, and validation still treats it as a Transition.
+  const types = tripleSet((await interpretDocument(appDoc(search.slice(1, 2)), { source })).rdf);
+  const type = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type';
+  assert.ok(types.has(`urn:completed ${type} ${GRAPH}ApplicationTransition`));
+  assert.ok(!types.has(`urn:completed ${type} ${GRAPH}Transition`));
+});
+
+test('ApplicationTransition may enter a CompositeState, with or without selecting a child entry', async () => {
+  const nodes = [
+    {
+      id: 'urn:composite',
+      type: 'CompositeState',
+      label: 'Results',
+      subjourneys: ['urn:list'],
+    },
+    {
+      id: 'urn:list',
+      type: 'Journey',
+      label: 'List',
+      entries: [
+        { id: 'urn:list-entry', type: 'JourneyEntry', state: 'urn:row' },
+        { id: 'urn:other-entry', type: 'JourneyEntry', state: 'urn:other-row' },
+      ],
+      defaultEntry: 'urn:list-entry',
+      states: ['urn:row', 'urn:other-row'],
+      transitions: ['urn:row-to-other'],
+    },
+    { id: 'urn:row', type: 'State', label: 'Row' },
+    { id: 'urn:other-row', type: 'State', label: 'Other row' },
+    { id: 'urn:row-to-other', type: 'Transition', from: 'urn:row', to: 'urn:other-row' },
+  ];
+  const make = (rest = {}) =>
+    appDoc([appStep('urn:completed', 'urn:pending', 'urn:composite', rest)], {
+      nodes,
+      states: ['urn:form', 'urn:pending', 'urn:composite'],
+    });
+  const outcomes = await appOutcomes([
+    make(),
+    make({ toEntry: 'urn:other-entry' }),
+    make({ toEntry: 'urn:missing-entry' }),
+  ]);
+  assert.equal(outcomes[0].conforms, true, outcomes[0].report);
+  assert.equal(outcomes[1].conforms, true, outcomes[1].report);
+  assert.equal(outcomes[2].conforms, false);
+  assert.match(outcomes[2].report, /toEntry of a parent transition/);
+});
+
+test('ApplicationTransition declares no command and no fromExit', async () => {
+  const withCommand = appDoc([
+    appStep('urn:completed', 'urn:pending', 'urn:results', {
+      command: { id: 'urn:command', type: 'Command', label: 'Finish' },
+    }),
+  ]);
+  const withExit = appDoc([appStep('urn:completed', 'urn:pending', 'urn:results', { fromExit: 'urn:exit' })], {
+    nodes: [{ id: 'urn:exit', type: 'JourneyExit', label: 'Done' }],
+    journey: { exits: ['urn:exit'] },
+  });
+  const [command, exit] = await appOutcomes([withCommand, withExit]);
+  assert.equal(command.conforms, false);
+  assert.match(command.report, /An ApplicationTransition must not declare command/);
+  assert.equal(exit.conforms, false);
+  assert.match(exit.report, /An ApplicationTransition must not declare fromExit/);
+});
+
+test('ApplicationTransition keeps the endpoint constraints of Transition', async () => {
+  const exit = { id: 'urn:exit', type: 'JourneyExit', label: 'Done' };
+  const collection = {
+    id: 'urn:collection',
+    type: 'StateCollection',
+    memberState: ['urn:results'],
+    memberTransitions: [
+      {
+        id: 'urn:next',
+        type: 'AdjacentTransition',
+        from: 'urn:collection',
+        to: 'urn:collection',
+      },
+    ],
+  };
+  const [missingTo, exitSource, collectionTarget, exitTarget] = await appOutcomes([
+    appDoc([{ id: 'urn:completed', type: 'ApplicationTransition', from: 'urn:pending' }]),
+    appDoc([appStep('urn:completed', 'urn:exit', 'urn:results')], {
+      nodes: [exit],
+      journey: { exits: ['urn:exit'] },
+    }),
+    appDoc([appStep('urn:completed', 'urn:pending', 'urn:collection')], { nodes: [collection] }),
+    appDoc([appStep('urn:completed', 'urn:pending', 'urn:exit')], {
+      nodes: [exit],
+      journey: { exits: ['urn:exit'] },
+    }),
+  ]);
+  assert.equal(missingTo.conforms, false);
+  assert.match(missingTo.report, /Less than 1 values on .*ujggraph:to|ns\/graph#to/);
+  assert.equal(exitSource.conforms, false);
+  assert.match(exitSource.report, /from value that references a JourneyExit|LocalVertex|StateOrCollectionLikeShape/);
+  assert.equal(collectionTarget.conforms, false);
+  assert.match(collectionTarget.report, /StateCollection can be the from or to value only/);
+  // Ending a Journey is an ordinary Transition destination, so it stays valid.
+  assert.equal(exitTarget.conforms, true, exitTarget.report);
+});
+
+test('ApplicationTransition cannot also be typed as another Graph class', async () => {
+  const collection = (type) => ({
+    id: 'urn:other',
+    type: ['StateCollection', type],
+    memberState: ['urn:results'],
+    memberTransitions: [{ id: 'urn:next', type: 'AdjacentTransition', from: 'urn:other', to: 'urn:other' }],
+  });
+  const selector = { id: 'urn:selector', type: ['EntrySelector', 'ApplicationTransition'] };
+  const adjacent = {
+    id: 'urn:border',
+    type: ['AdjacentTransition', 'ApplicationTransition'],
+    from: 'urn:form',
+    to: 'urn:pending',
+  };
+  const [asCollection, asSelector, asAdjacent] = await appOutcomes([
+    appDoc([], { nodes: [collection('ApplicationTransition')] }),
+    appDoc([], { nodes: [selector] }),
+    appDoc([adjacent]),
+  ]);
+  assert.equal(asCollection.conforms, false);
+  assert.match(asCollection.report, /StateCollection must not also be typed/);
+  assert.equal(asSelector.conforms, false);
+  assert.match(asSelector.report, /EntrySelector must not also be typed/);
+  assert.equal(asAdjacent.conforms, false);
+  assert.match(asAdjacent.report, /AdjacentTransition must not also be typed/);
+});
+
+test('an ApplicationTransition never raises the duplicate-adjacency warning', async () => {
+  const border = { id: 'urn:border', type: 'AdjacentTransition', from: 'urn:form', to: 'urn:pending' };
+  const duplicate = /connects the same two vertices as this AdjacentTransition/;
+  const outcomes = await appOutcomes([
+    // Control: a plain Transition across the same border is still reported.
+    appDoc([border, { id: 'urn:plain', type: 'Transition', from: 'urn:form', to: 'urn:pending' }]),
+    appDoc([border, appStep('urn:application', 'urn:form', 'urn:pending')]),
+    appDoc([border, appStep('urn:application', 'urn:pending', 'urn:form')]),
+    appDoc([
+      border,
+      { id: 'urn:both', type: ['Transition', 'ApplicationTransition'], from: 'urn:form', to: 'urn:pending' },
+    ]),
+  ]);
+  assert.match(outcomes[0].report, duplicate);
+  for (const result of outcomes.slice(1)) {
+    assert.doesNotMatch(result.report, duplicate);
+    assert.equal(result.conforms, true, result.report);
+  }
+});
+
+test('Condition and Effect treat an ApplicationTransition as a Transition', async () => {
+  const context = [
+    ...graphContext,
+    ED + 'condition.context.jsonld',
+    ED + 'effect.context.jsonld',
+  ];
+  const nodes = [
+    { id: 'urn:condition', type: 'Condition', label: 'Upload finished' },
+    { id: 'urn:effect', type: 'Effect', label: 'Stores the result' },
+  ];
+  const make = (rest) =>
+    appDoc([appStep('urn:completed', 'urn:pending', 'urn:results', rest)], { nodes, context });
+  const outcomes = await appOutcomes([
+    make({ condition: 'urn:condition', effect: 'urn:effect' }),
+    make({ condition: 'urn:effect' }),
+    make({ effect: 'urn:condition' }),
+  ]);
+  assert.equal(outcomes[0].conforms, true, outcomes[0].report);
+  assert.equal(outcomes[1].conforms, false);
+  assert.equal(outcomes[2].conforms, false);
+});
+
+test('a materialization cannot reference an ApplicationTransition', async () => {
+  const context = [
+    ...graphContext,
+    ED + 'observability.context.jsonld',
+    ED + 'operability.context.jsonld',
+  ];
+  const steps = (id) => [{ id: `${id}-step`, type: 'ActivationStep' }];
+  const make = (extra) =>
+    appDoc(
+      [
+        userStep('urn:search', 'urn:form', 'urn:pending'),
+        appStep('urn:completed', 'urn:pending', 'urn:results'),
+      ],
+      {
+        context,
+        nodes: [
+          {
+            id: 'urn:primary',
+            type: 'TransitionMaterialization',
+            materializationTransition: 'urn:search',
+            materializationModality: 'ujgobservability:keyboard',
+            materializationSteps: steps('urn:primary'),
+          },
+          ...extra,
+        ],
+      }
+    );
+  const canonical = (transition) => ({
+    id: 'urn:application-canonical',
+    type: 'TransitionMaterialization',
+    materializationTransition: transition,
+    materializationModality: 'ujgobservability:keyboard',
+    materializationSteps: steps('urn:application-canonical'),
+  });
+  const fallback = (transition) => ({
+    id: 'urn:application-fallback',
+    type: 'FallbackTransitionMaterialization',
+    materializationTransition: transition,
+    materializationModality: 'ujgobservability:pointer',
+    materializationSteps: steps('urn:application-fallback'),
+  });
+  const outcomes = await appOutcomes([
+    make([]),
+    make([canonical('urn:completed')]),
+    make([canonical('urn:search'), fallback('urn:completed')]),
+  ]);
+  // The user's transition into Pending is materialized; the application-driven one is not targeted.
+  assert.equal(outcomes[0].conforms, true, outcomes[0].report);
+  const message = /cannot target it/;
+  for (const result of outcomes.slice(1)) {
+    assert.equal(result.conforms, false);
+    assert.match(result.report, message);
+  }
+});
