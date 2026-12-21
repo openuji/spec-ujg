@@ -98,10 +98,20 @@ leaves a [=CompositeState=] is performed in one of the States nested in it, and
 `materializationSourceState` can name that State.
 
 Some transitions are not performed by a user action. A [=Transition=] with `fromExit` is taken
-when a child Journey of its CompositeState reaches that [=JourneyExit=]. The user's steps belong
-to the child Journey's Transition into the exit, so that is the Transition to materialize. For
-example, a modal can have separate child Transitions into saved and dismissed exits, with distinct
-parent `fromExit` reactions to those outcomes.
+when a child Journey of its CompositeState reaches that [=JourneyExit=]. When a user action reaches
+the exit, the user's steps belong to the child Journey's Transition into the exit, so that is the
+Transition to materialize. For example, a modal can have separate child Transitions into saved and
+dismissed exits, with distinct parent `fromExit` reactions to those outcomes.
+
+An [=ApplicationTransition=] is also taken without a user action: the application takes it, so no
+materialization can reference it. It still lies on the path that materialized interactions follow.
+Performing the materialization of a search leads to a Pending State, and the application then takes
+its [=ApplicationTransition=] to the results or to an error. The user's steps belong to the Transition
+into Pending, so that is the Transition to materialize. The same holds when the application takes a
+child Journey into its exit, for example when a payment completes. Neither that ApplicationTransition
+nor the parent's `fromExit` reaction is materialized; the user's steps belong to the Transition that
+started the payment. How a runner observes what the application does next is described after the rules
+for performing a materialization.
 
 <spec-statement>
 1. A [=TransitionMaterialization=] or [=FallbackTransitionMaterialization=] describes one way to take its transition through its input
@@ -123,9 +133,10 @@ parent `fromExit` reactions to those outcomes.
    Operability, and a transition without a materialization is complete.
 4. Materialization steps stay below Graph. The steps before the last one take no Graph edge.
 5. When the user passes through another State on the way, Producers **MUST** model each part as its
-   own transition with its own materialization, not as steps of one materialization. In a tab list
-   whose selection follows focus, for example, moving from the Home tab to the Drafts tab passes
-   through the Inbox tab and so takes two transitions.
+   own transition, not as steps of one materialization. Each part that the user performs is described
+   by its own materialization. A part that the application takes, such as from Pending to the results,
+   has none. In a tab list whose selection follows focus, for example, moving from the Home tab to the
+   Drafts tab passes through the Inbox tab and so takes two transitions.
 6. A materialization **MAY** be general, or restricted to concrete source and destination
    representations. Endpoint locators **MUST** be provided wherever the source or destination depends
    on a concrete [=Collection member|collection member=]: every movement from a member, or from inside
@@ -522,13 +533,19 @@ An [=ActivationStep=] acts on the object the user is at, so it needs nothing mor
     `materializationDestinationLocator` names, when it names one.
 11. Missing or ambiguous endpoint recognition **MUST NOT** establish successful verification. The
     endpoint checks add to the step, destination, and lifecycle checks; they replace none of them.
-12. Every activation gesture of the platform performs an ActivationStep, so choosing one is not
+12. The application can leave the destination through an [=ApplicationTransition=] soon after the user
+    reached it. The runner **MAY** therefore recognize the destination, including its concrete
+    representation, from the moment it begins the last step. When the runner did not recognize the
+    destination but recognizes a later State that is reached from it without another user action, the
+    destination check is inconclusive. The materialization then neither works nor has failed, and the
+    runner **MUST NOT** report it as either.
+13. Every activation gesture of the platform performs an ActivationStep, so choosing one is not
     filling in a detail. Performing the step with one gesture shows nothing about the others; to
     check several, the runner performs the step once with each.
-13. A materialization works when every check passes, including the check that the transition was
+14. A materialization works when every check passes, including the check that the transition was
     taken. Each materialization is its own claim: one that works shows nothing about the others,
     even those through the same modality.
-14. Canonical and fallback materializations **MUST** be evaluated independently. Successful fallback
+15. Canonical and fallback materializations **MUST** be evaluated independently. Successful fallback
     execution **MUST NOT** replace or conceal a canonical failure.
 </spec-statement>
 
@@ -539,6 +556,22 @@ Recognizing the same [=State=] after a self-transition does not establish that t
 application mutation occurred. Verification of observable changes and effects remains separate
 from Graph traversal and uses applicable existing modules or consumer-specific mechanisms. A
 MutationStep adds no application-state or verification model.
+
+### ApplicationTransition after a materialization {data-cop-concept="application-transition-after-materialization"}
+
+A materialization ends when its own transition has been taken. When the application then takes an
+[=ApplicationTransition=] out of that State, the runner has no further step to perform: the
+application-driven part of the experience is realized by the application reaching the modeled
+destination, not by another user action. After performing the search materialization, a runner can
+recognize the results State, or the error State, through the same means it uses for any destination,
+such as an [=ObservationBinding=] for a [=Surface=] of that State.
+
+A State such as Pending can exist only briefly, yet it is the destination that the search
+materialization has to reach. So that it does not miss Pending, a runner can start evaluating the
+[=ObservationBinding=] for its [=Surface=] before the last step. When the runner recognizes only the
+results, it cannot tell whether the user reached Pending, so the destination check is inconclusive.
+When it recognizes neither Pending nor anything that follows from it, the check fails as for any other
+destination. Neither Graph nor Operability defines a minimum duration for a State.
 
 ## Normative Artifacts
 

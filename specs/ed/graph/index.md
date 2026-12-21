@@ -225,6 +225,7 @@ Transitions describe possible movement through an experience.
 | Class | Purpose |
 | --- | --- |
 | [=Transition=] | Directed movement within a [=Journey=] or [=StateCollection=]. |
+| [=ApplicationTransition=] | A [=Transition=] the application takes without further user interaction. |
 | [=AdjacentTransition=] | Bidirectional movement between neighboring vertices or members. |
 | [=OutgoingTransition=] | Navigation through a [=JourneyEntry=]. |
 | [=InvokingTransition=] | Temporary entry into a [=Journey=], retaining the source until completion. |
@@ -237,6 +238,11 @@ flowchart TB
   subgraph T["Transition"]
     direction LR
     T1["State A<br/>not retained"] -->|"progress (from → to)"| T2["State B<br/>same Journey"]
+  end
+
+  subgraph AP["ApplicationTransition"]
+    direction LR
+    AP1["State A<br/>not retained"] -->|"application takes it (from → to)"| AP2["State B<br/>same Journey"]
   end
 
   subgraph A["AdjacentTransition"]
@@ -261,7 +267,8 @@ flowchart TB
   end
 
   I ~~~ C
-  T ~~~ A
+  T ~~~ AP
+  AP ~~~ A
   A ~~~ O
   O ~~~ I
 ```
@@ -327,6 +334,32 @@ does not define how the application applies the chosen value.
 ./examples/example-28.yamlld
 ```
 
+### ApplicationTransition {data-cop-concept="application-transition"}
+
+An <dfn>ApplicationTransition</dfn> is a [=Transition=] that the application takes without further user interaction.
+
+Some meaningful changes in an experience happen on their own. After a user submits a search, the experience shows a pending State. Whether the search then reaches its results or fails is up to the application, so each outcome is an [=ApplicationTransition=] out of the pending State. Other examples are a file upload completing or failing, an assistant finishing its response, a notification with an Undo action expiring, a session expiring, and a payment completing.
+
+An [=ApplicationTransition=] follows ordinary [=Transition=] semantics. It applies to occurrences of its source vertex, leaves the source, and enters the destination, which can be a [=CompositeState=] entered according to its ordinary entry rules. Declaring it says the movement is possible. It does not say when it happens, that it happens at all, or that it is unconditional. While an invocation suspends its source, it is deferred as described under [=InvokingTransition=].
+
+A State **MAY** offer both application-driven and user-driven transitions. An Undo notification, for example, is left either when the application expires it or when the user chooses Undo.
+
+The application takes this movement, so it is not an intentional invocation and carries no [=Command=]. A Transition without a command is an ordinary Transition, and its missing command does not make it application-driven. An [=ApplicationTransition=] is also not the way to continue after a child Journey completes: a [=Transition=] with `fromExit` already does that, so an [=ApplicationTransition=] does not use it.
+
+Graph does not model the application's behavior. It defines no application events, timers or delays, scheduling or background execution, progression policy, application data or business logic, and no special lifecycle for a State such as Pending. Optional modules keep their own meaning: a guard on an [=ApplicationTransition=] restricts when the application can take it, and does not make the application take it.
+
+Search results can be a [=CompositeState=] with result controls and a result list as child Journeys, entered when the application completes the search. A Retry command leads back from the failure:
+
+```ujg-example
+./examples/example-29.yamlld
+```
+
+A notification child Journey beside the content offers Undo after a deletion. The application expires it, or the user chooses Undo, which restores the message and shows a confirmation. The application then expires the confirmation too:
+
+```ujg-example
+./examples/example-30.yamlld
+```
+
 ### AdjacentTransition {data-cop-concept="adjacent-transition"}
 
 An <dfn>AdjacentTransition</dfn> connects neighboring [=Local vertex|local vertices=] or [=Collection member|collection members=] that share a border within the same experience frame.
@@ -339,7 +372,7 @@ Entering a [=CompositeState=] through adjacency does not select a particular chi
 
 Parts of an experience that are available together are modeled through composition rather than adjacency.
 
-Producers **SHOULD NOT** duplicate adjacency with a [=Transition=] unless that Transition adds distinct behavior, such as a [=Command|command=], guard, effect, or child entry or exit selection.
+Producers **SHOULD NOT** duplicate adjacency with a [=Transition=] unless that Transition adds distinct behavior, such as a [=Command|command=], guard, effect, or child entry or exit selection. An [=ApplicationTransition=] between the same vertices is not a duplicate, because the application takes it rather than the user crossing the border.
 
 For collections, this recommendation applies to [=Member transition|member transitions=], not to [=Journey=] Transitions that act on the current member.
 
@@ -442,6 +475,8 @@ The source is suspended and **MUST NOT** take local or entry transitions. Retain
 Other States within the retained composite scope, including sibling child Journeys, remain available.
 
 A parent [=Transition=] triggered by a sibling child exit is deferred until the invocation completes. It is discarded if the invocation is cancelled.
+
+An [=ApplicationTransition=] of the suspended source, or of a retained [=CompositeState=], is deferred in the same way. For example, when a search completes while a dialog invoked from the pending State is open, the results are entered after the dialog completes and the pending State resumes. If the invocation is cancelled instead, the deferred transition is discarded.
 
 **Completion**
 
@@ -553,7 +588,7 @@ For example, several [=Transition|Transitions=] may reference the same Save comm
 
 Sharing a [=Command=] establishes a common invocation identity. It does not imply branching, transition selection, ordering, effects, or execution results.
 
-The absence of `command` makes no claim that a transition represents an intentional invocation.
+The absence of `command` makes no claim that a transition represents an intentional invocation. An [=ApplicationTransition=] is not an intentional invocation, so it carries no command, and a Transition without a command is not thereby application-driven.
 
 A [=Command=] does not describe a control's visual representation, input mechanism, or implementation.
 

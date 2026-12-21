@@ -1,0 +1,83 @@
+"@context":
+  - https://ujg.specs.openuji.org/ed/ns/core.context.jsonld
+  - https://ujg.specs.openuji.org/ed/ns/graph.context.jsonld
+id: urn:document:undo-notification
+type: UJGDocument
+nodes:
+  - type: Journey
+    id: urn:journey:mailbox
+    label: Mailbox
+    defaultEntry: urn:entry:mailbox
+    entries:
+      - type: JourneyEntry
+        id: urn:entry:mailbox
+        state: urn:state:mailbox
+    states:
+      - type: CompositeState
+        id: urn:state:mailbox
+        label: Mailbox
+        subjourneys:
+          - urn:journey:messages
+          - urn:journey:notification
+  - type: Journey
+    id: urn:journey:messages
+    label: Messages
+    defaultEntry: urn:entry:messages
+    entries:
+      - type: JourneyEntry
+        id: urn:entry:messages
+        state: urn:state:message-list
+    states:
+      - type: State
+        id: urn:state:message-list
+        label: Message list
+        toEntryTransitions:
+          - type: CompositionTransition
+            id: urn:ct:delete-message
+            label: Delete message
+            toEntry: urn:entry:undo-available
+            command:
+              type: Command
+              id: urn:command:delete
+              label: Delete
+  - type: Journey
+    id: urn:journey:notification
+    label: Notification
+    defaultEntry: urn:entry:notification-absent
+    entries:
+      - type: JourneyEntry
+        id: urn:entry:notification-absent
+        state: urn:state:notification-absent
+      - type: JourneyEntry
+        id: urn:entry:undo-available
+        state: urn:state:undo-available
+    states:
+      - type: State
+        id: urn:state:notification-absent
+        label: No notification
+      - type: State
+        id: urn:state:undo-available
+        label: Undo available
+      - type: State
+        id: urn:state:restored
+        label: Message restored
+    transitions:
+      - type: ApplicationTransition
+        id: urn:transition:undo-expires
+        label: Undo expires
+        from: urn:state:undo-available
+        to: urn:state:notification-absent
+      - type: Transition
+        id: urn:transition:undo
+        label: Undo deletion
+        from: urn:state:undo-available
+        to: urn:state:restored
+        command:
+          type: Command
+          id: urn:command:undo
+          label: Undo
+      - type: ApplicationTransition
+        id: urn:transition:confirmation-expires
+        label: Confirmation expires
+        from: urn:state:restored
+        to: urn:state:notification-absent

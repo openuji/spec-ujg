@@ -39,6 +39,11 @@ ujggraph:CompositeState a owl:Class ;
 ujggraph:Transition a owl:Class ;
   rdfs:subClassOf ujg:Node .
 
+ujggraph:ApplicationTransition a owl:Class ;
+  rdfs:subClassOf ujggraph:Transition ;
+  rdfs:label "Application Transition" ;
+  rdfs:comment "A Transition the application takes without further user interaction. It leaves its source and enters its destination like any Transition, but it declares no command and no fromExit. Its declaration implies no timing, inevitability, or unconditional progression." .
+
 ujggraph:CompositionTransition a owl:Class ;
   rdfs:subClassOf ujg:Node ;
   owl:disjointWith ujggraph:Transition, ujggraph:AdjacentTransition, ujggraph:OutgoingTransition, ujggraph:InvokingTransition, ujggraph:State, ujggraph:CompositeState, ujggraph:Journey, ujggraph:JourneyEntry, ujggraph:JourneyExit, ujggraph:JourneyEntryIndex, ujggraph:Command, ujggraph:StateCollection, ujggraph:EntrySelector ;
@@ -185,7 +190,7 @@ ujggraph:fromExit a owl:ObjectProperty ;
   rdfs:domain ujggraph:Transition ;
   rdfs:range ujggraph:JourneyExit ;
   rdfs:label "fromExit" ;
-  rdfs:comment "Identifies the exported JourneyExit completed by one child journey of the CompositeState used as the transition's from value. This property is not a transition endpoint." .
+  rdfs:comment "Identifies the exported JourneyExit completed by one child journey of the CompositeState used as the transition's from value. An ApplicationTransition does not declare it. This property is not a transition endpoint." .
 
 ujggraph:toEntry a owl:ObjectProperty ;
   rdfs:domain [
@@ -204,7 +209,7 @@ ujggraph:toEntry a owl:ObjectProperty ;
 ujggraph:command a owl:ObjectProperty ;
   rdfs:range ujggraph:Command ;
   rdfs:label "command" ;
-  rdfs:comment "Associates a Transition, CompositionTransition, OutgoingTransition, or InvokingTransition with the stable semantic identity of an intentional invocation." .
+  rdfs:comment "Associates a Transition, CompositionTransition, OutgoingTransition, or InvokingTransition with the stable semantic identity of an intentional invocation. An ApplicationTransition is not an intentional invocation and does not declare it." .
 
 ujggraph:subjourneys a owl:ObjectProperty ;
   rdfs:domain ujggraph:CompositeState ;

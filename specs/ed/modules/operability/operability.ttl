@@ -130,7 +130,7 @@ ujgoperability:materializationTransition a owl:ObjectProperty ;
     )
   ] ;
   rdfs:label "materializationTransition" ;
-  rdfs:comment "References the Graph transition that a canonical or fallback materialization performs. A Transition with fromExit is taken when the child exit is reached, not by a user action, so it is never materialized." .
+  rdfs:comment "References the Graph transition that a canonical or fallback materialization performs. A Transition with fromExit is taken when the child exit is reached, not by a user action, so it is never materialized. An ApplicationTransition is taken by the application, so no materialization can reference it; it can still lie on the path that materialized interactions follow." .
 
 ujgoperability:materializationModality a owl:ObjectProperty ;
   rdfs:domain [ a owl:Class ; owl:unionOf ( ujgoperability:TransitionMaterialization ujgoperability:FallbackTransitionMaterialization ) ] ;

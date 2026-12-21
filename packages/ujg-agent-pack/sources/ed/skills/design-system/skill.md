@@ -107,7 +107,7 @@ A Command:
 - does not itself select which Transition occurs.
 Transition topology remains authoritative for progression.
 Do not copy source States, targets, conditions, or Transition lists onto Command merely to simplify Design System generation.
-Structural or autonomous Transitions need not have `command` when no intentional invocation exists.
+An ApplicationTransition never has `command`, because the application takes it. A structural Transition need not have one when no intentional invocation exists.
 
 ## Localization boundary
 Localization is optional but authoritative when present.
@@ -173,7 +173,7 @@ If a required visible control has no independently justified Surface identity, k
 
 ### Transition candidates
 Transitions represent progression outcomes, not affordance identity when Command is available.
-A Surface whose `graphNode` targets a Transition, AdjacentTransition, CompositionTransition, OutgoingTransition, or InvokingTransition is invalid under this model.
+A Surface whose `graphNode` targets a Transition, ApplicationTransition, AdjacentTransition, CompositionTransition, OutgoingTransition, or InvokingTransition is invalid under this model.
 When correcting such a Surface:
 - retarget it to the justified Command representing the actual invocation; or
 - remove it if no independently visible invocation exists.
@@ -370,7 +370,7 @@ Implementation resolvers MAY map stable IDs to framework Components, Storybook e
 Read relevant Journey, State/CompositeState, Transition/CompositionTransition/OutgoingTransition/InvokingTransition, JourneyEntry, JourneyExit, Command, Surface, `ConditionalTransitionSet`, and existing Localization nodes/attachments.
 
 ### 2. Resolve invocation identity
-Group Transitions by Command; distinguish multi-outcome invocation, genuine user choices, and structural/autonomous progression. Do not derive Commands from labels alone.
+Group Transitions by Command; distinguish multi-outcome invocation, genuine user choices, structural progression, and ApplicationTransitions. Do not derive Commands from labels alone.
 
 ### 3. Inspect Localization before artifact identity
 Identify existing `copy` / `MessageMeta` usage. Preserve valid existing localization. Factor copy differences out of Component/Template reuse decisions.
@@ -402,7 +402,7 @@ Report Graph, Command, Surface, Localization, Design System, expressivity, and m
 ### Graph / Command / Surface
 - Visible affordance Surfaces point to Commands, not outcome Transitions.
 - Multi-outcome Commands are neither split into branch Surfaces nor denied a Surface solely because of conditional outcomes.
-- Structural/autonomous Transitions do not acquire fake Commands or Surfaces.
+- Structural Transitions and ApplicationTransitions do not acquire fake Commands or Surfaces.
 - Parent continuation is not duplicated after a local child invocation.
 - Multiple Surfaces for one Command are justified by independently meaningful visible identity, not owning State, placement, or copy alone.
 

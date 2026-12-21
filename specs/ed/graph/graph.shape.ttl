@@ -836,6 +836,22 @@ ujggraphshape:TransitionShape a sh:NodeShape ;
     sh:message "A Transition must not declare subjourneys." ;
   ] .
 
+ujggraphshape:ApplicationTransitionShape a sh:NodeShape ;
+  sh:targetClass ujggraph:ApplicationTransition ;
+  sh:nodeKind sh:IRI ;
+
+  sh:property [
+    sh:path ujggraph:command ;
+    sh:maxCount 0 ;
+    sh:message "An ApplicationTransition must not declare command. The application takes it, so it is not an intentional invocation." ;
+  ] ;
+
+  sh:property [
+    sh:path ujggraph:fromExit ;
+    sh:maxCount 0 ;
+    sh:message "An ApplicationTransition must not declare fromExit. Continuing after a child Journey exit is a Transition with fromExit." ;
+  ] .
+
 ujggraphshape:AdjacentTransitionShape a sh:NodeShape ;
   sh:targetClass ujggraph:AdjacentTransition ;
   sh:nodeKind sh:IRI ;
@@ -926,11 +942,13 @@ ujggraphshape:AdjacentTransitionShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "An AdjacentTransition must not also be typed Transition, OutgoingTransition, or InvokingTransition." ;
+    sh:message "An AdjacentTransition must not also be typed Transition, ApplicationTransition, OutgoingTransition, or InvokingTransition." ;
     sh:select """
       SELECT $this
       WHERE {
         { $this a ujggraph:Transition . }
+        UNION
+        { $this a ujggraph:ApplicationTransition . }
         UNION
         { $this a ujggraph:OutgoingTransition . }
         UNION
@@ -962,6 +980,7 @@ ujggraphshape:AdjacentTransitionDuplicateShape a sh:NodeShape ;
                       ujggraph:to ?a .
         }
         FILTER (?transition != $this)
+        FILTER (NOT EXISTS { ?transition a ujggraph:ApplicationTransition . })
         FILTER (NOT EXISTS { ?transition ujggraph:command ?command . })
         FILTER (NOT EXISTS { ?transition ujggraph:toEntry ?entry . })
         FILTER (NOT EXISTS { ?transition ujggraph:fromExit ?exit . })
@@ -1390,7 +1409,7 @@ ujggraphshape:StateCollectionShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "A StateCollection must not also be typed Journey, JourneyEntry, JourneyEntryIndex, State, CompositeState, Transition, AdjacentTransition, OutgoingTransition, InvokingTransition, Command, or JourneyExit." ;
+    sh:message "A StateCollection must not also be typed Journey, JourneyEntry, JourneyEntryIndex, State, CompositeState, Transition, ApplicationTransition, AdjacentTransition, OutgoingTransition, InvokingTransition, Command, or JourneyExit." ;
     sh:select """
       SELECT $this
       WHERE {
@@ -1405,6 +1424,8 @@ ujggraphshape:StateCollectionShape a sh:NodeShape ;
         { $this a ujggraph:CompositeState . }
         UNION
         { $this a ujggraph:Transition . }
+        UNION
+        { $this a ujggraph:ApplicationTransition . }
         UNION
         { $this a ujggraph:AdjacentTransition . }
         UNION
@@ -1749,7 +1770,7 @@ ujggraphshape:EntrySelectorShape a sh:NodeShape ;
 
   sh:sparql [
     a sh:SPARQLConstraint ;
-    sh:message "An EntrySelector must not also be typed Journey, JourneyEntry, JourneyEntryIndex, State, CompositeState, Transition, AdjacentTransition, OutgoingTransition, InvokingTransition, Command, JourneyExit, or StateCollection." ;
+    sh:message "An EntrySelector must not also be typed Journey, JourneyEntry, JourneyEntryIndex, State, CompositeState, Transition, ApplicationTransition, AdjacentTransition, OutgoingTransition, InvokingTransition, Command, JourneyExit, or StateCollection." ;
     sh:select """
       SELECT $this
       WHERE {
@@ -1764,6 +1785,8 @@ ujggraphshape:EntrySelectorShape a sh:NodeShape ;
         { $this a ujggraph:CompositeState . }
         UNION
         { $this a ujggraph:Transition . }
+        UNION
+        { $this a ujggraph:ApplicationTransition . }
         UNION
         { $this a ujggraph:AdjacentTransition . }
         UNION
