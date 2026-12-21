@@ -535,10 +535,9 @@ An [=ActivationStep=] acts on the object the user is at, so it needs nothing mor
     endpoint checks add to the step, destination, and lifecycle checks; they replace none of them.
 12. The application can leave the destination through an [=ApplicationTransition=] soon after the user
     reached it. The runner **MAY** therefore recognize the destination, including its concrete
-    representation, from the moment it begins the last step. When the runner did not recognize the
-    destination but recognizes a later State that is reached from it without another user action, the
-    destination check is inconclusive. The materialization then neither works nor has failed, and the
-    runner **MUST NOT** report it as either.
+    representation, from the moment it begins the last step. Recognizing a subsequent State
+    **MUST NOT** establish verification of an intermediate State that was not recognized, and
+    **MUST NOT** override a failed check.
 13. Every activation gesture of the platform performs an ActivationStep, so choosing one is not
     filling in a detail. Performing the step with one gesture shows nothing about the others; to
     check several, the runner performs the step once with each.
@@ -568,10 +567,10 @@ such as an [=ObservationBinding=] for a [=Surface=] of that State.
 
 A State such as Pending can exist only briefly, yet it is the destination that the search
 materialization has to reach. So that it does not miss Pending, a runner can start evaluating the
-[=ObservationBinding=] for its [=Surface=] before the last step. When the runner recognizes only the
-results, it cannot tell whether the user reached Pending, so the destination check is inconclusive.
-When it recognizes neither Pending nor anything that follows from it, the check fails as for any other
-destination. Neither Graph nor Operability defines a minimum duration for a State.
+[=ObservationBinding=] for its [=Surface=] before the last step. Recognizing only the results does not
+verify Pending, because it does not show that the user reached it. Within the rules above, how a
+consumer reports a State that it did not recognize is up to the consumer. Neither Graph nor
+Operability defines a minimum duration for a State.
 
 ## Normative Artifacts
 

@@ -136,7 +136,7 @@ Same-target selection retains the target and nested scopes.
 
 Do not materialize a `Transition` that declares `fromExit`. Reaching the child exit takes it, not a user action. Materialize the child Journey's `Transition` into that exit instead; a modal dismissal can have its own child Transition to a JourneyExit and a parent `fromExit` reaction. When the child reaches the exit through an `ApplicationTransition`, such as a payment completing, materialize neither; materialize the user's `Transition` that started it.
 
-An `ApplicationTransition` is taken by the application, so no materialization can reference it, although it can lie on the path that materialized interactions follow. Materialize the user's `Transition` into the preceding State instead, such as the one that reaches Pending. After the last step, recognize the application-driven destination like any other destination; do not add a step, a waiting step, or a modality to cause it. A short-lived destination such as Pending can be recognized from the moment the last step begins, so start evaluating its `ObservationBinding` before that step. Recognizing only a later State that follows without another user action, such as the results, makes the destination check inconclusive: the materialization neither works nor has failed. Recognizing neither is a failed check.
+An `ApplicationTransition` is taken by the application, so no materialization can reference it, although it can lie on the path that materialized interactions follow. Materialize the user's `Transition` into the preceding State instead, such as the one that reaches Pending. After the last step, recognize the application-driven destination like any other destination; do not add a step, a waiting step, or a modality to cause it. A short-lived destination such as Pending can be recognized from the moment the last step begins, so start evaluating its `ObservationBinding` before that step. Recognizing a subsequent State, such as the results, does not verify an intermediate State that was not recognized and does not override a failed check. How to report a State that was not recognized is up to the consumer.
 
 Fallback materializations are alternatives to a canonical materialization for the same transition, applicable direction, source State reference, and endpoint locator references. Their modality and start locator need not match a canonical's.
 
@@ -209,7 +209,7 @@ A synthetic runner that performs a materialization:
 - verifies the concrete destination after performing when `materializationDestinationLocator` is present;
 - never treats missing or ambiguous endpoint recognition as successful verification;
 - evaluates canonical and fallback materializations independently, and never lets a successful fallback replace or conceal a canonical failure;
-- treats a failed check as a failed materialization, and reports an inconclusive destination check as neither working nor failed;
+- treats a failed check as a failed materialization;
 - may choose any of the platform's activation gestures for an `ActivationStep`, and performs the step once per gesture to check several;
 - never places focus programmatically or guesses a missing detail; only unspecified MutationStep
   semantics may be completed through the explicit mechanism above, without filling omitted

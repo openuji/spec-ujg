@@ -134,9 +134,7 @@ offer one at a State on the basis of nesting alone, and never expect a Composite
 For an `InvokingTransition`, apply the same destination checks, and for a selected entry also verify
 that its Journey declares exits, but retain the source State
 occurrence and its active composite scope while the invoked Journey runs. Keep them suspended: take
-no Transition or AdjacentTransition from them and do not offer the source's entry transitions. When the
-application is ready to take an ApplicationTransition from them, such as a search completing behind an
-open dialog, defer it until the invocation completes, and drop it if the invocation is cancelled. States of sibling child
+no Transition or AdjacentTransition from them and do not offer the source's entry transitions. States of sibling child
 Journeys outside the suspended scope stay active and keep their own availability. Resume that exact
 source occurrence when the invoked Journey reaches one of its own `exits`; do not enter a
 JourneyEntry or take a Transition to get back. Treat the reached exit as the invocation's outcome.

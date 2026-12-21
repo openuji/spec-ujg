@@ -184,9 +184,8 @@ When the user should return to the same source State after another Journey exits
 `InvokingTransition` instead of OutgoingTransition. It attaches the same way and has the same
 destination rules; the invoked Journey must declare at least one exit, and so must every candidate
 Journey of its `EntrySelector`. While the invoked Journey
-runs, the source is suspended and offers none of its entry transitions, and its ApplicationTransitions
-are deferred until the invocation completes. See the Graph modeling skill for completion and
-cancellation rules.
+runs, the source is suspended and offers none of its entry transitions. See the Graph modeling skill
+for completion and cancellation rules.
 
 ## Surface modeling
 

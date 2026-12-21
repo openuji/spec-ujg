@@ -340,7 +340,7 @@ An <dfn>ApplicationTransition</dfn> is a [=Transition=] that the application tak
 
 Some meaningful changes in an experience happen on their own. After a user submits a search, the experience shows a pending State. Whether the search then reaches its results or fails is up to the application, so each outcome is an [=ApplicationTransition=] out of the pending State. Other examples are a file upload completing or failing, an assistant finishing its response, a notification with an Undo action expiring, a session expiring, and a payment completing.
 
-An [=ApplicationTransition=] follows ordinary [=Transition=] semantics. It applies to occurrences of its source vertex, leaves the source, and enters the destination, which can be a [=CompositeState=] entered according to its ordinary entry rules. Declaring it says the movement is possible. It does not say when it happens, that it happens at all, or that it is unconditional. While an invocation suspends its source, it is deferred as described under [=InvokingTransition=].
+An [=ApplicationTransition=] follows ordinary [=Transition=] semantics, including the constraints on a suspended source under [=InvokingTransition=]. It applies to occurrences of its source vertex, leaves the source, and enters the destination, which can be a [=CompositeState=] entered according to its ordinary entry rules. Declaring it says the movement is possible. It does not say when it happens, that it happens at all, or that it is unconditional.
 
 A State **MAY** offer both application-driven and user-driven transitions. An Undo notification, for example, is left either when the application expires it or when the user chooses Undo.
 
@@ -475,8 +475,6 @@ The source is suspended and **MUST NOT** take local or entry transitions. Retain
 Other States within the retained composite scope, including sibling child Journeys, remain available.
 
 A parent [=Transition=] triggered by a sibling child exit is deferred until the invocation completes. It is discarded if the invocation is cancelled.
-
-An [=ApplicationTransition=] of the suspended source, or of a retained [=CompositeState=], is deferred in the same way. For example, when a search completes while a dialog invoked from the pending State is open, the results are entered after the dialog completes and the pending State resumes. If the invocation is cancelled instead, the deferred transition is discarded.
 
 **Completion**
 

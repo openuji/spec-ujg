@@ -249,9 +249,7 @@ it attaches through the same `toEntryTransitions` on a State. One State may list
 The Journey that owns its destination entry must declare at least one `exits` value. Reaching any
 of that Journey's own exits resumes the source State. While the invocation runs, the source is
 suspended: nothing listed on it is offered through it, so those entry transitions are not available
-inside the invoked Journey unless that Journey's own States list them. An ApplicationTransition of the
-suspended source, or of a retained CompositeState, is deferred until the invocation completes and
-discarded if it is cancelled. Leaving
+inside the invoked Journey unless that Journey's own States list them. Leaving
 it any other way cancels the invocation without a return, and that includes any OutgoingTransition
 taken inside it, even one that re-enters the same Journey. Cancellation caused by that departure
 leaves the retained source as well, and cancels any enclosing invocation in turn. If the source is
