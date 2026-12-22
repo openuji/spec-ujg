@@ -178,7 +178,7 @@ Do not promote project-specific selectors or Playwright expressions into Observa
 
 ## Separation rules
 
-Observability does not define `graphNode`, `surface`, or touchpoint boundary assignment such as `journeys`. Those are Surface terms.
+Observability does not define `graphNode` or touchpoint boundary assignment such as `journeys`. Those are Surface terms.
 
 Do not model automation commands, screenshots, API probes, timestamps, execution order, payloads, or click facts as Observability terms. Keep observed events outside Observability and use private extensions for adapter details.
 

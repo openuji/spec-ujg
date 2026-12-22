@@ -277,8 +277,8 @@ Input-modality profile references belong to the referenced `ObservationEvent`, n
 `ObservationBinding`. A binding that references an event with `requiredInputModalityProfiles`
 uses those event-level profile references without changing its own surface or locator contract.
 
-Observability does not define `graphNode`, `surface`, or touchpoint
-boundary assignment such as `journeys`. Those are Surface terms.
+Observability does not define `graphNode` or touchpoint boundary assignment such as `journeys`.
+Those are Surface terms.
 
 ## Locator Model
 

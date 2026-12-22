@@ -30,7 +30,7 @@ interfaces. Include only the contexts for the selected modules.
 
 Use `UJGDocument` as the document container. Give every addressable resource an explicit IRI using the canonical `id` and `type` authoring terms. In YAML-LD, always quote fragment IRIs (for example `"#cart"`) because an unquoted `#` begins a YAML comment. Scalar YAML anchors (`id: &cart "#cart"`, `from: *cart`) may be used to reduce repeated IRI strings within a document, while the explicit IRI remains the node identity.
 
-Put root and standalone definitions in `nodes`, and embed locally defined components in node-valued module relationships (`entries`, `states`, `transitions`, `toEntryTransitions`, `exits`, local `subjourneys`, local `command`). Keep connection endpoints and cross-node links (`from`, `to`, `state`, `toEntry`, `fromExit`, shared `entrySelector` and child Journeys, `graphNode`, and `surface`) as IRI references. Use `imports` only for referenced UJG documents.
+Put root and standalone definitions in `nodes`, and embed locally defined components in node-valued module relationships (`entries`, `states`, `transitions`, `toEntryTransitions`, `exits`, local `subjourneys`, local `command`). Keep connection endpoints and cross-node links (`from`, `to`, `state`, `toEntry`, `fromExit`, shared `entrySelector` and child Journeys, and `graphNode`) as IRI references. Use `imports` only for referenced UJG documents.
 
 Core `extensions` are opaque payloads. Do not place interoperable Graph or Surface semantics in them.
 
