@@ -89,8 +89,8 @@ intended journey topology, entries, states, transitions, exits, outgoing navigat
 The `#localized-observability` profile requires [UJG Core](/ed/core), [UJG Graph](/ed/graph),
 [UJG Surface](/ed/surface), [UJG Localization](/ed/modules/l10n),
 [UJG Conditions](/ed/modules/condition), and
-[UJG Observability](/ed/modules/observability). It is suitable for tools that recognize surface
-instances through accessibility-oriented locators and localized names or descriptions.
+[UJG Observability](/ed/modules/observability). It is suitable for tools that recognize surfaces
+through accessibility-oriented locators and localized names or descriptions.
 
 ### Design System {data-cop-concept="design-system"}
 

@@ -1,13 +1,12 @@
 ## Overview
 
 This core-family specification describes how an intended journey is made visible to people. It
-defines four concepts:
+defines three concepts:
 
 - A [=Persona=] describes a human role or perspective, such as a customer or support agent.
 - A [=Touchpoint=] describes where an experience is presented, such as a website, mobile app,
   kiosk, or call center.
 - A [=Surface=] gives a stable identity to something visible that represents a Graph node.
-- A [=SurfaceInstance=] identifies one concrete occurrence of a Surface at runtime.
 
 The concepts form two independent relationship chains:
 
@@ -15,7 +14,6 @@ The concepts form two independent relationship chains:
 flowchart LR
   Persona -->|touchpoints| Touchpoint
   Touchpoint -->|journeys| Journey
-  SurfaceInstance -->|surface| Surface
   Surface -->|graphNode| GraphNode["State, CompositeState, or Command"]
 ```
 
@@ -24,7 +22,7 @@ second describes how visible materialization connects to Graph meaning. Neither 
 edges, changes traversal, or identifies who actually used a system at runtime.
 
 Graph does not depend on Surface. A Graph model remains meaningful without personas, touchpoints,
-surfaces, or runtime instances.
+or surfaces.
 
 Examples compose the shared baseline context with
 `https://ujg.specs.openuji.org/ed/ns/surface.context.jsonld`.
@@ -37,7 +35,6 @@ Examples compose the shared baseline context with
   are presented.
 - <dfn>Surface</dfn>: A stable, addressable, design-system-agnostic visible boundary for one
   supported Graph node.
-- <dfn>SurfaceInstance</dfn>: One concrete runtime-visible occurrence of a Surface.
 
 ## Persona {data-cop-concept="persona"}
 
@@ -128,17 +125,15 @@ Multiple Surfaces can reference the same Graph node when they are genuinely diff
 boundaries. A different color, framework, or renderer does not by itself make a new Surface.
 
 When Graph traversal creates multiple concrete occurrences, the corresponding Surface can also
-appear more than once. Surface does not define occurrence counts, instance keys, collection data,
-or rendering behavior. Those details come from Graph semantics and runtime or application data.
-A [=StateCollection=] is such Graph semantics; its members are told apart by their SurfaceInstances
-(see [=SurfaceInstance=]).
+appear more than once. Surface does not define occurrence counts, collection data, or rendering
+behavior. Those details come from Graph semantics and runtime or application data.
 
 <spec-statement>
 1. A [=Surface=] **MUST** have an IRI and exactly one `graphNode`.
 2. `graphNode` **MUST** identify a `State`, `CompositeState`, or `Command`.
 3. A [=Surface=] **MUST NOT** declare a Persona or Touchpoint directly.
 4. A [=Surface=] **MUST NOT** change Graph traversal or assert that its Graph node occurred.
-5. A [=Surface=] **MUST NOT** define occurrence multiplicity, instance keys, data sources,
+5. A [=Surface=] **MUST NOT** define occurrence multiplicity, data sources,
    collection iteration, or rendering behavior.
 6. A [=Surface=] **MUST NOT** reference a [=Transition=], [=AdjacentTransition=],
    [=OutgoingTransition=], or [=InvokingTransition=] through `graphNode`.
@@ -164,55 +159,25 @@ Example node:
 ./examples/example-04.yamlld
 ```
 
-## SurfaceInstance {data-cop-concept="surface-instance"}
-
-A [=SurfaceInstance=] identifies one concrete occurrence of a [=Surface=]. For example, the same
-shipping form Surface can appear during many executions, and each visible occurrence can have its
-own SurfaceInstance.
-<spec-statement>
-1. A [=SurfaceInstance=] **MUST** have an IRI and exactly one `surface`.
-2. `surface` **MUST** identify a [=Surface=].
-3. A [=SurfaceInstance=] **MUST NOT** declare Graph-node identity directly; its Graph meaning is
-   found through the referenced Surface.
-</spec-statement>
-
-```mermaid
-classDiagram
-  class Surface
-  class SurfaceInstance {
-    id
-    surface
-  }
-  SurfaceInstance --> Surface : surface
-```
-
-Example node:
-
-```ujg-example
-./examples/example-03.yamlld
-```
-
 ## Shared Semantics
 
 1. `Persona.touchpoints` and `Touchpoint.journeys` form the descriptive path from a human
    perspective to the Journeys presented for that perspective.
 2. `Surface.graphNode` is the canonical relationship from a visible boundary to Graph meaning.
-3. `SurfaceInstance.surface` is the canonical relationship from one concrete visible occurrence
-   to its stable Surface.
-4. To find the Touchpoints applicable to a Surface, a consumer first finds the Journey or Journeys
+3. To find the Touchpoints applicable to a Surface, a consumer first finds the Journey or Journeys
    in which the referenced Graph node is used, then finds Touchpoints whose `journeys` include
    those Journeys. A shared Graph node can therefore lead to more than one applicable Touchpoint.
-5. To find the Personas associated with those Touchpoints, a consumer finds Personas whose
+4. To find the Personas associated with those Touchpoints, a consumer finds Personas whose
    `touchpoints` include them. This can produce no Persona, one Persona, or several Personas.
-6. An associated Persona describes the intended human perspective. It **MUST NOT** be treated as
+5. An associated Persona describes the intended human perspective. It **MUST NOT** be treated as
    the identity of a person observed at runtime.
-7. When [=OutgoingTransition=] or [=InvokingTransition=] nodes need stable visible invocation
+6. When [=OutgoingTransition=] or [=InvokingTransition=] nodes need stable visible invocation
    identity, model a [=Command=] and let those transitions share that Command through
    `command`.
-8. Surface terms do not select design-system components, templates, slots, tokens, or renderers.
-9. Concrete Surface occurrence multiplicity derives from Graph traversal and runtime or application
+7. Surface terms do not select design-system components, templates, slots, tokens, or renderers.
+8. Concrete Surface occurrence multiplicity derives from Graph traversal and runtime or application
    data; Surface does not add its own multiplicity vocabulary.
-10. A consumer may ignore Surface semantics while preserving recognized JSON-LD data.
+9. A consumer may ignore Surface semantics while preserving recognized JSON-LD data.
 
 ## Normative Artifacts
 
@@ -243,7 +208,7 @@ The Surface SHACL shape is published at `https://ujg.specs.openuji.org/ed/ns/sur
 
 In this example, the Customer Persona is associated with the Web shop Touchpoint. That Touchpoint
 presents the Checkout Journey. The shipping form Surface gives visible identity to the Shipping
-State, and the SurfaceInstance identifies one concrete occurrence of that form.
+State.
 
 ```ujg-example
 ./examples/example-02.yamlld

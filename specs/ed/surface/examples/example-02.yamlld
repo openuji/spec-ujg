@@ -29,6 +29,3 @@ nodes:
   - type: Surface
     id: urn:ujg:surface:shipping-form
     graphNode: urn:ujg:state:shipping
-  - type: SurfaceInstance
-    id: urn:ujg:surface-instance:shipping-form:1
-    surface: urn:ujg:surface:shipping-form

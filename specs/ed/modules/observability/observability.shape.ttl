@@ -43,13 +43,6 @@ ujgobservabilityshape:ObservationBindingShape a sh:NodeShape ;
   ] ;
 
   sh:property [
-    sh:path ujgobservability:surfaceInstanceResolver ;
-    sh:class ujgobservability:SurfaceInstanceResolver ;
-    sh:nodeKind sh:IRI ;
-    sh:maxCount 1 ;
-  ] ;
-
-  sh:property [
     sh:path ujgobservability:expectedMatchCount ;
     sh:datatype xsd:nonNegativeInteger ;
     sh:maxCount 1 ;
@@ -97,18 +90,6 @@ ujgobservabilityshape:InputModalityProfileShape a sh:NodeShape ;
     sh:class ujgobservability:InputModality ;
     sh:nodeKind sh:IRI ;
     sh:minCount 1 ;
-  ] .
-
-ujgobservabilityshape:SurfaceInstanceResolverShape a sh:NodeShape ;
-  sh:targetClass ujgobservability:SurfaceInstanceResolver ;
-  sh:nodeKind sh:IRI ;
-
-  sh:property [
-    sh:path ujgobservability:instanceKeyFeature ;
-    sh:class ujgobservability:AccessibleFeature ;
-    sh:nodeKind sh:IRI ;
-    sh:minCount 1 ;
-    sh:maxCount 1 ;
   ] .
 
 ujgobservabilityshape:AccessibleLocatorShape a sh:NodeShape ;

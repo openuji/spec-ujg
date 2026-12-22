@@ -1,3 +1,0 @@
-type: SurfaceInstanceResolver
-id: urn:ujg:resolver:cart-line-item
-instanceKeyFeature: urn:ujg:accessible-feature:line-item-sku

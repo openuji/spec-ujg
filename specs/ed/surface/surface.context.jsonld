@@ -3,15 +3,10 @@
     "@version": 1.1,
     "ujgsurface": "https://ujg.specs.openuji.org/ed/ns/surface#",
     "Surface": "ujgsurface:Surface",
-    "SurfaceInstance": "ujgsurface:SurfaceInstance",
     "Touchpoint": "ujgsurface:Touchpoint",
     "Persona": "ujgsurface:Persona",
     "graphNode": {
       "@id": "ujgsurface:graphNode",
-      "@type": "@id"
-    },
-    "surface": {
-      "@id": "ujgsurface:surface",
       "@type": "@id"
     },
     "touchpoints": {

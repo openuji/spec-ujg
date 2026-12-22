@@ -21,7 +21,7 @@ Select only the base modules needed by the document:
 - Core provides the document container, imports, addressable nodes, and opaque extensions.
 - Graph defines intended journeys, entries, states, transitions, commands, exits, outgoing
   navigation, and indexes.
-- Surface connects supported Graph nodes to human-facing surfaces and concrete surface instances.
+- Surface connects supported Graph nodes to human-facing surfaces.
 
 Core is always required. Add Graph for intended topology and Surface for materialized
 interfaces. Include only the contexts for the selected modules.
@@ -30,7 +30,7 @@ interfaces. Include only the contexts for the selected modules.
 
 Use `UJGDocument` as the document container. Give every addressable resource an explicit IRI using the canonical `id` and `type` authoring terms. In YAML-LD, always quote fragment IRIs (for example `"#cart"`) because an unquoted `#` begins a YAML comment. Scalar YAML anchors (`id: &cart "#cart"`, `from: *cart`) may be used to reduce repeated IRI strings within a document, while the explicit IRI remains the node identity.
 
-Put root and standalone definitions in `nodes`, and embed locally defined components in node-valued module relationships (`entries`, `states`, `transitions`, `toEntryTransitions`, `exits`, local `subjourneys`, local `command`). Keep connection endpoints and cross-node links (`from`, `to`, `state`, `toEntry`, `fromExit`, shared `entrySelector` and child Journeys, `graphNode`, and `surface`) as IRI references. Use `imports` only for referenced UJG documents.
+Put root and standalone definitions in `nodes`, and embed locally defined components in node-valued module relationships (`entries`, `states`, `transitions`, `toEntryTransitions`, `exits`, local `subjourneys`, local `command`). Keep connection endpoints and cross-node links (`from`, `to`, `state`, `toEntry`, `fromExit`, shared `entrySelector` and child Journeys, and `graphNode`) as IRI references. Use `imports` only for referenced UJG documents.
 
 Core `extensions` are opaque payloads. Do not place interoperable Graph or Surface semantics in them.
 
@@ -193,13 +193,6 @@ Use `Surface` for a human-facing materialization of exactly one Graph `State`, `
 `Command` through `graphNode`. Do not point `graphNode` at Transition, ApplicationTransition,
 AdjacentTransition, CompositionTransition, OutgoingTransition, or InvokingTransition.
 
-Use `SurfaceInstance` for one concrete occurrence of a Surface. Each SurfaceInstance has exactly
-one `surface` and derives Graph meaning through:
-
-```text
-SurfaceInstance.surface -> Surface.graphNode
-```
-
 Use `Touchpoint.journeys` to associate a system or channel boundary with coherent Journey
 boundaries. Use `Persona.touchpoints` to associate a human perspective with Touchpoints. Neither
 relationship creates Graph edges, traversal, runtime actors, or state inheritance.
@@ -220,7 +213,7 @@ Do not let one layer silently repair another:
 3. Separate intended Graph structure from Surface materialization.
 4. Model the shallowest Journey topology that preserves the intended behavior.
 5. Keep Transition endpoints local and route outgoing navigation through JourneyEntry contracts.
-6. Add Surface and SurfaceInstance resources only for addressable materializations and occurrences.
+6. Add Surface resources only for addressable materializations.
 7. Remove invented fields and vocabulary outside this skill's base-module scope.
 
 ## Output workflow

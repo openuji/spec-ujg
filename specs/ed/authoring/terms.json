@@ -495,12 +495,6 @@
     },
     {
       "module": "modules/observability",
-      "term": "instanceKeyFeature",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/observability#instanceKeyFeature",
-      "coercion": "@id"
-    },
-    {
-      "module": "modules/observability",
       "term": "locators",
       "iri": "https://ujg.specs.openuji.org/ed/ns/observability#locators",
       "coercion": "@id",
@@ -533,12 +527,6 @@
       "module": "modules/observability",
       "term": "role",
       "iri": "https://ujg.specs.openuji.org/ed/ns/observability#role"
-    },
-    {
-      "module": "modules/observability",
-      "term": "surfaceInstanceResolver",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/observability#surfaceInstanceResolver",
-      "coercion": "@id"
     },
     {
       "module": "modules/observability",
@@ -658,12 +646,6 @@
       "container": [
         "@set"
       ]
-    },
-    {
-      "module": "surface",
-      "term": "surface",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/surface#surface",
-      "coercion": "@id"
     },
     {
       "module": "surface",

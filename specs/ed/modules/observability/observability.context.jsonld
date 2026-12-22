@@ -12,7 +12,6 @@
     "AccessibleFeature": "ujgobservability:AccessibleFeature",
     "AccessibleRelation": "ujgobservability:AccessibleRelation",
     "CustomLocator": "ujgobservability:CustomLocator",
-    "SurfaceInstanceResolver": "ujgobservability:SurfaceInstanceResolver",
     "keyboard": "ujgobservability:keyboard",
     "pointer": "ujgobservability:pointer",
     "observeSurface": {
@@ -42,17 +41,9 @@
       "@id": "ujgobservability:collection",
       "@type": "@id"
     },
-    "surfaceInstanceResolver": {
-      "@id": "ujgobservability:surfaceInstanceResolver",
-      "@type": "@id"
-    },
     "expectedMatchCount": {
       "@id": "ujgobservability:expectedMatchCount",
       "@type": "xsd:nonNegativeInteger"
-    },
-    "instanceKeyFeature": {
-      "@id": "ujgobservability:instanceKeyFeature",
-      "@type": "@id"
     },
     "role": "ujgobservability:role",
     "accessibleName": {
