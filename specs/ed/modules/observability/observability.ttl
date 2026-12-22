@@ -42,9 +42,6 @@ ujgobservability:AccessibleRelation a owl:Class ;
 ujgobservability:CustomLocator a owl:Class ;
   rdfs:subClassOf ujg:Node .
 
-ujgobservability:SurfaceInstanceResolver a owl:Class ;
-  rdfs:subClassOf ujg:Node .
-
 ### Standard individuals
 
 ujgobservability:keyboard a owl:NamedIndividual, ujgobservability:InputModality ;
@@ -93,17 +90,9 @@ ujgobservability:collection a owl:ObjectProperty ;
   rdfs:domain ujgobservability:ObservableCondition ;
   rdfs:range ujggraph:StateCollection .
 
-ujgobservability:surfaceInstanceResolver a owl:ObjectProperty ;
-  rdfs:domain ujgobservability:ObservationBinding ;
-  rdfs:range ujgobservability:SurfaceInstanceResolver .
-
 ujgobservability:expectedMatchCount a owl:DatatypeProperty ;
   rdfs:domain ujgobservability:ObservationBinding ;
   rdfs:range xsd:nonNegativeInteger .
-
-ujgobservability:instanceKeyFeature a owl:ObjectProperty ;
-  rdfs:domain ujgobservability:SurfaceInstanceResolver ;
-  rdfs:range ujgobservability:AccessibleFeature .
 
 ujgobservability:role a owl:DatatypeProperty ;
   rdfs:domain ujgobservability:AccessibleLocator ;

@@ -8,8 +8,6 @@ other observation adapters without changing Graph traversal.
 Observability depends on [[UJG Surface]], [[UJG Localization]], and [[UJG Conditions]]. A binding
 points to a `Surface`; an ObservableCondition extends `Condition` and references a StateCollection.
 Both can use localized message bundles when accessible names or descriptions are part of recognition.
-When a binding has a `SurfaceInstanceResolver`, the resolver identifies the
-accessibility-exposed feature used to derive a concrete instance key.
 
 The Conditions and Scenario modules do not depend on Observability. A Scenario Step can reference an
 ObservableCondition through its `conditions` relationship to `Condition`. Validation of a document
@@ -38,11 +36,8 @@ other modality identifiers remain producer-defined.
 - <dfn>AccessibleRelation</dfn>: A relationship between accessible objects used by an accessible
   locator.
 - <dfn>CustomLocator</dfn>: An opaque extension-backed locator for adapter-specific matching.
-- <dfn>SurfaceInstanceResolver</dfn>: A reusable resolver that identifies how an adapter derives a
-  concrete `SurfaceInstance` key for repeated occurrences of the same stable `Surface`.
 - <dfn>Collector</dfn>: A runtime observation component that evaluates `ObservationBinding` nodes
-  against an observed environment and resolves or creates the applicable `SurfaceInstance`
-  without changing Graph, Surface, or Observability definitions.
+  against an observed environment without changing Graph, Surface, or Observability definitions.
 - <dfn>Synthetic Runner</dfn>: A collector that drives or inspects a journey through automated
   execution, such as a Playwright-based browser test. A synthetic runner may activate accessible
   objects and match locators, but its automation commands are not modeled as Graph traversal
@@ -123,7 +118,7 @@ Example node:
 ## AccessibleFeature {data-cop-concept="accessible-feature"}
 
 An [=AccessibleFeature=] describes an accessibility state or property used by an
-[=AccessibleLocator=] or [=SurfaceInstanceResolver=].
+[=AccessibleLocator=].
 
 ```mermaid
 classDiagram
@@ -213,27 +208,6 @@ Example node:
 ./examples/example-07.yamlld
 ```
 
-## SurfaceInstanceResolver {data-cop-concept="surface-instance-resolver"}
-
-A [=SurfaceInstanceResolver=] declares which accessible feature supplies the instance key for
-repeated concrete occurrences of the same stable [=Surface=].
-
-```mermaid
-classDiagram
-  class AccessibleFeature
-  class SurfaceInstanceResolver {
-    id
-    instanceKeyFeature
-  }
-  SurfaceInstanceResolver --> AccessibleFeature : instanceKeyFeature
-```
-
-Example node:
-
-```ujg-example
-./examples/example-06.yamlld
-```
-
 ## ObservationBinding {data-cop-concept="observation-binding"}
 
 An [=ObservationBinding=] binds one [=Surface=] to one [=ObservationEvent=] and one or more locator
@@ -245,20 +219,17 @@ classDiagram
   class ObservationEvent
   class AccessibleLocator
   class CustomLocator
-  class SurfaceInstanceResolver
   class ObservationBinding {
     id
     observeSurface
     observationEvent
     locators
-    surfaceInstanceResolver
     expectedMatchCount
   }
   ObservationBinding --> Surface : observeSurface
   ObservationBinding --> ObservationEvent : observationEvent
   ObservationBinding --> AccessibleLocator : locators
   ObservationBinding --> CustomLocator : locators
-  ObservationBinding --> SurfaceInstanceResolver : surfaceInstanceResolver
 ```
 
 Example node:
@@ -283,8 +254,6 @@ An `ObservationBinding` also identifies:
 
 - `observationEvent`: the semantic event being observed.
 - `locators`: one or more locator nodes that define how the surface evidence is recognized.
-- `surfaceInstanceResolver`: an optional resolver for deriving a concrete `SurfaceInstance` when
-  the same stable surface is repeated.
 - `expectedMatchCount`: an optional exact cardinality for the full conjunctive locator match.
 
 `locators` inside one binding are conjunctive: all referenced locators must match. Alternative
@@ -298,14 +267,14 @@ find no matching objects. `expectedMatchCount: 1` means exactly one matching obj
 `expectedMatchCount` is omitted, the binding preserves the existing positive recognition semantics
 without exact cardinality.
 
-One `ObservationBinding` can describe behavior for many repeated `SurfaceInstance` occurrences of
-the same `Surface`. `SurfaceInstanceResolver` does not reference concrete `SurfaceInstance` nodes and
-MUST NOT require one binding per repeated occurrence.
+A locator can recognize more than one concrete object associated with the same `Surface`, such as
+every row of a list. One `ObservationBinding` therefore describes a repeated `Surface` without a
+binding per occurrence. Locators recognize and address objects in the current recognition scope;
+they do not give those objects a persistent identity.
 
 Input-modality profile references belong to the referenced `ObservationEvent`, not to
 `ObservationBinding`. A binding that references an event with `requiredInputModalityProfiles`
-uses those event-level profile references without changing its own surface, locator, or instance
-resolver contract.
+uses those event-level profile references without changing its own surface or locator contract.
 
 Observability does not define `graphNode`, `surface`, or touchpoint
 boundary assignment such as `journeys`. Those are Surface terms.
@@ -322,6 +291,10 @@ localized `MessageMeta` nodes for the computed accessible-object name and descri
 environments, producers and consumers SHOULD compute accessible-object names and descriptions
 according to [[ACCNAME-1.2]], then match the computed value against a locale-appropriate `Message`
 for the referenced message meta.
+
+Recognition and concrete targeting both use `AccessibleLocator` and `CustomLocator`, and `locators`
+accepts either kind. A locator match does not imply a persistent instance identity for the matched
+object.
 
 Observability does not define standard raw string fallback properties for accessible names or
 descriptions. Private adapter hints MAY appear in Core `extensions`, but such hints are not
@@ -468,9 +441,9 @@ the SHACL shape.
 7. **Standard and owner-defined modality IRIs:** Event identifiers remain producer-defined.
    Observability reserves `ujgobservability:keyboard` and `ujgobservability:pointer` as standard
    `InputModality` identifiers; producers define other concrete modality identifiers.
-8. **Instance resolver:** `SurfaceInstanceResolver.instanceKeyFeature` MUST identify one
-   `AccessibleFeature` that supplies the instance key source. A resolver MUST NOT reference concrete
-   `SurfaceInstance` nodes.
+8. **Repeated occurrences:** One `ObservationBinding` MAY recognize several concrete objects
+   associated with its `Surface`. A locator match MUST NOT be treated as persistent instance
+   identity.
 9. **Accessible-object semantics:** `AccessibleLocator` identifies an accessible object, not an
    implementation node or selector expression.
 10. **Localized name and description matching:** `accessibleName` and
@@ -527,9 +500,10 @@ identifiers.
 ./examples/example-02.yamlld
 ```
 
-### Surface Instance Resolution Example
+### Repeated Surface Example
 
-This example shows a binding and the concrete SurfaceInstance identified by its resolver.
+This example shows one binding for a Surface that appears once per pending share. Its locator
+recognizes every matching row in the list. Nothing in the binding names or numbers the rows.
 
 ```ujg-example
 ./examples/example-01.yamlld

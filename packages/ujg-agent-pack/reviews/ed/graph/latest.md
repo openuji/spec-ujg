@@ -13,7 +13,7 @@ Spec URL: https://ujg.specs.openuji.org/ed/graph
 ## Review Inputs
 
 - Source hash: sha256:94570b79a6492c73405a6b54d86401cb8b9c75c7cab4392782602f9b267e4aee
-- Spec hash: sha256:74bde19d9363831730087676d02c4619f6da4f12083bfbf653b7be87f922639a
+- Spec hash: sha256:4d7eec1de7fe6c55158ab0468534a0024f17c49da50f6f4907d8a46419ff49d9
 
 ## Source Headings Likely Affected
 

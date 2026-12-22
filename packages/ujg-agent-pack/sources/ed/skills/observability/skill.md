@@ -21,7 +21,6 @@ Use Observability for:
 - `ObservationEvent` contracts such as presence or activation.
 - `InputModality` and `InputModalityProfile` requirements declared by `ObservationEvent` nodes.
 - `AccessibleLocator`, `AccessibleFeature`, and `AccessibleRelation` definitions.
-- `SurfaceInstanceResolver` rules that identify repeated surface instances from accessible features.
 - `CustomLocator` escape hatches with Core `extensions`.
 
 Do not use Observability for Graph traversal, event ordering, raw analytics payloads, test scripts, selector-only automation, authorization, server truth, queue state, or protocol state.
@@ -66,7 +65,6 @@ AccessibleLocator
 AccessibleFeature
 AccessibleRelation
 CustomLocator
-SurfaceInstanceResolver
 ```
 
 Use only these Observability properties:
@@ -78,9 +76,7 @@ requiredInputModalityProfiles
 inputModalities
 locators
 collection
-surfaceInstanceResolver
 expectedMatchCount
-instanceKeyFeature
 role
 accessibleName
 accessibleDescription
@@ -165,15 +161,13 @@ All locators in one condition are conjunctive and do not express alternative rec
 
 Declaring an ObservableCondition does not establish runtime satisfaction, create Graph edges, navigate to a member, or alter movement or lifecycle semantics. Use it for experience-relevant distinctions such as Rename versus Delete, not fixture-specific selection.
 
-## Surface instance resolution
+## Repeated surfaces
 
-Use `SurfaceInstanceResolver` when the same stable `Surface` can appear in repeated concrete occurrences and an adapter needs a stable instance key.
+When the same stable `Surface` appears in repeated concrete occurrences, such as list rows, use one `ObservationBinding` whose locators can match each occurrence. Do not add a binding per occurrence.
 
-`SurfaceInstanceResolver.instanceKeyFeature` must point to one `AccessibleFeature` that supplies the instance key source.
+A locator match does not imply a persistent instance identity. Do not add instance keys or `SurfaceInstance` references to a binding.
 
-A resolver must not point to concrete `SurfaceInstance` nodes and must not require one binding per repeated occurrence.
-
-For a member State of a Graph `StateCollection`, use a resolver key that distinguishes members, so each member gets its own SurfaceInstance and keeps it while it exists.
+To distinguish members of a Graph `StateCollection`, use `ObservableCondition` locators.
 
 ## Custom locators
 
@@ -210,7 +204,7 @@ profile references on the referenced `ObservationEvent`.
 * Are alternative locator strategies separate bindings rather than one disjunctive binding?
 * Do accessible names and descriptions point to `MessageMeta` nodes?
 * Are role, feature, and relation names accessibility-model oriented?
-* Does each `SurfaceInstanceResolver` point to one `AccessibleFeature`, not a `SurfaceInstance`?
+* Does a repeated Surface use one binding with locators, with no per-occurrence bindings?
 * Do invocation affordance bindings observe Surfaces attached to Commands?
 * Did Observability avoid changing Graph traversal or Surface identity?
 

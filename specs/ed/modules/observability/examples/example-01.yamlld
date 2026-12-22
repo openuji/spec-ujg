@@ -3,7 +3,7 @@
   - https://ujg.specs.openuji.org/ed/ns/surface.context.jsonld
   - https://ujg.specs.openuji.org/ed/ns/l10n.context.jsonld
   - https://ujg.specs.openuji.org/ed/ns/observability.context.jsonld
-id: https://example.com/ujg/observability/runtime-correlation.jsonld
+id: https://example.com/ujg/observability/repeated-surface.jsonld
 type: UJGDocument
 nodes:
   - type: State
@@ -12,9 +12,6 @@ nodes:
   - type: Surface
     id: urn:surface:bob-pending-share
     graphNode: urn:state:bob-pending-federated-share
-  - type: SurfaceInstance
-    id: urn:surface-instance:bob-pending-share:shared-folder-42
-    surface: urn:surface:bob-pending-share
   - type: ObservationEvent
     id: urn:observation-event:presence
     label: Presence
@@ -22,27 +19,23 @@ nodes:
     id: urn:locale:en
     localeCode: en
   - type: MessageMeta
-    id: urn:message-meta:files
+    id: urn:message-meta:pending-shares
     defaultLocale: urn:locale:en
   - type: Message
-    id: urn:message:files:en
-    messageMeta: urn:message-meta:files
+    id: urn:message:pending-shares:en
+    messageMeta: urn:message-meta:pending-shares
     locale: urn:locale:en
-    messageValue: Files
-  - type: AccessibleFeature
-    id: urn:feature:shared-folder-42
-    accessibleFeatureName: file-id
-    accessibleFeatureValue: shared-folder-42
-  - type: SurfaceInstanceResolver
-    id: urn:resolver:bob-pending-share-file-id
-    instanceKeyFeature: urn:feature:shared-folder-42
+    messageValue: Pending shares
   - type: ObservationBinding
     id: urn:binding:bob-pending-share-present
     observeSurface: urn:surface:bob-pending-share
     observationEvent: urn:observation-event:presence
-    surfaceInstanceResolver: urn:resolver:bob-pending-share-file-id
     locators:
       - type: AccessibleLocator
-        id: urn:locator:files-heading
-        role: heading
-        accessibleName: urn:message-meta:files
+        id: urn:locator:pending-share-row
+        role: row
+        contextLocators:
+          - type: AccessibleLocator
+            id: urn:locator:pending-shares-list
+            role: grid
+            accessibleName: urn:message-meta:pending-shares

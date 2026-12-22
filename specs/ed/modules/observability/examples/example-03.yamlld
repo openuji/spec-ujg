@@ -15,11 +15,6 @@ nodes:
   - type: ObservationEvent
     id: urn:observation-event:presence
     label: Presence
-  - type: AccessibleFeature
-    id: urn:feature:file-id
-    label: File identifier
-    accessibleFeatureName: file-id
-    accessibleFeatureValue: "*"
   - type: Locale
     id: urn:locale:en
     localeCode: en
@@ -39,16 +34,11 @@ nodes:
     messageMeta: urn:message-meta:shared-with-you
     locale: urn:locale:en
     messageValue: Shared with you
-  - type: SurfaceInstanceResolver
-    id: urn:resolver:bob-pending-share-file-id
-    label: Pending share file identifier resolver
-    instanceKeyFeature: urn:feature:file-id
   - type: ObservationBinding
     id: urn:binding:bob-pending-share-present
     label: Bob sees pending federated share
     observeSurface: urn:surface:bob-pending-share
     observationEvent: urn:observation-event:presence
-    surfaceInstanceResolver: urn:resolver:bob-pending-share-file-id
     locators:
       - type: AccessibleLocator
         id: urn:locator:files-heading
