@@ -17,7 +17,7 @@ Observability defines recognition contracts for `Surface` nodes and member predi
 Use Observability for:
 
 - `ObservationBinding` nodes that bind recognition evidence to one `Surface`.
-- `ObservableCondition` nodes that distinguish experience-relevant members of a Graph `StateCollection`.
+- `ObservableCondition` nodes that express predicates over members of a Graph `StateCollection`, without identifying a member.
 - `ObservationEvent` contracts such as presence or activation.
 - `InputModality` and `InputModalityProfile` requirements declared by `ObservationEvent` nodes.
 - `AccessibleLocator`, `AccessibleFeature`, and `AccessibleRelation` definitions.
@@ -98,7 +98,6 @@ xpath
 playwrightLocator
 testId
 runtimeEventRef
-surfaceInstance
 observedAt
 collectorRef
 assertion
@@ -159,15 +158,15 @@ If no current member is identified, or required observation information or locat
 
 All locators in one condition are conjunctive and do not express alternative recognition strategies. Separate conditions on one Scenario Step accumulate rather than express alternatives. Define adapter-specific fallbacks inside a single `CustomLocator` that is the condition's only locator; a `CustomLocator` added beside another locator must also match. A Step's subject alone does not identify a collection member; inherited Step conditions and transition guards have unspecified satisfaction where no current member of the referenced collection is identified.
 
-Declaring an ObservableCondition does not establish runtime satisfaction, create Graph edges, navigate to a member, or alter movement or lifecycle semantics. Use it for experience-relevant distinctions such as Rename versus Delete, not fixture-specific selection.
+Declaring an ObservableCondition does not establish runtime satisfaction, create Graph edges, navigate to a member, or alter movement or lifecycle semantics. Use it to express predicates over what a member offers, such as Rename versus Delete, not fixture-specific selection.
 
 ## Repeated surfaces
 
 When the same stable `Surface` appears in repeated concrete occurrences, such as list rows, use one `ObservationBinding` whose locators can match each occurrence. Do not add a binding per occurrence.
 
-A locator match does not imply a persistent instance identity. Do not add instance keys or `SurfaceInstance` references to a binding.
+A locator match does not imply a persistent instance identity.
 
-To distinguish members of a Graph `StateCollection`, use `ObservableCondition` locators.
+An `ObservableCondition` is a predicate over a collection member, not its identity. Several members may satisfy it. Do not use it to select or identify one member.
 
 ## Custom locators
 
@@ -202,6 +201,7 @@ profile references on the referenced `ObservationEvent`.
 * Did I use producer-defined concrete event IRIs, standard `ujgobservability:keyboard` / `ujgobservability:pointer` modality IRIs where applicable, and producer-defined modality IRIs only for additional modalities?
 * If a binding asserts absence, did it keep `locators` and use `expectedMatchCount: 0`?
 * Are alternative locator strategies separate bindings rather than one disjunctive binding?
+* Does the `ObservableCondition` avoid identifying or uniquely selecting a member?
 * Do accessible names and descriptions point to `MessageMeta` nodes?
 * Are role, feature, and relation names accessibility-model oriented?
 * Does a repeated Surface use one binding with locators, with no per-occurrence bindings?

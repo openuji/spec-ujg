@@ -15,9 +15,6 @@
 ujgsurface:Surface a owl:Class ;
   rdfs:subClassOf ujg:Node .
 
-ujgsurface:SurfaceInstance a owl:Class ;
-  rdfs:subClassOf ujg:Node .
-
 ujgsurface:Touchpoint a owl:Class ;
   rdfs:subClassOf ujg:Node .
 
@@ -38,10 +35,6 @@ ujgsurface:graphNode a owl:ObjectProperty ;
       ujggraph:Command
     )
   ] .
-
-ujgsurface:surface a owl:ObjectProperty ;
-  rdfs:domain ujgsurface:SurfaceInstance ;
-  rdfs:range ujgsurface:Surface .
 
 ujgsurface:touchpoints a owl:ObjectProperty ;
   rdfs:domain ujgsurface:Persona ;

@@ -286,10 +286,9 @@ The normative Design System JSON-LD context is defined below and is published at
 `https://ujg.specs.openuji.org/ed/ns/design-system.context.jsonld`. It provides compact JSON-LD term
 mappings and coercions for Design System-specific properties and classes.
 
-Surface uses `graphNode` for Graph attachment and `surface` on `SurfaceInstance`.
-Design System uses the distinct canonical term `materializedSurface` on `SurfaceMaterialization`.
-These terms have separate RDF properties and require no type-scoped override. All published module
-contexts can therefore compose without an ambiguous `surface` property mapping.
+Surface uses `graphNode` for Graph attachment. Design System uses `materializedSurface` on
+`SurfaceMaterialization` to reference a Surface. These terms have separate RDF properties and require
+no type-scoped override.
 
 :::include ./design-system.context.jsonld :::
 

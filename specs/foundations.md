@@ -761,7 +761,7 @@ flowchart TD
   ujgGraph --> surface --> realization
 ```
 
-A UJG [`Surface`](/ed/surface#dfn-surface) gives stable, addressable, design-system-agnostic materialized identity to a supported Graph node. A [`SurfaceInstance`](/ed/surface#dfn-surfaceinstance) represents one concrete runtime-visible occurrence of that Surface. Surface annotations do not themselves select rendering behavior.
+A UJG [`Surface`](/ed/surface#dfn-surface) gives stable, addressable, design-system-agnostic materialized identity to a supported Graph node. Surface annotations do not themselves select rendering behavior.
 
 ### 2003 — Domain-Driven Design: domain meaning as the center of software
 
@@ -850,7 +850,7 @@ flowchart TD
 
 [Graph](/ed/graph) represents intended interaction topology.
 
-[Surface](/ed/surface) gives supported Graph nodes stable human-facing materialization and distinguishes a stable `Surface` from a concrete runtime-visible `SurfaceInstance`.
+[Surface](/ed/surface) gives supported Graph nodes stable human-facing materialization.
 
 [Graph](/ed/graph) includes explicit concepts such as:
 

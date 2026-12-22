@@ -34,6 +34,14 @@ nodes:
     messageMeta: urn:message-meta:shared-with-you
     locale: urn:locale:en
     messageValue: Shared with you
+  - type: MessageMeta
+    id: urn:message-meta:accept-share
+    defaultLocale: urn:locale:en
+  - type: Message
+    id: urn:message:accept-share:en
+    messageMeta: urn:message-meta:accept-share
+    locale: urn:locale:en
+    messageValue: Accept share
   - type: ObservationBinding
     id: urn:binding:bob-pending-share-present
     label: Bob sees pending federated share
@@ -56,3 +64,8 @@ nodes:
             label: Selected true
             accessibleFeatureName: selected
             accessibleFeatureValue: "true"
+      - type: AccessibleLocator
+        id: urn:locator:accept-share-button
+        label: Accept share button
+        role: button
+        accessibleName: urn:message-meta:accept-share

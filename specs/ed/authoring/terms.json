@@ -649,12 +649,6 @@
     },
     {
       "module": "surface",
-      "term": "surface",
-      "iri": "https://ujg.specs.openuji.org/ed/ns/surface#surface",
-      "coercion": "@id"
-    },
-    {
-      "module": "surface",
       "term": "touchpoints",
       "iri": "https://ujg.specs.openuji.org/ed/ns/surface#touchpoints",
       "coercion": "@id",

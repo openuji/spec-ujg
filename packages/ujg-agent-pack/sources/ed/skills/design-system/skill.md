@@ -42,7 +42,6 @@ Responsibilities:
 - Surface identifies stable visible materialization boundaries.
 - Design System materializes Surfaces using reusable presentation artifacts.
 - Localization owns localized copy metadata.
-- Surface identifies concrete occurrences through SurfaceInstance; Observability defines recognition contracts.
 Design System MUST NOT define or alter graph topology, command resolution, state activation, transition validity, condition evaluation, effect execution, localization semantics, entry/exit semantics, composite containment, runtime occurrence identity, runtime lifecycle, or domain-data iteration.
 If correct Design System modeling appears to require any of these, report an upstream/module-boundary problem instead of encoding it in Design System.
 
@@ -71,7 +70,7 @@ slots
 slot
 targetSurface
 ```
-Do not invent or restore stale Design System terms such as `SurfaceRealization`, `componentRefs`, `templateRefs`, `surfaceRealizationRefs`, `surfaceMaterializationRefs`, `themeRef`, `variant`, `props`, `route`, `url`, `intent`, repeat/collection terms, or instance-key terms.
+Do not invent or restore stale Design System terms such as `SurfaceRealization`, `componentRefs`, `templateRefs`, `surfaceRealizationRefs`, `surfaceMaterializationRefs`, `themeRef`, `variant`, `props`, `route`, `url`, `intent`, or repeat/collection terms.
 `Command` / `command` belong to Graph. `ujgl10n:copy` / `ujgl10n:MessageMeta` belong to Localization.
 Use Core `extensions` only when the user explicitly requests private, non-interoperable implementation metadata.
 Compose only contexts whose terms are actually used. If Localization terms already occur, preserve and use the existing Localization context and resources; do not duplicate them.
@@ -230,7 +229,7 @@ Apply this to repeated, nested, item-scoped, row-scoped, card-scoped, message-sc
 
 ## Multiple State occurrences
 Concrete occurrence multiplicity is Graph semantics.
-Design System MUST NOT restate it using collection, repetition, cardinality, data-source, or instance-key vocabulary.
+Design System MUST NOT restate it using collection, repetition, cardinality, or data-source vocabulary.
 If a State has stable visible occurrences:
 
 ```text

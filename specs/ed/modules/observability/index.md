@@ -1,7 +1,7 @@
 ## Overview
 
 This second-level optional module defines recognition contracts for [=Surface=] nodes and predicates
-that distinguish concrete members of a Graph [=StateCollection=]. It lets producers declare how
+over concrete members of a Graph [=StateCollection=]. It lets producers declare how
 visible objects can be recognized by synthetic checks, browser collectors, native collectors, or
 other observation adapters without changing Graph traversal.
 
@@ -22,7 +22,8 @@ other modality identifiers remain producer-defined.
 
 - <dfn>ObservationBinding</dfn>: An addressable recognition contract for one `Surface`.
 - <dfn>ObservableCondition</dfn>: A Condition that describes a predicate over a concrete member of a
-  referenced StateCollection using locators.
+  referenced StateCollection using locators. It does not identify the member, and several members
+  can satisfy it.
 - <dfn>ObservationEvent</dfn>: An addressable, owner-defined semantic event contract.
 - <dfn>InputModality</dfn>: An addressable input modality. `ujgobservability:keyboard` and
   `ujgobservability:pointer` are standard modalities; other concrete modality identifiers are
@@ -360,9 +361,10 @@ intended experience at a qualifying member. Scenario's effective-condition and i
 apply. The condition declaration does not establish runtime satisfaction, create a Graph edge,
 navigate to a member, or alter Graph movement and lifecycle semantics.
 
-ObservableCondition describes experience-relevant distinctions between collection members, such as
-Rename and Delete options. Selecting a particular seeded file for a test is consumer configuration,
-not Scenario or Observability vocabulary.
+ObservableCondition expresses a predicate over a collection member, such as a member offering Rename
+and Delete options. It does not identify the member, and several members can satisfy the same
+condition. Selecting a particular seeded file for a test is consumer configuration, not Scenario or
+Observability vocabulary.
 
 ```mermaid
 classDiagram
@@ -468,7 +470,8 @@ the SHACL shape.
     observation information or locator support is missing, a consumer MUST NOT infer satisfaction
     or non-satisfaction from that absence alone. An evaluated locator's conclusive mismatch MAY
     establish non-satisfaction.
-16. **No implicit selection:** Multiple members MAY satisfy one ObservableCondition. Its declaration
+16. **No implicit selection:** An ObservableCondition is a predicate over a member, not an identity
+    for it. Multiple members MAY satisfy one ObservableCondition. Its declaration
     MUST NOT select a unique member, establish runtime satisfaction, create Graph edges, or alter
     Graph movement and lifecycle semantics.
 
@@ -477,8 +480,9 @@ the SHACL shape.
 ### Member-specific Scenario Experiences
 
 The Rename and Delete Steps refer to the same CompositeState and StateCollection member definition.
-Their ObservableConditions distinguish the intended members by accessible names. The example does
-not assert that either condition is satisfied at runtime.
+Their ObservableConditions express predicates over the members by accessible name. The example does
+not assert that either condition is satisfied at runtime, and several members could satisfy either
+one.
 
 ```ujg-example
 ./examples/example-14.yamlld

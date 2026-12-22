@@ -9,7 +9,7 @@ const expected = {
   core: 'imports nodes members extensions',
   graph:
     'label tags defaultEntry entries state states transitions exits from to fromExit toEntry command subjourneys toEntryTransitions memberState emptyState memberTransitions entrySelector candidateJourneys',
-  surface: 'graphNode surface touchpoints journeys channel',
+  surface: 'graphNode touchpoints journeys channel',
   'modules/artifact': 'name sourceTouchpoint targetTouchpoints',
   'modules/condition': 'condition conditionTransitions',
   'modules/data-contract': 'dataSchemaSource dataSurface dataSchema',
@@ -155,7 +155,7 @@ test('the two Surface relationships and the two value properties remain unambigu
     .filter((c) => !Array.isArray(c));
   const data = {
     id: 'urn:subject',
-    surface: 'urn:instance-surface',
+    graphNode: 'urn:graph-node',
     materializedSurface: 'urn:materialized-surface',
     bindingValue: 'binding',
     messageValue: 'message',
