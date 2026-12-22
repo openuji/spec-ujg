@@ -6,7 +6,8 @@ A [=Scenario=] represents a sequence of [=Step|Steps=]. A [=Step=] identifies an
 [=CompositeState=] or another Scenario.
 
 The module depends on [[UJG Graph]] for Step subjects and [[UJG Conditions]] for optional Step
-conditions. Graph defines traversal.
+conditions. A Step condition can be a plain Condition or a more specific kind of Condition defined by
+another module, such as an ObservableCondition from [[UJG Observability]]. Graph defines traversal.
 Documents using this module compose the Core and Graph contexts with
 `https://ujg.specs.openuji.org/ed/ns/scenario.context.jsonld`.
 The [[UJG Conditions]] context at `https://ujg.specs.openuji.org/ed/ns/condition.context.jsonld`
@@ -114,6 +115,19 @@ accumulate without overriding each other. Reusing the same Scenario in another S
 the conditions of those distinct occurrences. Conditions do not propagate through `previous` links
 or serialized node order.
 
+A Step's `conditions` references a `Condition`, so it accepts a plain Condition as well as any more
+specific kind of Condition that another module defines. A plain Condition names a circumstance, such
+as `#valid-credentials` in the login example below. An ObservableCondition from
+[[UJG Observability]] instead lists locators that recognize what the experience offers or shows, such
+as a menu with Rename and Delete options. Both are referenced the same way and both accumulate in a
+Step's effective conditions.
+
+Scenario does not depend on Observability. A document that uses an ObservableCondition also composes
+the Observability context, and Observability supplies the relationship that makes it a Condition. An
+ObservableCondition describes an experience rather than a movement, so only Steps reference it; it is
+not used as the `condition` of a Graph transition. [[UJG Observability]] shows a Scenario whose Steps
+reference ObservableConditions.
+
 The Scenario module remains independent of condition evaluation, domain-state representation and
 execution mechanisms. Consumers obtain intended circumstances from the Scenario's Steps; application
 configuration and execution environments remain responsible for establishing those circumstances.
@@ -125,7 +139,7 @@ configuration and execution environments remain responsible for establishing tho
 | `scenario` | Step | Scenario | 1 |
 | `subject` | Step | CompositeState or Scenario | 1 |
 | `previous` | Step | Step | 0..1 |
-| `conditions` | Step | Condition | 0..* |
+| `conditions` | Step | Condition, including more specific kinds such as ObservableCondition | 0..* |
 
 Consumers that do not implement this module **MAY** ignore Scenario semantics while preserving its
 RDF data.

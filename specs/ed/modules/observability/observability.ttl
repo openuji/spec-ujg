@@ -1,7 +1,6 @@
 @prefix ujg: <https://ujg.specs.openuji.org/ed/ns/core#> .
 @prefix ujgsurface: <https://ujg.specs.openuji.org/ed/ns/surface#> .
 @prefix ujgl10n: <https://ujg.specs.openuji.org/ed/ns/l10n#> .
-@prefix ujggraph: <https://ujg.specs.openuji.org/ed/ns/graph#> .
 @prefix ujgcond: <https://ujg.specs.openuji.org/ed/ns/condition#> .
 @prefix ujgobservability: <https://ujg.specs.openuji.org/ed/ns/observability#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
@@ -86,10 +85,6 @@ ujgobservability:locators a owl:ObjectProperty ;
     )
   ] .
 
-ujgobservability:collection a owl:ObjectProperty ;
-  rdfs:domain ujgobservability:ObservableCondition ;
-  rdfs:range ujggraph:StateCollection .
-
 ujgobservability:expectedMatchCount a owl:DatatypeProperty ;
   rdfs:domain ujgobservability:ObservationBinding ;
   rdfs:range xsd:nonNegativeInteger .
@@ -115,8 +110,20 @@ ujgobservability:accessibleRelations a owl:ObjectProperty ;
   rdfs:range ujgobservability:AccessibleRelation .
 
 ujgobservability:contextLocators a owl:ObjectProperty ;
-  rdfs:domain ujgobservability:AccessibleLocator ;
-  rdfs:range ujgobservability:AccessibleLocator .
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf (
+      ujgobservability:AccessibleLocator
+      ujgobservability:CustomLocator
+    )
+  ] ;
+  rdfs:range [
+    a owl:Class ;
+    owl:unionOf (
+      ujgobservability:AccessibleLocator
+      ujgobservability:CustomLocator
+    )
+  ] .
 
 ujgobservability:accessibleFeatureName a owl:DatatypeProperty ;
   rdfs:domain ujgobservability:AccessibleFeature ;

@@ -31,14 +31,6 @@ nodes:
                 type: State
                 label: Available action
     defaultEntry: "#OptionsEntry"
-  - id: "#OptionsCollection"
-    type: StateCollection
-    memberState: "#FileExperience"
-    memberTransitions:
-      - id: "#NextOption"
-        type: AdjacentTransition
-        from: "#FileExperience"
-        to: "#FileExperience"
   - id: "#English"
     type: Locale
     localeCode: en
@@ -68,12 +60,10 @@ nodes:
     accessibleName: "#DeleteName"
   - id: "#RenameCondition"
     type: ObservableCondition
-    collection: "#OptionsCollection"
     locators:
       - "#RenameLocator"
   - id: "#DeleteCondition"
     type: ObservableCondition
-    collection: "#OptionsCollection"
     locators:
       - "#DeleteLocator"
   - id: "#RenameManagement"

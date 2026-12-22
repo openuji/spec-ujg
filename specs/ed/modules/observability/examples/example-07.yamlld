@@ -3,3 +3,5 @@ id: urn:ujg:locator:checkout-submit-test-id
 extensions:
   com.acme.locator:
     testId: submit-order
+contextLocators:
+  - urn:ujg:locator:checkout-form

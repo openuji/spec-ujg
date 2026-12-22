@@ -37,10 +37,6 @@
       "@type": "@id",
       "@container": "@set"
     },
-    "collection": {
-      "@id": "ujgobservability:collection",
-      "@type": "@id"
-    },
     "expectedMatchCount": {
       "@id": "ujgobservability:expectedMatchCount",
       "@type": "xsd:nonNegativeInteger"

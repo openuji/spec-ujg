@@ -55,25 +55,45 @@ const nested = () =>
     { '@context': graphContext }
   );
 
-test('ObservableCondition validates collection and locator references as a Step condition', async () => {
+test('ObservableCondition validates locator references and cannot guard a transition', async () => {
   const example = parseYaml(
     await readFile(join(ED_ROOT, 'modules/observability/examples/example-14.yamlld'), 'utf8')
   );
   const find = (input, id) => input.nodes.find((entry) => entry.id === id);
-  const withCustomLocator = structuredClone(example);
-  withCustomLocator.nodes.push({
+  const adapterLocator = {
     id: '#AdapterLocator',
     type: 'CustomLocator',
     extensions: { 'com.example': { marker: 'rename-option' } },
-  });
+  };
+  const withCustomLocator = structuredClone(example);
+  withCustomLocator.nodes.push(adapterLocator);
   find(withCustomLocator, '#RenameCondition').locators.push('#AdapterLocator');
 
-  const missingCollection = structuredClone(example);
-  delete find(missingCollection, '#RenameCondition').collection;
-  const unresolvedCollection = structuredClone(example);
-  find(unresolvedCollection, '#RenameCondition').collection = '#UnknownCollection';
-  const wrongCollectionType = structuredClone(example);
-  find(wrongCollectionType, '#RenameCondition').collection = '#FileExperience';
+  const customWithContext = structuredClone(example);
+  customWithContext.nodes.push({ ...adapterLocator, contextLocators: ['#RenameLocator'] });
+  find(customWithContext, '#RenameCondition').locators.push('#AdapterLocator');
+  const accessibleWithCustomContext = structuredClone(example);
+  accessibleWithCustomContext.nodes.push(adapterLocator);
+  find(accessibleWithCustomContext, '#RenameLocator').contextLocators = ['#AdapterLocator'];
+  const accessibleWithBadContext = structuredClone(example);
+  find(accessibleWithBadContext, '#RenameLocator').contextLocators = ['#FileExperience'];
+  const customWithBadContext = structuredClone(example);
+  customWithBadContext.nodes.push({ ...adapterLocator, contextLocators: ['#FileExperience'] });
+  find(customWithBadContext, '#RenameCondition').locators.push('#AdapterLocator');
+
+  const guarded = (condition) => {
+    const input = structuredClone(example);
+    const journey = find(input, '#OptionsJourney');
+    journey.states.push({ id: '#Other', type: 'State', label: 'Other' });
+    journey.transitions = [
+      { id: '#Guarded', type: 'Transition', from: '#FileExperience', to: '#Other', condition },
+    ];
+    input.nodes.push({ id: '#PlainCondition', type: 'Condition' });
+    return input;
+  };
+  const plainGuard = guarded('#PlainCondition');
+  const observableGuard = guarded('#RenameCondition');
+
   const wrongLocatorType = structuredClone(example);
   find(wrongLocatorType, '#RenameLocator').type = 'Condition';
   const missingLocators = structuredClone(example);
@@ -82,11 +102,14 @@ test('ObservableCondition validates collection and locator references as a Step 
   const inputs = [
     example,
     withCustomLocator,
-    missingCollection,
-    unresolvedCollection,
-    wrongCollectionType,
+    customWithContext,
+    accessibleWithCustomContext,
+    accessibleWithBadContext,
+    customWithBadContext,
     wrongLocatorType,
     missingLocators,
+    plainGuard,
+    observableGuard,
   ];
   const closures = await Promise.all(
     inputs.map((input) =>
@@ -96,13 +119,14 @@ test('ObservableCondition validates collection and locator references as a Step 
   const outcomes = await validateShapesBatch(closures);
   assert.deepEqual(
     outcomes.map((result) => result.conforms),
-    [true, true, false, false, false, false, false],
+    [true, true, true, true, false, false, false, false, true, false],
     outcomes.map((result) => result.report).join('\n')
   );
-  for (const index of [2, 3, 4])
-    assert.ok(outcomes[index].diagnostics.some((d) => d.property.endsWith('#collection')));
-  for (const index of [5, 6])
+  for (const index of [4, 5])
+    assert.ok(outcomes[index].diagnostics.some((d) => d.property.endsWith('#contextLocators')));
+  for (const index of [6, 7])
     assert.ok(outcomes[index].diagnostics.some((d) => d.property.endsWith('#locators')));
+  assert.match(outcomes[9].report, /must not be the condition of a transition/);
 
   const catalog = await loadCatalog();
   assert.ok(catalog.modules.get('modules/observability').deps.includes('modules/condition'));

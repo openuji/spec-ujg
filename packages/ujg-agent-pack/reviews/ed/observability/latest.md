@@ -1,7 +1,7 @@
 # Skill Review: ujg-ed-observability-modeling
 
 Target: Editor's Draft
-Skill scope: Observability module semantics for ObservationBinding, ObservableCondition member predicates, ObservationEvent modality requirements, and accessible-object locators
+Skill scope: Observability module semantics for ObservationBinding, ObservableCondition locator predicates, ObservationEvent modality requirements, and accessible-object locators
 Source: sources/ed/skills/observability/skill.md
 Spec URL: https://ujg.specs.openuji.org/ed/modules/observability
 
@@ -12,8 +12,8 @@ Spec URL: https://ujg.specs.openuji.org/ed/modules/observability
 
 ## Review Inputs
 
-- Source hash: sha256:979f0e644c5577c06f2ada1d2f0c5f87000f9e3bc15cb59a00731fc9a1a06b44
-- Spec hash: sha256:693107db9df6ebde76a2056f6971aa9f67259e1de99db1b7817345fe56f1fb5a
+- Source hash: sha256:f732d8f7d67e0f6b557d94a726e62925344df5f11c1079d55ce2fcfc9b30dc7b
+- Spec hash: sha256:289855c4e5d9022eeebeab5b79ecfb4a57f7f324ff107b7e71df36f54d7a926d
 
 ## Source Headings Likely Affected
 

@@ -66,11 +66,11 @@
         {
           "key": "observability",
           "title": "Observability Modeling",
-          "scope": "Observability module semantics for ObservationBinding, ObservableCondition member predicates, ObservationEvent modality requirements, and accessible-object locators",
+          "scope": "Observability module semantics for ObservationBinding, ObservableCondition locator predicates, ObservationEvent modality requirements, and accessible-object locators",
           "nameSuffix": "observability-modeling",
           "moduleId": "modules/observability",
-          "description": "Generate, review, correct, and reason about Observability Modeling in User Journey Graph YAML-LD and JSON-LD for the Editor's Draft. Use when the task is scoped to Observability module semantics for ObservationBinding, ObservableCondition member predicates, ObservationEvent modality requirements, and accessible-object locators or crosses this module boundary.",
-          "defaultPrompt": "Use $ujg-ed-observability-modeling to generate or review current Editor's Draft UJG YAML-LD or JSON-LD for ObservationBinding, ObservableCondition member predicates, ObservationEvent modality requirements, and accessible-object locators. Default new models to nested YAML-LD; preserve existing serialization and layout unless conversion is requested or necessary."
+          "description": "Generate, review, correct, and reason about Observability Modeling in User Journey Graph YAML-LD and JSON-LD for the Editor's Draft. Use when the task is scoped to Observability module semantics for ObservationBinding, ObservableCondition locator predicates, ObservationEvent modality requirements, and accessible-object locators or crosses this module boundary.",
+          "defaultPrompt": "Use $ujg-ed-observability-modeling to generate or review current Editor's Draft UJG YAML-LD or JSON-LD for ObservationBinding, ObservableCondition locator predicates, ObservationEvent modality requirements, and accessible-object locators. Default new models to nested YAML-LD; preserve existing serialization and layout unless conversion is requested or necessary."
         },
         {
           "key": "operability",

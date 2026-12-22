@@ -42,6 +42,10 @@
             "UJG Conditions": {
                 "title": "UJG Conditions",
                 "url": "/ed/modules/condition"
+            },
+            "UJG Observability": {
+                "title": "UJG Observability",
+                "url": "/ed/modules/observability"
             }
         }
     }

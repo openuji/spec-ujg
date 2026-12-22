@@ -1,5 +1,4 @@
 type: ObservableCondition
 id: urn:ujg:observable-condition:rename-option
-collection: urn:ujg:collection:options
 locators:
   - urn:ujg:locator:rename-option

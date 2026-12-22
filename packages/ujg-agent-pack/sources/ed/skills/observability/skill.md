@@ -12,12 +12,12 @@ Generate only terms defined by the active ED Observability context and required 
 
 ## Scope
 
-Observability defines recognition contracts for `Surface` nodes and member predicates for Graph `StateCollection` nodes. Use it when a surface or collection member needs browser, native, synthetic, or adapter-facing recognition through accessibility objects or custom locators.
+Observability defines recognition contracts for `Surface` nodes and conditions defined by locators. Use it when a surface or an experience needs browser, native, synthetic, or adapter-facing recognition through accessibility objects or custom locators.
 
 Use Observability for:
 
 - `ObservationBinding` nodes that bind recognition evidence to one `Surface`.
-- `ObservableCondition` nodes that express predicates over members of a Graph `StateCollection`, without identifying a member.
+- `ObservableCondition` nodes that express predicates defined by locators, without identifying a matched object.
 - `ObservationEvent` contracts such as presence or activation.
 - `InputModality` and `InputModalityProfile` requirements declared by `ObservationEvent` nodes.
 - `AccessibleLocator`, `AccessibleFeature`, and `AccessibleRelation` definitions.
@@ -75,7 +75,6 @@ observationEvent
 requiredInputModalityProfiles
 inputModalities
 locators
-collection
 expectedMatchCount
 role
 accessibleName
@@ -146,19 +145,19 @@ Use `AccessibleFeature` for accessibility-model states and properties such as `s
 
 Use `AccessibleRelation` for accessibility-model relations such as `controls`, `labelled-by`, `described-by`, `owns`, `active-descendant`, `details`, or `error-message`.
 
-Use `contextLocators` to scope a locator by surrounding accessible objects. Multiple context locators are conjunctive.
+Use `contextLocators` to scope a locator by other locators, such as the surrounding accessible object. Both `AccessibleLocator` and `CustomLocator` can carry `contextLocators`, and each context locator can be either kind. Multiple context locators are conjunctive.
 
 ## Observable conditions
 
-An `ObservableCondition` is a subclass of Conditions `Condition`. It must reference exactly one Graph `StateCollection` with `collection` and one or more `AccessibleLocator` or `CustomLocator` nodes with `locators`. A Scenario Step may reference it through `conditions` without adding a Scenario dependency on Observability.
+An `ObservableCondition` is a subclass of Conditions `Condition`. It must list one or more `AccessibleLocator` or `CustomLocator` nodes with `locators`. A Scenario Step may reference it through `conditions` without adding a Scenario dependency on Observability. It belongs to Scenario only: never use it as the `condition` of a Graph transition, because it recognizes what is offered or shown and does not decide whether a movement is possible.
 
-For a current member of that collection, every locator must match within the recognized representation of the same member in the current occurrence of the Journey that owns the member States of `collection`. The locators may match different objects within that representation. A match for another member or Journey occurrence does not establish satisfaction for this member.
+Every locator must match in the current recognition scope. The locators may match different objects. To narrow a locator to one part of the UI, such as a single row, put `contextLocators` on that locator.
 
-If no current member is identified, or required observation information or locator support is missing, satisfaction is not established by the remaining evidence. A conclusive mismatch from an evaluated locator can establish non-satisfaction. An unrecognized `CustomLocator` is not a successful match. Several members may satisfy the predicate; it does not select one uniquely.
+If required observation information or locator support is missing, satisfaction is not established by the remaining evidence. A conclusive mismatch from an evaluated locator can establish non-satisfaction. An unrecognized `CustomLocator`, including one used as a context locator, is not a successful match.
 
-All locators in one condition are conjunctive and do not express alternative recognition strategies. Separate conditions on one Scenario Step accumulate rather than express alternatives. Define adapter-specific fallbacks inside a single `CustomLocator` that is the condition's only locator; a `CustomLocator` added beside another locator must also match. A Step's subject alone does not identify a collection member; inherited Step conditions and transition guards have unspecified satisfaction where no current member of the referenced collection is identified.
+All locators in one condition are conjunctive and do not express alternative recognition strategies. Separate conditions on one Scenario Step accumulate rather than express alternatives. Define adapter-specific fallbacks inside a single `CustomLocator` that is the condition's only locator; a `CustomLocator` added beside another locator must also match.
 
-Declaring an ObservableCondition does not establish runtime satisfaction, create Graph edges, navigate to a member, or alter movement or lifecycle semantics. Use it to express predicates over what a member offers, such as Rename versus Delete, not fixture-specific selection.
+Declaring an ObservableCondition does not establish runtime satisfaction, create Graph edges, navigate to an object, or alter movement or lifecycle semantics. Use it to express predicates over what an experience offers, such as Rename versus Delete, not fixture-specific selection.
 
 ## Repeated surfaces
 
@@ -166,7 +165,7 @@ When the same stable `Surface` appears in repeated concrete occurrences, such as
 
 A locator match does not imply a persistent instance identity.
 
-An `ObservableCondition` is a predicate over a collection member, not its identity. Several members may satisfy it. Do not use it to select or identify one member.
+An `ObservableCondition` is a predicate, not an identity for a matched object. Several objects may match it. Do not use it to select or identify one object.
 
 ## Custom locators
 
@@ -193,15 +192,15 @@ profile references on the referenced `ObservationEvent`.
 * Does every `ObservationBinding` identify one `Surface`?
 * Does every binding identify one `ObservationEvent`?
 * Does every binding list at least one locator?
-* Does every `ObservableCondition` identify one `StateCollection` and at least one locator?
-* Do all of its locators match within one current member's representation, with unknown evidence left unknown?
-* Did a Step reference the condition through `conditions` without changing Scenario or Graph semantics?
+* Does every `ObservableCondition` list at least one locator?
+* Do all of its locators have to match, with unknown evidence left unknown?
+* Did a Step reference the condition through `conditions` without changing Scenario or Graph semantics, and is it absent from every transition's `condition`?
 * Are input-modality profile references declared on `ObservationEvent`, not on `ObservationBinding`, Graph `Command`, or other Graph nodes?
 * Does every `InputModalityProfile` list at least one `InputModality`?
 * Did I use producer-defined concrete event IRIs, standard `ujgobservability:keyboard` / `ujgobservability:pointer` modality IRIs where applicable, and producer-defined modality IRIs only for additional modalities?
 * If a binding asserts absence, did it keep `locators` and use `expectedMatchCount: 0`?
 * Are alternative locator strategies separate bindings rather than one disjunctive binding?
-* Does the `ObservableCondition` avoid identifying or uniquely selecting a member?
+* Does the `ObservableCondition` avoid identifying or uniquely selecting a matched object?
 * Do accessible names and descriptions point to `MessageMeta` nodes?
 * Are role, feature, and relation names accessibility-model oriented?
 * Does a repeated Surface use one binding with locators, with no per-occurrence bindings?
