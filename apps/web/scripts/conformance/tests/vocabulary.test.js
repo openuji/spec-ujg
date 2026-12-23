@@ -21,7 +21,7 @@ const expected = {
   'modules/l10n':
     'copy localeCode argumentNames defaultLocale fallbackLocales rtl messageMeta locale messageValue targetLocale',
   'modules/observability':
-    'observeSurface observationEvent requiredInputModalityProfiles inputModalities locators expectedMatchCount role accessibleName accessibleDescription accessibleFeatures accessibleRelations contextLocators accessibleFeatureName accessibleFeatureValue accessibleRelationType targetLocator',
+    'observeSurface observationEvent requiredInputModalityProfiles inputModalities locators collection expectedMatchCount role accessibleName accessibleDescription accessibleFeatures accessibleRelations contextLocators accessibleFeatureName accessibleFeatureValue accessibleRelationType targetLocator',
   'modules/operability':
     'materializationTransition materializationModality materializationSteps materializationStartLocator materializationSourceLocator materializationDestinationLocator materializationSourceState materializationDirection previousStep stepLocator stepMoveKind',
   'modules/scenario': 'scenario subject previous conditions',

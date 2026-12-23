@@ -1,13 +1,14 @@
 ## Overview
 
 This second-level optional module defines recognition contracts for [=Surface=] nodes and conditions
-defined by locators. It lets producers declare how visible objects can be recognized by synthetic
-checks, browser collectors, native collectors, or other observation adapters without changing Graph
-traversal.
+defined by locators, optionally over concrete members of a Graph [=StateCollection=]. It lets
+producers declare how visible objects can be recognized by synthetic checks, browser collectors,
+native collectors, or other observation adapters without changing Graph traversal.
 
 Observability depends on [[UJG Surface]], [[UJG Localization]], and [[UJG Conditions]]. A binding
-points to a `Surface`; an ObservableCondition extends `Condition` and lists locators. Both can use
-localized message bundles when accessible names or descriptions are part of recognition.
+points to a `Surface`; an ObservableCondition extends `Condition`, lists locators, and can reference
+a StateCollection. Both can use localized message bundles when accessible names or descriptions are
+part of recognition.
 
 The Conditions and Scenario modules do not depend on Observability. A Scenario Step can reference an
 ObservableCondition through its `conditions` relationship to `Condition`. Validation of a document
@@ -21,8 +22,9 @@ other modality identifiers remain producer-defined.
 ## Terminology
 
 - <dfn>ObservationBinding</dfn>: An addressable recognition contract for one `Surface`.
-- <dfn>ObservableCondition</dfn>: A Condition defined by one or more locators that must all match.
-  It does not identify the matched objects, and several objects can match.
+- <dfn>ObservableCondition</dfn>: A Condition defined by one or more locators that must all match,
+  optionally over a concrete member of a referenced StateCollection. It does not identify the matched
+  objects or member, and several can match.
 - <dfn>ObservationEvent</dfn>: An addressable, owner-defined semantic event contract.
 - <dfn>InputModality</dfn>: An addressable input modality. `ujgobservability:keyboard` and
   `ujgobservability:pointer` are standard modalities; other concrete modality identifiers are
@@ -336,21 +338,32 @@ interoperable.
 ## ObservableCondition {data-cop-concept="observable-condition"}
 
 An [=ObservableCondition=] is a subclass of `ujgcond:Condition`. It lists one or more locators used
-to recognize what an experience offers or shows.
+to recognize what an experience offers or shows. It can also identify one [=StateCollection=] whose
+concrete members the locators are matched against.
 
 | Property | Range | Cardinality |
 | --- | --- | --- |
+| `collection` | StateCollection | 0..1 |
 | `locators` | AccessibleLocator or CustomLocator | 1..* |
 
-`locators` is the same Observability property used by `ObservationBinding`. Every locator must match
-in the current recognition scope. Different locators may match different objects. A locator can be
-narrowed to one part of the UI, such as a single row, with `contextLocators`. The applicable
-observation adapter evaluates locators; this specification defines no platform-specific matching
-operation.
+`locators` is the same Observability property used by `ObservationBinding`. Different locators may
+match different objects. A locator can be narrowed to one part of the UI, such as a single row, with
+`contextLocators`. The applicable observation adapter evaluates locators; this specification defines
+no platform-specific matching operation.
+
+Without `collection`, every locator must match in the current recognition scope. With `collection`,
+the condition is a predicate over a concrete member of that collection. For a given member, every
+locator must match within that member's recognized representation in the current occurrence of the
+Journey that owns the collection's member States. Different locators may match different objects
+within that one member's representation. A match for another member or another Journey occurrence
+does not satisfy the condition for this member.
 
 If observation information is missing or any locator cannot be evaluated, the remaining locators
 alone cannot establish satisfaction. A conclusive mismatch from an evaluated locator can establish
-non-satisfaction.
+non-satisfaction. When `collection` is present and no current member of it is identified,
+satisfaction is unspecified, including for a nested Step that inherits the condition. A Step's
+`subject` alone does not identify a member. Several members may satisfy the predicate; selecting one
+uniquely requires additional resolution information.
 
 Locators within one ObservableCondition are conjunctive, so they do not express alternative
 recognition strategies. An adapter that needs fallbacks can define them inside a single
@@ -358,27 +371,30 @@ recognition strategies. An adapter that needs fallbacks can define them inside a
 accumulate and do not express alternatives.
 
 An ObservableCondition belongs to Scenario. When a Scenario Step references it through
-`conditions`, it describes the intended experience when the locators match. Scenario's
-effective-condition and inheritance rules apply. It does not guard a Graph transition: it recognizes
-what is offered or shown, and it does not decide whether a movement is possible. The condition
-declaration does not establish runtime satisfaction, create a Graph edge, navigate to an object, or
-alter Graph movement and lifecycle semantics.
+`conditions`, it describes the intended experience when the locators match, at a qualifying member
+when `collection` is present. Scenario's effective-condition and inheritance rules apply. It does
+not guard a Graph transition: it recognizes what is offered or shown, and it does not decide whether
+a movement is possible. The condition declaration does not establish runtime satisfaction, create a
+Graph edge, navigate to an object or member, or alter Graph movement and lifecycle semantics.
 
-ObservableCondition expresses a predicate over what is recognized, such as an experience offering
-Rename and Delete options. It does not identify the matched objects, and several objects can match
-the same condition. Selecting a particular seeded file for a test is consumer configuration, not
-Scenario or Observability vocabulary.
+ObservableCondition expresses a predicate over what is recognized, such as an experience, or a
+collection member, offering Rename and Delete options. It does not identify the matched objects or
+member, and several can match the same condition. Selecting a particular seeded file for a test is
+consumer configuration, not Scenario or Observability vocabulary.
 
 ```mermaid
 classDiagram
   class Condition
+  class StateCollection
   class AccessibleLocator
   class CustomLocator
   class ObservableCondition {
     id
+    collection
     locators
   }
   Condition <|-- ObservableCondition
+  ObservableCondition --> "0..1" StateCollection : collection
   ObservableCondition --> "0..*" AccessibleLocator : locators
   ObservableCondition --> "0..*" CustomLocator : locators
 ```
@@ -461,21 +477,29 @@ the SHACL shape.
 13. **Graceful degradation:** Consumers that do not implement Observability semantics MAY ignore
    Observability data, but SHOULD preserve recognized JSON-LD data during read-transform-write when
    possible.
-14. **Unknown satisfaction:** When required observation information or locator support is missing,
-    a consumer MUST NOT infer satisfaction or non-satisfaction from that absence alone. An evaluated
-    locator's conclusive mismatch MAY establish non-satisfaction.
-15. **No implicit selection:** An ObservableCondition is a predicate, not an identity for a matched
-    object. Multiple objects MAY match one ObservableCondition. Its declaration MUST NOT select a
-    unique object, establish runtime satisfaction, create Graph edges, or alter Graph movement and
-    lifecycle semantics.
+14. **Member-specific predicate:** When `collection` is present, a consumer MUST NOT treat a member
+    as satisfying an ObservableCondition unless all of its locators match within that member's
+    recognized representation in the current occurrence of the Journey that owns the member States of
+    `collection`. The locators MAY match different objects within that representation. A match for
+    another member or Journey occurrence MUST NOT establish satisfaction for the current member.
+15. **Unknown satisfaction:** When `collection` is present and no current member of it is identified,
+    or when required observation information or locator support is missing, a consumer MUST NOT
+    infer satisfaction or non-satisfaction from that absence alone. An evaluated locator's conclusive
+    mismatch MAY establish non-satisfaction.
+16. **No implicit selection:** An ObservableCondition is a predicate, not an identity for a matched
+    object or member. Multiple objects or members MAY match one ObservableCondition. Its declaration
+    MUST NOT select a unique object or member, establish runtime satisfaction, create Graph edges, or
+    alter Graph movement and lifecycle semantics.
 
 ## Examples
 
-### Scenario Experiences With Observable Conditions
+### Member-specific Scenario Experiences
 
-The Rename and Delete Steps refer to the same CompositeState. Their ObservableConditions express
-what each experience offers, by accessible name. The example does not assert that either condition
-is satisfied at runtime.
+The Rename and Delete Steps refer to the same CompositeState and StateCollection member definition.
+Their ObservableConditions name that collection and express predicates over its members by accessible
+name. The example does not assert that either condition is satisfied at runtime, and several members
+could satisfy either one. An ObservableCondition without `collection` uses the same locators over the
+current recognition scope instead.
 
 ```ujg-example
 ./examples/example-14.yamlld

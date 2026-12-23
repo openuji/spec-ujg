@@ -55,7 +55,7 @@ const nested = () =>
     { '@context': graphContext }
   );
 
-test('ObservableCondition validates locator references and cannot guard a transition', async () => {
+test('ObservableCondition validates locator and optional collection references and cannot guard a transition', async () => {
   const example = parseYaml(
     await readFile(join(ED_ROOT, 'modules/observability/examples/example-14.yamlld'), 'utf8')
   );
@@ -94,6 +94,20 @@ test('ObservableCondition validates locator references and cannot guard a transi
   const plainGuard = guarded('#PlainCondition');
   const observableGuard = guarded('#RenameCondition');
 
+  const withoutCollection = structuredClone(example);
+  delete find(withoutCollection, '#RenameCondition').collection;
+  const unresolvedCollection = structuredClone(example);
+  find(unresolvedCollection, '#RenameCondition').collection = '#UnknownCollection';
+  const wrongCollectionType = structuredClone(example);
+  find(wrongCollectionType, '#RenameCondition').collection = '#FileExperience';
+  const twoCollections = structuredClone(example);
+  twoCollections.nodes.push({
+    id: '#OtherCollection',
+    type: 'StateCollection',
+    memberState: '#FileExperience',
+  });
+  find(twoCollections, '#RenameCondition').collection = ['#OptionsCollection', '#OtherCollection'];
+
   const wrongLocatorType = structuredClone(example);
   find(wrongLocatorType, '#RenameLocator').type = 'Condition';
   const missingLocators = structuredClone(example);
@@ -110,6 +124,10 @@ test('ObservableCondition validates locator references and cannot guard a transi
     missingLocators,
     plainGuard,
     observableGuard,
+    withoutCollection,
+    unresolvedCollection,
+    wrongCollectionType,
+    twoCollections,
   ];
   const closures = await Promise.all(
     inputs.map((input) =>
@@ -119,7 +137,7 @@ test('ObservableCondition validates locator references and cannot guard a transi
   const outcomes = await validateShapesBatch(closures);
   assert.deepEqual(
     outcomes.map((result) => result.conforms),
-    [true, true, true, true, false, false, false, false, true, false],
+    [true, true, true, true, false, false, false, false, true, false, true, false, false, false],
     outcomes.map((result) => result.report).join('\n')
   );
   for (const index of [4, 5])
@@ -127,6 +145,8 @@ test('ObservableCondition validates locator references and cannot guard a transi
   for (const index of [6, 7])
     assert.ok(outcomes[index].diagnostics.some((d) => d.property.endsWith('#locators')));
   assert.match(outcomes[9].report, /must not be the condition of a transition/);
+  for (const index of [11, 12, 13])
+    assert.ok(outcomes[index].diagnostics.some((d) => d.property.endsWith('#collection')));
 
   const catalog = await loadCatalog();
   assert.ok(catalog.modules.get('modules/observability').deps.includes('modules/condition'));

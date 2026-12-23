@@ -465,6 +465,12 @@
     },
     {
       "module": "modules/observability",
+      "term": "collection",
+      "iri": "https://ujg.specs.openuji.org/ed/ns/observability#collection",
+      "coercion": "@id"
+    },
+    {
+      "module": "modules/observability",
       "term": "contextLocators",
       "iri": "https://ujg.specs.openuji.org/ed/ns/observability#contextLocators",
       "coercion": "@id",
