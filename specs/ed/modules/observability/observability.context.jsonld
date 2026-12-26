@@ -71,6 +71,10 @@
     },
     "accessibleFeatureName": "ujgobservability:accessibleFeatureName",
     "accessibleFeatureValue": "ujgobservability:accessibleFeatureValue",
+    "accessibleFeatureValueMessageMeta": {
+      "@id": "ujgobservability:accessibleFeatureValueMessageMeta",
+      "@type": "@id"
+    },
     "accessibleRelationType": "ujgobservability:accessibleRelationType",
     "targetLocator": {
       "@id": "ujgobservability:targetLocator",

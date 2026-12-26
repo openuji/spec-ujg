@@ -445,6 +445,12 @@
     },
     {
       "module": "modules/observability",
+      "term": "accessibleFeatureValueMessageMeta",
+      "iri": "https://ujg.specs.openuji.org/ed/ns/observability#accessibleFeatureValueMessageMeta",
+      "coercion": "@id"
+    },
+    {
+      "module": "modules/observability",
       "term": "accessibleName",
       "iri": "https://ujg.specs.openuji.org/ed/ns/observability#accessibleName",
       "coercion": "@id"

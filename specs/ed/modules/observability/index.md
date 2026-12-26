@@ -7,8 +7,8 @@ native collectors, or other observation adapters without changing Graph traversa
 
 Observability depends on [[UJG Surface]], [[UJG Localization]], and [[UJG Conditions]]. A binding
 points to a `Surface`; an ObservableCondition extends `Condition`, lists locators, and can reference
-a StateCollection. Both can use localized message bundles when accessible names or descriptions are
-part of recognition.
+a StateCollection. Both can use localized message bundles when accessible names, descriptions, or
+feature values are part of recognition.
 
 The Conditions and Scenario modules do not depend on Observability. A Scenario Step can reference an
 ObservableCondition through its `conditions` relationship to `Condition`. Validation of a document
@@ -128,13 +128,24 @@ classDiagram
     id
     accessibleFeatureName
     accessibleFeatureValue
+    accessibleFeatureValueMessageMeta
   }
+  class MessageMeta
+  AccessibleFeature --> MessageMeta : accessibleFeatureValueMessageMeta
 ```
 
 Example node:
 
 ```ujg-example
 ./examples/example-10.yamlld
+```
+
+A feature value that people read, such as the current value of a combobox, can differ per locale.
+`accessibleFeatureValueMessageMeta` references the localized `MessageMeta` for such a value. Here a combobox
+value reads "Report" in English:
+
+```ujg-example
+./examples/example-16.yamlld
 ```
 
 ## AccessibleRelation {data-cop-concept="accessible-relation"}
@@ -185,6 +196,7 @@ classDiagram
   AccessibleLocator --> "0..*" AccessibleRelation : accessibleRelations
   AccessibleLocator --> "0..*" AccessibleLocator : contextLocators
   AccessibleLocator --> "0..*" CustomLocator : contextLocators
+  AccessibleFeature --> MessageMeta : accessibleFeatureValueMessageMeta
 ```
 
 Example node:
@@ -464,10 +476,11 @@ the SHACL shape.
    identity.
 9. **Accessible-object semantics:** `AccessibleLocator` identifies an accessible object, not an
    implementation node or selector expression.
-10. **Localized name and description matching:** `accessibleName` and
-   `accessibleDescription` MUST resolve to `MessageMeta` nodes. In web DOM environments,
-   adapters SHOULD compute accessible names and descriptions according to [[ACCNAME-1.2]], then
-   match the computed values against locale-appropriate `Message` values for those message metas.
+10. **Localized matching:** `accessibleName`, `accessibleDescription`, and
+   `accessibleFeatureValueMessageMeta` MUST resolve to `MessageMeta` nodes. In web DOM environments,
+   adapters SHOULD compute accessible names and descriptions according to [[ACCNAME-1.2]]. Adapters
+   SHOULD match computed names, computed descriptions, and feature values against locale-appropriate
+   `Message` values for the referenced message metas.
 11. **Accessibility API orientation:** Role, feature, and relation names SHOULD describe
    accessibility API concepts rather than DOM or tool-specific implementation details
    [[WAI-ARIA-1.2]].

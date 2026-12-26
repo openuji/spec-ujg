@@ -138,6 +138,10 @@ ujgobservability:accessibleFeatureValue a owl:DatatypeProperty ;
   rdfs:domain ujgobservability:AccessibleFeature ;
   rdfs:range xsd:string .
 
+ujgobservability:accessibleFeatureValueMessageMeta a owl:ObjectProperty ;
+  rdfs:domain ujgobservability:AccessibleFeature ;
+  rdfs:range ujgl10n:MessageMeta .
+
 ujgobservability:accessibleRelationType a owl:DatatypeProperty ;
   rdfs:domain ujgobservability:AccessibleRelation ;
   rdfs:range xsd:string .

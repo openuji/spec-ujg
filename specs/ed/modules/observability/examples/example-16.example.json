@@ -1,0 +1,10 @@
+{
+  "kind": "document",
+  "modules": [
+    "core",
+    "modules/l10n",
+    "modules/observability"
+  ],
+  "source": "https://example.com/ujg/examples/modules/observability/example-16.yamlld",
+  "validation": "source"
+}

@@ -159,10 +159,21 @@ ujgobservabilityshape:AccessibleFeatureShape a sh:NodeShape ;
     sh:maxCount 1 ;
   ] ;
 
+  sh:xone (
+    [ sh:property [ sh:path ujgobservability:accessibleFeatureValue ; sh:minCount 1 ] ]
+    [ sh:property [ sh:path ujgobservability:accessibleFeatureValueMessageMeta ; sh:minCount 1 ] ]
+  ) ;
+
   sh:property [
     sh:path ujgobservability:accessibleFeatureValue ;
     sh:datatype xsd:string ;
-    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+
+  sh:property [
+    sh:path ujgobservability:accessibleFeatureValueMessageMeta ;
+    sh:class ujgl10n:MessageMeta ;
+    sh:nodeKind sh:IRI ;
     sh:maxCount 1 ;
   ] .
 

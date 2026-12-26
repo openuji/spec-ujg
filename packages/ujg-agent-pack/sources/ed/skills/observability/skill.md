@@ -85,6 +85,7 @@ accessibleRelations
 contextLocators
 accessibleFeatureName
 accessibleFeatureValue
+accessibleFeatureValueMessageMeta
 accessibleRelationType
 targetLocator
 ```
@@ -143,6 +144,8 @@ contextLocators
 Use `accessibleName` and `accessibleDescription` to point to Localization `MessageMeta` nodes.
 
 Use `AccessibleFeature` for accessibility-model states and properties such as `selected`, `expanded`, `disabled`, `checked`, `pressed`, `current`, `invalid`, `required`, `busy`, or `hidden`.
+
+Give each `AccessibleFeature` either a literal `accessibleFeatureValue`, for accessibility-model values such as `true`, or an `accessibleFeatureValueMessageMeta` to a Localization `MessageMeta`, for user-visible values that can differ per locale. Never both.
 
 Use `AccessibleRelation` for accessibility-model relations such as `controls`, `labelled-by`, `described-by`, `owns`, `active-descendant`, `details`, or `error-message`.
 
@@ -205,6 +208,7 @@ profile references on the referenced `ObservationEvent`.
 * Are alternative locator strategies separate bindings rather than one disjunctive binding?
 * Does the `ObservableCondition` avoid identifying or uniquely selecting a matched object or member?
 * Do accessible names and descriptions point to `MessageMeta` nodes?
+* Does each `AccessibleFeature` have exactly one of `accessibleFeatureValue` or `accessibleFeatureValueMessageMeta`?
 * Are role, feature, and relation names accessibility-model oriented?
 * Does a repeated Surface use one binding with locators, with no per-occurrence bindings?
 * Do invocation affordance bindings observe Surfaces attached to Commands?
